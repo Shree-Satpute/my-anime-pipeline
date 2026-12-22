@@ -1,0 +1,35 @@
+{
+  "episode": "ep01",
+  "title": "Episode 1 - Test Storyboard",
+  "resolution": {
+    "width": 1280,
+    "height": 720
+  },
+  "fps": 30,
+  "scenes": [
+    {
+      "id": "scene_1",
+      "type": "dialogue",
+      "panel": "panel_01.png",
+      "speaker": "Akira",
+      "voice": "en-US-ChristopherNeural",
+      "dialogue": "We only get one shot at this. When the gate opens, stay behind me and watch the shadows.",
+      "create_short": false
+    },
+    {
+      "id": "scene_2",
+      "type": "zoom_trigger",
+      "panel": "panel_02.png",
+      "duration": 2.0,
+      "zoom_duration": 0.5,
+      "zoom_target": 1.25,
+      "create_short": false
+    },
+    {
+      "id": "scene_3",
+      "type": "fight",
+      "clip": "fight_01.mp4",
+      "create_short": true
+    }
+  ]
+}

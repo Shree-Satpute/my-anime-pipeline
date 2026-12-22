@@ -1,0 +1,610 @@
+#!/usr/bin/env python3
+"""Automated manga-to-anime episode builder using edge-tts and ffmpeg."""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+import subprocess
+import sys
+import tempfile
+import textwrap
+from pathlib import Path
+from typing import Any
+
+import edge_tts
+
+DEFAULT_WIDTH = 1280
+DEFAULT_HEIGHT = 720
+DEFAULT_FPS = 30
+DEFAULT_VOICE = "en-US-ChristopherNeural"
+AUDIO_SAMPLE_RATE = 44100
+AUDIO_CHANNELS = 2
+AUDIO_BITRATE = "192k"
+DIALOGUE_TAIL_PADDING = 0.35
+
+SHORT_WIDTH = 1080
+SHORT_HEIGHT = 1920
+
+
+def run_cmd(cmd: list[str], cwd: Path | None = None) -> subprocess.CompletedProcess[str]:
+    """Run a subprocess command and raise a clear error on failure."""
+    result = subprocess.run(
+        cmd,
+        cwd=str(cwd) if cwd else None,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    if result.returncode != 0:
+        stderr_tail = (result.stderr or "").strip()[-2000:]
+        raise RuntimeError(
+            f"Command failed (exit {result.returncode}): {' '.join(cmd)}\n{stderr_tail}"
+        )
+    return result
+
+
+def ffprobe_duration(media_path: Path) -> float:
+    """Return media duration in seconds using ffprobe."""
+    result = run_cmd(
+        [
+            "ffprobe",
+            "-v",
+            "error",
+            "-show_entries",
+            "format=duration",
+            "-of",
+            "default=noprint_wrappers=1:nokey=1",
+            str(media_path),
+        ]
+    )
+    value = result.stdout.strip()
+    if not value:
+        raise RuntimeError(f"Could not determine duration for {media_path}")
+    return float(value)
+
+
+def has_audio_stream(media_path: Path) -> bool:
+    """Return True if the media file contains at least one audio stream."""
+    result = run_cmd(
+        [
+            "ffprobe",
+            "-v",
+            "error",
+            "-select_streams",
+            "a",
+            "-show_entries",
+            "stream=index",
+            "-of",
+            "csv=p=0",
+            str(media_path),
+        ]
+    )
+    return bool(result.stdout.strip())
+
+
+async def _synthesize_tts_async(text: str, voice: str, output_mp3: Path) -> None:
+    communicate = edge_tts.Communicate(text=text, voice=voice)
+    await communicate.save(str(output_mp3))
+
+
+def generate_tts(text: str, voice: str, output_mp3: Path) -> float:
+    """Generate an MP3 voiceover with edge-tts and return its duration."""
+    output_mp3.parent.mkdir(parents=True, exist_ok=True)
+    asyncio.run(_synthesize_tts_async(text=text, voice=voice, output_mp3=output_mp3))
+    return ffprobe_duration(output_mp3)
+
+
+def format_ass_time(seconds: float) -> str:
+    """Format seconds as ASS timestamp H:MM:SS.cc."""
+    total_cs = max(0, round(seconds * 100))
+    hours, rem = divmod(total_cs, 360000)
+    minutes, rem = divmod(rem, 6000)
+    secs, cs = divmod(rem, 100)
+    return f"{hours}:{minutes:02d}:{secs:02d}.{cs:02d}"
+
+
+def escape_ass_text(text: str) -> str:
+    """Escape special ASS control characters."""
+    return text.replace("\\", r"\\").replace("{", r"\{").replace("}", r"\}")
+
+
+def write_dialogue_ass(
+    ass_path: Path,
+    dialogue: str,
+    duration: float,
+    width: int,
+    height: int,
+    speaker: str | None = None,
+) -> None:
+    """Write a stylized yellow/white anime subtitle ASS file."""
+    wrapped_lines = textwrap.wrap(dialogue.strip(), width=52) or [dialogue.strip()]
+    escaped_body = r"\N".join(escape_ass_text(line) for line in wrapped_lines)
+
+    # ASS colors use &HAABBGGRR& order: yellow (#FFD400) and crisp white (#FFFFFF).
+    if speaker:
+        speaker_tag = rf"{{\c&H0000D4FF&\b1}}{escape_ass_text(speaker.strip())}:{{\r}} "
+        subtitle_text = f"{speaker_tag}{escaped_body}"
+    else:
+        subtitle_text = rf"{{\c&H0000E6FF&\b1}}{escaped_body}"
+
+    end_time = format_ass_time(duration)
+    font_size = max(28, round(height * 0.048))
+    margin_v = max(28, round(height * 0.055))
+    margin_h = max(40, round(width * 0.05))
+
+    ass_content = f"""[Script Info]
+ScriptType: v4.00+
+PlayResX: {width}
+PlayResY: {height}
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: AnimeSub,DejaVu Sans,{font_size},&H00FFFFFF&,&H0000D4FF&,&H00000000&,&H80000000&,-1,0,0,0,100,100,0.4,0,1,3.2,1.6,2,{margin_h},{margin_h},{margin_v},1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,{end_time},AnimeSub,,0,0,0,,{subtitle_text}
+"""
+    ass_path.write_text(ass_content, encoding="utf-8")
+
+
+def render_dialogue_scene(
+    scene: dict[str, Any],
+    episode_dir: Path,
+    work_dir: Path,
+    output_mp4: Path,
+    width: int,
+    height: int,
+    fps: int,
+) -> None:
+    """Render a dialogue panel with 100%->104% gentle zoom, TTS, and burned subtitles."""
+    scene_id = scene["id"]
+    panel_name = scene["panel"]
+    panel_path = (episode_dir / "panels" / panel_name).resolve()
+    if not panel_path.is_file():
+        raise FileNotFoundError(f"Missing dialogue panel for '{scene_id}': {panel_path}")
+
+    dialogue = str(scene.get("dialogue", "")).strip()
+    if not dialogue:
+        raise ValueError(f"Scene '{scene_id}' of type 'dialogue' requires non-empty 'dialogue' text.")
+
+    voice = str(scene.get("voice") or DEFAULT_VOICE)
+    speaker = scene.get("speaker")
+    audio_mp3 = (episode_dir / "audio" / f"{scene_id}.mp3").resolve()
+
+    print(f"[{scene_id}] Generating TTS ({voice}) -> {audio_mp3.name}")
+    tts_duration = generate_tts(text=dialogue, voice=voice, output_mp3=audio_mp3)
+    scene_duration = max(float(scene.get("min_duration", 0.0)), tts_duration + DIALOGUE_TAIL_PADDING)
+    total_frames = max(1, round(scene_duration * fps))
+
+    ass_filename = f"{scene_id}.ass"
+    write_dialogue_ass(
+        ass_path=work_dir / ass_filename,
+        dialogue=dialogue,
+        duration=scene_duration,
+        width=width,
+        height=height,
+        speaker=str(speaker) if speaker else None,
+    )
+
+    # Upscale first so zoompan stays smooth and preserves full panel framing.
+    up_w, up_h = width * 2, height * 2
+    vf = (
+        f"scale={up_w}:{up_h}:force_original_aspect_ratio=decrease,"
+        f"pad={up_w}:{up_h}:(ow-iw)/2:(oh-ih)/2:black,"
+        f"zoompan=z='1+0.04*(on/{total_frames})':"
+        f"x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
+        f"d={total_frames}:s={width}x{height}:fps={fps},"
+        f"ass={ass_filename},"
+        f"setsar=1,format=yuv420p"
+    )
+
+    print(f"[{scene_id}] Rendering dialogue scene ({scene_duration:.2f}s, 100%->104% zoom)")
+    run_cmd(
+        [
+            "ffmpeg",
+            "-y",
+            "-i",
+            str(panel_path),
+            "-i",
+            str(audio_mp3),
+            "-vf",
+            vf,
+            "-af",
+            "apad",
+            "-t",
+            f"{scene_duration:.3f}",
+            "-r",
+            str(fps),
+            "-c:v",
+            "libx264",
+            "-preset",
+            "veryfast",
+            "-crf",
+            "20",
+            "-pix_fmt",
+            "yuv420p",
+            "-c:a",
+            "aac",
+            "-b:a",
+            AUDIO_BITRATE,
+            "-ar",
+            str(AUDIO_SAMPLE_RATE),
+            "-ac",
+            str(AUDIO_CHANNELS),
+            "-movflags",
+            "+faststart",
+            str(output_mp4.resolve()),
+        ],
+        cwd=work_dir,
+    )
+
+
+def render_zoom_trigger_scene(
+    scene: dict[str, Any],
+    episode_dir: Path,
+    work_dir: Path,
+    output_mp4: Path,
+    width: int,
+    height: int,
+    fps: int,
+) -> None:
+    """Render a punch-in zoom_trigger panel that fast-zooms in ~0.5s then holds."""
+    scene_id = scene["id"]
+    panel_name = scene["panel"]
+    panel_path = (episode_dir / "panels" / panel_name).resolve()
+    if not panel_path.is_file():
+        raise FileNotFoundError(f"Missing zoom_trigger panel for '{scene_id}': {panel_path}")
+
+    scene_duration = float(scene.get("duration", 2.0))
+    zoom_duration = min(float(scene.get("zoom_duration", 0.5)), scene_duration)
+    zoom_target = max(1.01, float(scene.get("zoom_target", 1.25)))
+    total_frames = max(1, round(scene_duration * fps))
+    zoom_frames = max(1, round(zoom_duration * fps))
+    zoom_delta = zoom_target - 1.0
+
+    # Ease-out quadratic punch-in over zoom_duration, then hold at zoom_target.
+    t_expr = f"min(1,on/{zoom_frames})"
+    ease_expr = f"({t_expr}*(2-{t_expr}))"
+    up_w, up_h = width * 2, height * 2
+
+    vf_parts = [
+        f"scale={up_w}:{up_h}:force_original_aspect_ratio=decrease",
+        f"pad={up_w}:{up_h}:(ow-iw)/2:(oh-ih)/2:black",
+        (
+            f"zoompan=z='1+{zoom_delta:.4f}*{ease_expr}':"
+            f"x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
+            f"d={total_frames}:s={width}x{height}:fps={fps}"
+        ),
+    ]
+
+    dialogue = str(scene.get("dialogue", "")).strip()
+    audio_input: list[str]
+    audio_filter: list[str]
+    if dialogue:
+        voice = str(scene.get("voice") or DEFAULT_VOICE)
+        speaker = scene.get("speaker")
+        audio_mp3 = (episode_dir / "audio" / f"{scene_id}.mp3").resolve()
+        tts_duration = generate_tts(text=dialogue, voice=voice, output_mp3=audio_mp3)
+        scene_duration = max(scene_duration, tts_duration + DIALOGUE_TAIL_PADDING)
+        total_frames = max(1, round(scene_duration * fps))
+        vf_parts[2] = (
+            f"zoompan=z='1+{zoom_delta:.4f}*{ease_expr}':"
+            f"x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
+            f"d={total_frames}:s={width}x{height}:fps={fps}"
+        )
+        ass_filename = f"{scene_id}.ass"
+        write_dialogue_ass(
+            ass_path=work_dir / ass_filename,
+            dialogue=dialogue,
+            duration=scene_duration,
+            width=width,
+            height=height,
+            speaker=str(speaker) if speaker else None,
+        )
+        vf_parts.append(f"ass={ass_filename}")
+        audio_input = ["-i", str(audio_mp3)]
+        audio_filter = ["-af", "apad"]
+    else:
+        audio_input = [
+            "-f",
+            "lavfi",
+            "-i",
+            f"anullsrc=channel_layout=stereo:sample_rate={AUDIO_SAMPLE_RATE}",
+        ]
+        audio_filter = []
+
+    vf_parts.append("setsar=1,format=yuv420p")
+    vf = ",".join(vf_parts)
+
+    print(
+        f"[{scene_id}] Rendering zoom_trigger ({scene_duration:.2f}s, "
+        f"100%->{round(zoom_target * 100)}% in {zoom_duration:.2f}s)"
+    )
+    run_cmd(
+        [
+            "ffmpeg",
+            "-y",
+            "-i",
+            str(panel_path),
+            *audio_input,
+            "-vf",
+            vf,
+            *audio_filter,
+            "-t",
+            f"{scene_duration:.3f}",
+            "-r",
+            str(fps),
+            "-c:v",
+            "libx264",
+            "-preset",
+            "veryfast",
+            "-crf",
+            "20",
+            "-pix_fmt",
+            "yuv420p",
+            "-c:a",
+            "aac",
+            "-b:a",
+            AUDIO_BITRATE,
+            "-ar",
+            str(AUDIO_SAMPLE_RATE),
+            "-ac",
+            str(AUDIO_CHANNELS),
+            "-movflags",
+            "+faststart",
+            str(output_mp4.resolve()),
+        ],
+        cwd=work_dir,
+    )
+
+
+def render_fight_scene(
+    scene: dict[str, Any],
+    episode_dir: Path,
+    output_mp4: Path,
+    width: int,
+    height: int,
+    fps: int,
+) -> None:
+    """Normalize and render an animated fight clip MP4."""
+    scene_id = scene["id"]
+    clip_name = scene["clip"]
+    clip_path = (episode_dir / "fights" / clip_name).resolve()
+    if not clip_path.is_file():
+        raise FileNotFoundError(f"Missing fight clip for '{scene_id}': {clip_path}")
+
+    clip_duration = float(scene["duration"]) if scene.get("duration") else ffprobe_duration(clip_path)
+    clip_has_audio = has_audio_stream(clip_path)
+
+    vf = (
+        f"scale={width}:{height}:force_original_aspect_ratio=decrease,"
+        f"pad={width}:{height}:(ow-iw)/2:(oh-ih)/2:black,"
+        f"fps={fps},setsar=1,format=yuv420p"
+    )
+
+    cmd = ["ffmpeg", "-y", "-i", str(clip_path)]
+    if clip_has_audio:
+        cmd.extend(["-map", "0:v:0", "-map", "0:a:0"])
+    else:
+        cmd.extend(
+            [
+                "-f",
+                "lavfi",
+                "-i",
+                f"anullsrc=channel_layout=stereo:sample_rate={AUDIO_SAMPLE_RATE}",
+                "-map",
+                "0:v:0",
+                "-map",
+                "1:a:0",
+            ]
+        )
+
+    cmd.extend(
+        [
+            "-vf",
+            vf,
+            "-t",
+            f"{clip_duration:.3f}",
+            "-r",
+            str(fps),
+            "-c:v",
+            "libx264",
+            "-preset",
+            "veryfast",
+            "-crf",
+            "20",
+            "-pix_fmt",
+            "yuv420p",
+            "-c:a",
+            "aac",
+            "-b:a",
+            AUDIO_BITRATE,
+            "-ar",
+            str(AUDIO_SAMPLE_RATE),
+            "-ac",
+            str(AUDIO_CHANNELS),
+            "-movflags",
+            "+faststart",
+            str(output_mp4.resolve()),
+        ]
+    )
+
+    print(f"[{scene_id}] Rendering fight clip '{clip_name}' ({clip_duration:.2f}s, audio={clip_has_audio})")
+    run_cmd(cmd)
+
+
+def concatenate_scenes(scene_mp4s: list[Path], work_dir: Path, final_mp4: Path, fps: int) -> None:
+    """Concatenate normalized scene MP4s into the final episode video."""
+    if not scene_mp4s:
+        raise ValueError("No scenes rendered to concatenate.")
+
+    concat_list = work_dir / "concat_list.txt"
+    lines = []
+    for path in scene_mp4s:
+        escaped = str(path.resolve()).replace("\\", "/").replace("'", "'\\''")
+        lines.append(f"file '{escaped}'")
+    concat_list.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    final_mp4.parent.mkdir(parents=True, exist_ok=True)
+    print(f"Merging {len(scene_mp4s)} scene(s) -> {final_mp4}")
+    run_cmd(
+        [
+            "ffmpeg",
+            "-y",
+            "-f",
+            "concat",
+            "-safe",
+            "0",
+            "-i",
+            str(concat_list.resolve()),
+            "-r",
+            str(fps),
+            "-c:v",
+            "libx264",
+            "-preset",
+            "veryfast",
+            "-crf",
+            "20",
+            "-pix_fmt",
+            "yuv420p",
+            "-c:a",
+            "aac",
+            "-b:a",
+            AUDIO_BITRATE,
+            "-ar",
+            str(AUDIO_SAMPLE_RATE),
+            "-ac",
+            str(AUDIO_CHANNELS),
+            "-movflags",
+            "+faststart",
+            str(final_mp4.resolve()),
+        ]
+    )
+
+
+def export_vertical_short(scene_mp4: Path, short_mp4: Path, fps: int) -> None:
+    """Create a 1080x1920 (9:16) vertical blurred-background stack short."""
+    short_mp4.parent.mkdir(parents=True, exist_ok=True)
+    filter_complex = (
+        f"[0:v]split=2[bg][fg];"
+        f"[bg]scale={SHORT_WIDTH}:{SHORT_HEIGHT}:force_original_aspect_ratio=increase,"
+        f"crop={SHORT_WIDTH}:{SHORT_HEIGHT},boxblur=20:5,eq=brightness=-0.08[bg_blur];"
+        f"[fg]scale={SHORT_WIDTH}:{SHORT_HEIGHT}:force_original_aspect_ratio=decrease[fg_scaled];"
+        f"[bg_blur][fg_scaled]overlay=(W-w)/2:(H-h)/2,setsar=1,format=yuv420p[v]"
+    )
+    print(f"Exporting 9:16 short -> {short_mp4}")
+    run_cmd(
+        [
+            "ffmpeg",
+            "-y",
+            "-i",
+            str(scene_mp4.resolve()),
+            "-filter_complex",
+            filter_complex,
+            "-map",
+            "[v]",
+            "-map",
+            "0:a:0",
+            "-r",
+            str(fps),
+            "-c:v",
+            "libx264",
+            "-preset",
+            "veryfast",
+            "-crf",
+            "20",
+            "-pix_fmt",
+            "yuv420p",
+            "-c:a",
+            "aac",
+            "-b:a",
+            AUDIO_BITRATE,
+            "-ar",
+            str(AUDIO_SAMPLE_RATE),
+            "-ac",
+            str(AUDIO_CHANNELS),
+            "-shortest",
+            "-movflags",
+            "+faststart",
+            str(short_mp4.resolve()),
+        ]
+    )
+
+
+def build_episode(storyboard_path: Path) -> None:
+    """Read storyboard.json and build the episode video plus flagged shorts."""
+    storyboard_path = storyboard_path.resolve()
+    if not storyboard_path.is_file():
+        raise FileNotFoundError(f"Storyboard not found: {storyboard_path}")
+
+    data = json.loads(storyboard_path.read_text(encoding="utf-8"))
+    episode_dir = storyboard_path.parent
+    episode_name = str(data.get("episode") or episode_dir.name)
+    resolution = data.get("resolution") or {}
+    width = int(resolution.get("width", DEFAULT_WIDTH))
+    height = int(resolution.get("height", DEFAULT_HEIGHT))
+    fps = int(data.get("fps", DEFAULT_FPS))
+    scenes = data.get("scenes") or []
+    if not scenes:
+        raise ValueError(f"No scenes defined in {storyboard_path}")
+
+    (episode_dir / "audio").mkdir(parents=True, exist_ok=True)
+    shorts_dir = episode_dir / "shorts"
+    shorts_dir.mkdir(parents=True, exist_ok=True)
+    final_mp4 = episode_dir / f"final_{episode_name}.mp4"
+
+    with tempfile.TemporaryDirectory(prefix=f"{episode_name}_build_") as tmp:
+        work_dir = Path(tmp)
+        rendered_scenes: list[Path] = []
+
+        for idx, scene in enumerate(scenes, start=1):
+            scene_id = str(scene.get("id") or f"scene_{idx}")
+            scene["id"] = scene_id
+            scene_type = str(scene.get("type", "")).strip().lower()
+            scene_mp4 = work_dir / f"{idx:03d}_{scene_id}.mp4"
+
+            if scene_type == "dialogue":
+                render_dialogue_scene(scene, episode_dir, work_dir, scene_mp4, width, height, fps)
+            elif scene_type == "zoom_trigger":
+                render_zoom_trigger_scene(scene, episode_dir, work_dir, scene_mp4, width, height, fps)
+            elif scene_type == "fight":
+                render_fight_scene(scene, episode_dir, scene_mp4, width, height, fps)
+            else:
+                raise ValueError(f"Unsupported scene type '{scene_type}' in scene '{scene_id}'.")
+
+            rendered_scenes.append(scene_mp4)
+
+            if scene.get("create_short", False):
+                short_mp4 = shorts_dir / f"{scene_id}_short.mp4"
+                export_vertical_short(scene_mp4, short_mp4, fps)
+
+        concatenate_scenes(rendered_scenes, work_dir, final_mp4, fps)
+
+    print(f"Done! Final episode: {final_mp4}")
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Build an anime episode from storyboard.json.")
+    parser.add_argument(
+        "--storyboard",
+        type=Path,
+        default=Path("episodes/ep01/storyboard.json"),
+        help="Path to storyboard.json (default: episodes/ep01/storyboard.json)",
+    )
+    return parser.parse_args()
+
+
+def main() -> int:
+    args = parse_args()
+    build_episode(args.storyboard)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
