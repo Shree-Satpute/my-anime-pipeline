@@ -22,7 +22,11 @@ DEFAULT_VOICE = "en-US-ChristopherNeural"
 AUDIO_SAMPLE_RATE = 44100
 AUDIO_CHANNELS = 2
 AUDIO_BITRATE = "192k"
-DIALOGUE_TAIL_PADDING = 0.35
+DIALOGUE_TAIL_PADDING = 0.2
+ZOOM_TRIGGER_DURATION = 0.6
+ZOOM_TRIGGER_TARGET = 1.25
+FIGHT_TRIM_START = 0.15
+ZOOM_FIGHT_XFADE_DURATION = 0.2
 
 SHORT_WIDTH = 1080
 SHORT_HEIGHT = 1920
@@ -254,23 +258,21 @@ def render_zoom_trigger_scene(
     height: int,
     fps: int,
 ) -> None:
-    """Render a punch-in zoom_trigger panel that fast-zooms in ~0.5s then holds."""
+    """Render an exact 0.6s zoom_trigger panel with accelerating ease-in zoom."""
     scene_id = scene["id"]
     panel_name = scene["panel"]
     panel_path = (episode_dir / "panels" / panel_name).resolve()
     if not panel_path.is_file():
         raise FileNotFoundError(f"Missing zoom_trigger panel for '{scene_id}': {panel_path}")
 
-    scene_duration = float(scene.get("duration", 2.0))
-    zoom_duration = min(float(scene.get("zoom_duration", 0.5)), scene_duration)
-    zoom_target = max(1.01, float(scene.get("zoom_target", 1.25)))
+    scene_duration = ZOOM_TRIGGER_DURATION
+    zoom_target = max(1.01, float(scene.get("zoom_target", ZOOM_TRIGGER_TARGET)))
     total_frames = max(1, round(scene_duration * fps))
-    zoom_frames = max(1, round(zoom_duration * fps))
     zoom_delta = zoom_target - 1.0
 
-    # Ease-out quadratic punch-in over zoom_duration, then hold at zoom_target.
-    t_expr = f"min(1,on/{zoom_frames})"
-    ease_expr = f"({t_expr}*(2-{t_expr}))"
+    # Accelerating ease-in quadratic zoom (1.0x -> zoom_target) with zero static hold frames.
+    t_expr = f"min(1,on/{total_frames})"
+    ease_expr = f"({t_expr}*{t_expr})"
     up_w, up_h = width * 2, height * 2
 
     vf_parts = [
@@ -290,14 +292,7 @@ def render_zoom_trigger_scene(
         voice = str(scene.get("voice") or DEFAULT_VOICE)
         speaker = scene.get("speaker")
         audio_mp3 = (episode_dir / "audio" / f"{scene_id}.mp3").resolve()
-        tts_duration = generate_tts(text=dialogue, voice=voice, output_mp3=audio_mp3)
-        scene_duration = max(scene_duration, tts_duration + DIALOGUE_TAIL_PADDING)
-        total_frames = max(1, round(scene_duration * fps))
-        vf_parts[2] = (
-            f"zoompan=z='1+{zoom_delta:.4f}*{ease_expr}':"
-            f"x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
-            f"d={total_frames}:s={width}x{height}:fps={fps}"
-        )
+        generate_tts(text=dialogue, voice=voice, output_mp3=audio_mp3)
         ass_filename = f"{scene_id}.ass"
         write_dialogue_ass(
             ass_path=work_dir / ass_filename,
@@ -309,7 +304,7 @@ def render_zoom_trigger_scene(
         )
         vf_parts.append(f"ass={ass_filename}")
         audio_input = ["-i", str(audio_mp3)]
-        audio_filter = ["-af", "apad"]
+        audio_filter = ["-af", "apad,asetpts=PTS-STARTPTS"]
     else:
         audio_input = [
             "-f",
@@ -317,14 +312,14 @@ def render_zoom_trigger_scene(
             "-i",
             f"anullsrc=channel_layout=stereo:sample_rate={AUDIO_SAMPLE_RATE}",
         ]
-        audio_filter = []
+        audio_filter = ["-af", "asetpts=PTS-STARTPTS"]
 
-    vf_parts.append("setsar=1,format=yuv420p")
+    vf_parts.append("setsar=1,format=yuv420p,setpts=PTS-STARTPTS")
     vf = ",".join(vf_parts)
 
     print(
         f"[{scene_id}] Rendering zoom_trigger ({scene_duration:.2f}s, "
-        f"100%->{round(zoom_target * 100)}% in {zoom_duration:.2f}s)"
+        f"ease-in 100%->{round(zoom_target * 100)}%)"
     )
     run_cmd(
         [
@@ -372,25 +367,36 @@ def render_fight_scene(
     height: int,
     fps: int,
 ) -> None:
-    """Normalize and render an animated fight clip MP4."""
+    """Normalize an animated fight clip MP4, trimming leading static frames."""
     scene_id = scene["id"]
     clip_name = scene["clip"]
     clip_path = (episode_dir / "fights" / clip_name).resolve()
     if not clip_path.is_file():
         raise FileNotFoundError(f"Missing fight clip for '{scene_id}': {clip_path}")
 
-    clip_duration = float(scene["duration"]) if scene.get("duration") else ffprobe_duration(clip_path)
+    raw_duration = ffprobe_duration(clip_path)
+    requested_trim = float(scene.get("trim_start", FIGHT_TRIM_START))
+    effective_trim = requested_trim if (requested_trim > 0 and raw_duration > requested_trim + 0.5) else 0.0
+    clip_duration = (
+        float(scene["duration"])
+        if scene.get("duration")
+        else max(0.2, raw_duration - effective_trim)
+    )
     clip_has_audio = has_audio_stream(clip_path)
 
     vf = (
         f"scale={width}:{height}:force_original_aspect_ratio=decrease,"
         f"pad={width}:{height}:(ow-iw)/2:(oh-ih)/2:black,"
-        f"fps={fps},setsar=1,format=yuv420p"
+        f"fps={fps},setsar=1,format=yuv420p,setpts=PTS-STARTPTS"
     )
 
-    cmd = ["ffmpeg", "-y", "-i", str(clip_path)]
+    cmd = ["ffmpeg", "-y"]
+    if effective_trim > 0:
+        cmd.extend(["-ss", f"{effective_trim:.3f}"])
+    cmd.extend(["-i", str(clip_path)])
+
     if clip_has_audio:
-        cmd.extend(["-map", "0:v:0", "-map", "0:a:0"])
+        cmd.extend(["-map", "0:v:0", "-map", "0:a:0", "-af", "asetpts=PTS-STARTPTS"])
     else:
         cmd.extend(
             [
@@ -402,6 +408,8 @@ def render_fight_scene(
                 "0:v:0",
                 "-map",
                 "1:a:0",
+                "-af",
+                "asetpts=PTS-STARTPTS",
             ]
         )
 
@@ -435,8 +443,75 @@ def render_fight_scene(
         ]
     )
 
-    print(f"[{scene_id}] Rendering fight clip '{clip_name}' ({clip_duration:.2f}s, audio={clip_has_audio})")
+    print(
+        f"[{scene_id}] Rendering fight clip '{clip_name}' "
+        f"(trim_start={effective_trim:.2f}s, dur={clip_duration:.2f}s, audio={clip_has_audio})"
+    )
     run_cmd(cmd)
+
+
+def merge_zoom_into_fight(
+    zoom_mp4: Path,
+    fight_mp4: Path,
+    merged_mp4: Path,
+    fps: int,
+) -> None:
+    """Join a zoom_trigger directly into a fight clip using a 0.2s zoomin xfade."""
+    dur_a = ffprobe_duration(zoom_mp4)
+    dur_b = ffprobe_duration(fight_mp4)
+    xfade_dur = min(ZOOM_FIGHT_XFADE_DURATION, dur_a * 0.5, dur_b * 0.5)
+    offset = max(0.0, dur_a - xfade_dur)
+
+    filter_complex = (
+        f"[0:v]fps={fps},settb=AVTB,format=yuv420p,setsar=1[v0];"
+        f"[1:v]fps={fps},settb=AVTB,format=yuv420p,setsar=1[v1];"
+        f"[v0][v1]xfade=transition=zoomin:duration={xfade_dur:.3f}:offset={offset:.3f}[v];"
+        f"[0:a]aresample={AUDIO_SAMPLE_RATE},aformat=sample_fmts=fltp:channel_layouts=stereo[a0];"
+        f"[1:a]aresample={AUDIO_SAMPLE_RATE},aformat=sample_fmts=fltp:channel_layouts=stereo[a1];"
+        f"[a0][a1]acrossfade=d={xfade_dur:.3f}:c1=tri:c2=tri[a]"
+    )
+
+    print(
+        f"Joining zoom_trigger -> fight via xfade "
+        f"(transition=zoomin, d={xfade_dur:.2f}s, offset={offset:.2f}s)"
+    )
+    run_cmd(
+        [
+            "ffmpeg",
+            "-y",
+            "-i",
+            str(zoom_mp4.resolve()),
+            "-i",
+            str(fight_mp4.resolve()),
+            "-filter_complex",
+            filter_complex,
+            "-map",
+            "[v]",
+            "-map",
+            "[a]",
+            "-r",
+            str(fps),
+            "-c:v",
+            "libx264",
+            "-preset",
+            "veryfast",
+            "-crf",
+            "20",
+            "-pix_fmt",
+            "yuv420p",
+            "-c:a",
+            "aac",
+            "-b:a",
+            AUDIO_BITRATE,
+            "-ar",
+            str(AUDIO_SAMPLE_RATE),
+            "-ac",
+            str(AUDIO_CHANNELS),
+            "-movflags",
+            "+faststart",
+            str(merged_mp4.resolve()),
+        ]
+    )
 
 
 def concatenate_scenes(scene_mp4s: list[Path], work_dir: Path, final_mp4: Path, fps: int) -> None:
@@ -562,6 +637,8 @@ def build_episode(storyboard_path: Path) -> None:
     with tempfile.TemporaryDirectory(prefix=f"{episode_name}_build_") as tmp:
         work_dir = Path(tmp)
         rendered_scenes: list[Path] = []
+        prev_type: str | None = None
+        prev_mp4: Path | None = None
 
         for idx, scene in enumerate(scenes, start=1):
             scene_id = str(scene.get("id") or f"scene_{idx}")
@@ -578,11 +655,19 @@ def build_episode(storyboard_path: Path) -> None:
             else:
                 raise ValueError(f"Unsupported scene type '{scene_type}' in scene '{scene_id}'.")
 
-            rendered_scenes.append(scene_mp4)
+            if scene_type == "fight" and prev_type == "zoom_trigger" and prev_mp4 is not None:
+                merged_mp4 = work_dir / f"{idx - 1:03d}_{idx:03d}_xfade.mp4"
+                merge_zoom_into_fight(prev_mp4, scene_mp4, merged_mp4, fps)
+                rendered_scenes[-1] = merged_mp4
+            else:
+                rendered_scenes.append(scene_mp4)
 
             if scene.get("create_short", False):
                 short_mp4 = shorts_dir / f"{scene_id}_short.mp4"
                 export_vertical_short(scene_mp4, short_mp4, fps)
+
+            prev_type = scene_type
+            prev_mp4 = scene_mp4
 
         concatenate_scenes(rendered_scenes, work_dir, final_mp4, fps)
 

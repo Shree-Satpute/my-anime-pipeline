@@ -7,6 +7,7 @@ on:
       - "episodes/**/storyboard.json"
       - "episodes/**/fights/*"
       - "episodes/**/panels/*"
+      - "scripts/build_episode.py"
 
 jobs:
   render:
