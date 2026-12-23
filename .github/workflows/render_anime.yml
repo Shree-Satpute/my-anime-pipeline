@@ -5,6 +5,8 @@ on:
   push:
     paths:
       - "episodes/**/storyboard.json"
+      - "episodes/**/fights/*"
+      - "episodes/**/panels/*"
 
 jobs:
   render:

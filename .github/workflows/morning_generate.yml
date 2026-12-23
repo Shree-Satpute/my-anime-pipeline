@@ -1,0 +1,58 @@
+name: Morning Fight Clip Generator
+
+on:
+  schedule:
+    # 23:00 UTC = 4:30 AM IST daily
+    - cron: "0 23 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests gradio_client
+
+      - name: Generate missing fight clips
+        env:
+          AGNES_API_KEY: ${{ secrets.AGNES_API_KEY }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: python scripts/generate_fight.py
+
+      - name: Commit, push new fight clips, and trigger episode render
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          new_clips="$(git status --porcelain 'episodes/*/fights/*.mp4')"
+          if [ -z "$new_clips" ]; then
+            echo "No new fight MP4s generated; skipping commit and push."
+            exit 0
+          fi
+
+          git add episodes/*/fights/*.mp4
+          git commit -m "Auto-generate missing fight clips"
+          git push origin main
+
+          # Pushes using GITHUB_TOKEN do not trigger other push workflows automatically,
+          # so dispatch the episode render explicitly.
+          gh workflow run render_anime.yml --ref main

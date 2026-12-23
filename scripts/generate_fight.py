@@ -1,10 +1,25 @@
+#!/usr/bin/env python3
+"""Scan all episodes/*/storyboard.json files and generate missing fight clips.
+
+Tries Agnes AI (agnes-video-2.5-flash) first for up to 2 attempts, then falls
+back automatically to Hugging Face ZeroGPU Image-to-Video Spaces
+(Lightricks/LTX-2.5, then AST-1320/Wan-2.2-14B-Image-to-Video-Lightning).
+
+Reads AGNES_API_KEY and HF_TOKEN from environment variables (os.environ),
+falling back locally to ~/.gemini/config/mcp_config.json when unset.
+"""
+
+from __future__ import annotations
+
 import json
 import os
 import pathlib
 import shutil
+import sys
 import time
-import urllib.error
-import urllib.request
+from typing import Any
+
+import requests
 
 # Guard against broken system CA bundle env vars (e.g. missing PostgreSQL ca-bundle.crt)
 for _env_var in ("REQUESTS_CA_BUNDLE", "CURL_CA_BUNDLE", "SSL_CERT_FILE"):
@@ -12,18 +27,11 @@ for _env_var in ("REQUESTS_CA_BUNDLE", "CURL_CA_BUNDLE", "SSL_CERT_FILE"):
     if _val and not pathlib.Path(_val).is_file():
         os.environ.pop(_env_var, None)
 
-MCP_CONFIG_PATH = pathlib.Path.home() / ".gemini" / "config" / "mcp_config.json"
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
-PANEL_02_PATH = REPO_ROOT / "episodes" / "ep01" / "panels" / "panel_02.png"
-PANEL_02_URL = os.getenv(
-    "PANEL_02_URL",
-    "https://platform-outputs.agnes-ai.space/images/t2i/"
-    "task_uNN6yBjLTLIsNl87NresYCqpWh6xpsIs/"
-    "output_370dbfb522cd4deab362382103dacc5e.png",
-)
-OUT_PATH = REPO_ROOT / "episodes" / "ep01" / "fights" / "fight_01.mp4"
+EPISODES_DIR = REPO_ROOT / "episodes"
+MCP_CONFIG_PATH = pathlib.Path.home() / ".gemini" / "config" / "mcp_config.json"
 
-PROMPT = (
+DEFAULT_FIGHT_PROMPT = (
     "Fast explosive dark anime sword-slash action sequence in heavy pouring rain at night. "
     "His glowing cyan-blue eyes flare intensely with lightning trails, he violently unsheathes "
     "his katana and whips a blazing horizontal blue-white energy slash right across the camera "
@@ -40,60 +48,143 @@ AGNES_RETRY_DELAY_S = 10
 
 
 def load_tokens() -> tuple[str, str]:
-    """Load AGNES_API_KEY and optional Hugging Face token from env or mcp_config.json."""
-    agnes_key = os.getenv("AGNES_API_KEY", "").strip()
-    hf_token = os.getenv("HF_TOKEN", "").strip()
+    """Load AGNES_API_KEY and HF_TOKEN from os.environ (or local mcp_config.json)."""
+    agnes_key = os.environ.get("AGNES_API_KEY", "").strip()
+    hf_token = os.environ.get("HF_TOKEN", "").strip()
 
-    if MCP_CONFIG_PATH.is_file():
-        cfg = json.loads(MCP_CONFIG_PATH.read_text(encoding="utf-8")).get("mcpServers", {})
-        if not agnes_key:
-            agnes_key = (cfg.get("agnes-mcp", {}).get("env") or {}).get("AGNES_API_KEY", "").strip()
-        if not hf_token:
-            hf_auth = (cfg.get("huggingface", {}).get("headers") or {}).get("Authorization", "")
-            if hf_auth.lower().startswith("bearer "):
-                hf_token = hf_auth[7:].strip()
+    if (not agnes_key or not hf_token) and MCP_CONFIG_PATH.is_file():
+        try:
+            cfg = json.loads(MCP_CONFIG_PATH.read_text(encoding="utf-8")).get("mcpServers", {})
+            if not agnes_key:
+                agnes_key = (cfg.get("agnes-mcp", {}).get("env") or {}).get(
+                    "AGNES_API_KEY", ""
+                ).strip()
+            if not hf_token:
+                hf_auth = (cfg.get("huggingface", {}).get("headers") or {}).get("Authorization", "")
+                if hf_auth.lower().startswith("bearer "):
+                    hf_token = hf_auth[7:].strip()
+        except Exception as exc:
+            print(f"[Config] Could not read {MCP_CONFIG_PATH}: {exc}", flush=True)
 
     return agnes_key, hf_token
 
 
-def try_agnes(agnes_key: str) -> bool:
+def find_missing_fight_jobs() -> list[dict[str, Any]]:
+    """Scan episodes/*/storyboard.json for fight scenes whose MP4 does not exist yet."""
+    jobs: list[dict[str, Any]] = []
+    if not EPISODES_DIR.is_dir():
+        return jobs
+
+    for storyboard_path in sorted(EPISODES_DIR.glob("*/storyboard.json")):
+        episode_dir = storyboard_path.parent
+        try:
+            data = json.loads(storyboard_path.read_text(encoding="utf-8"))
+        except Exception as exc:
+            print(f"[Scan] Skipping unreadable storyboard {storyboard_path}: {exc}", flush=True)
+            continue
+
+        scenes = data.get("scenes") or []
+        last_panel_path: pathlib.Path | None = None
+
+        for idx, scene in enumerate(scenes, start=1):
+            scene_id = str(scene.get("id") or f"scene_{idx}")
+            scene_type = str(scene.get("type", "")).strip().lower()
+
+            panel_name = scene.get("panel") or scene.get("reference_panel") or scene.get("image")
+            if panel_name:
+                candidate = episode_dir / "panels" / str(panel_name)
+                if candidate.is_file():
+                    last_panel_path = candidate
+
+            if scene_type != "fight":
+                continue
+
+            clip_name = scene.get("fight_clip") or scene.get("clip")
+            if not clip_name:
+                print(f"[Scan] {episode_dir.name}/{scene_id}: missing 'clip'/'fight_clip' field, skipping.", flush=True)
+                continue
+
+            out_path = episode_dir / "fights" / str(clip_name)
+            if out_path.is_file():
+                print(f"[Scan] {episode_dir.name}/{scene_id}: {out_path.name} already exists, skipping.", flush=True)
+                continue
+
+            anchor_panel: pathlib.Path | None = None
+            if panel_name:
+                candidate = episode_dir / "panels" / str(panel_name)
+                if candidate.is_file():
+                    anchor_panel = candidate
+            if anchor_panel is None:
+                anchor_panel = last_panel_path
+
+            jobs.append(
+                {
+                    "episode": episode_dir.name,
+                    "scene_id": scene_id,
+                    "out_path": out_path,
+                    "prompt": str(scene.get("prompt") or DEFAULT_FIGHT_PROMPT).strip(),
+                    "duration": float(scene.get("duration", 3.0)),
+                    "panel_path": anchor_panel,
+                    "image_url": str(scene.get("image_url") or "").strip(),
+                }
+            )
+
+    return jobs
+
+
+def try_agnes(job: dict[str, Any], agnes_key: str) -> bool:
     """Attempt Agnes agnes-video-2.5-flash up to AGNES_MAX_ATTEMPTS times."""
     if not agnes_key:
-        print("[Agnes] AGNES_API_KEY not configured; falling back to Hugging Face ZeroGPU.", flush=True)
+        print("[Agnes] AGNES_API_KEY not set; skipping to Hugging Face ZeroGPU.", flush=True)
         return False
 
     headers = {"Authorization": f"Bearer {agnes_key}", "Content-Type": "application/json"}
     model = "agnes-video-2.5-flash"
-    payload = {
+    seconds = str(max(4, min(12, round(job["duration"]))))
+    out_path: pathlib.Path = job["out_path"]
+
+    payload: dict[str, Any] = {
         "model": model,
-        "mode": "keyframe",
-        "prompt": PROMPT,
-        "seconds": "4",
+        "prompt": job["prompt"],
+        "seconds": seconds,
         "size": "720P",
-        "first_frame": PANEL_02_URL,
     }
+    if job["image_url"]:
+        payload["mode"] = "keyframe"
+        payload["first_frame"] = job["image_url"]
+    else:
+        payload["mode"] = "text"
+        payload["aspect_ratio"] = "16:9"
 
     video_id = None
     queue_full_count = 0
     for attempt in range(1, AGNES_MAX_ATTEMPTS + 1):
-        req = urllib.request.Request(
-            "https://apihub.agnes-ai.com/v1/videos",
-            data=json.dumps(payload).encode("utf-8"),
-            headers=headers,
-            method="POST",
-        )
         try:
-            with urllib.request.urlopen(req, timeout=60) as resp:
-                data = json.loads(resp.read().decode("utf-8"))
+            resp = requests.post(
+                "https://apihub.agnes-ai.com/v1/videos",
+                json=payload,
+                headers=headers,
+                timeout=60,
+            )
+            if resp.status_code >= 400:
+                body = resp.text[:500]
+                print(
+                    f"[Agnes] SUBMIT ({model}, attempt {attempt}) HTTP {resp.status_code}: {body}",
+                    flush=True,
+                )
+                if resp.status_code == 503 and "video_queue_full" in body:
+                    queue_full_count += 1
+                if resp.status_code in (429, 500, 503) and attempt < AGNES_MAX_ATTEMPTS:
+                    time.sleep(AGNES_RETRY_DELAY_S)
+                    continue
+                break
+            data = resp.json()
             print(f"[Agnes] SUBMIT ({model}, attempt {attempt}) OK:", json.dumps(data), flush=True)
             video_id = data.get("video_id") or data.get("id")
             break
-        except urllib.error.HTTPError as err:
-            body = err.read().decode("utf-8", errors="replace")[:500]
-            print(f"[Agnes] SUBMIT ({model}, attempt {attempt}) HTTP {err.code}: {body}", flush=True)
-            if err.code == 503 and "video_queue_full" in body:
-                queue_full_count += 1
-            if err.code in (429, 500, 503) and attempt < AGNES_MAX_ATTEMPTS:
+        except requests.RequestException as exc:
+            print(f"[Agnes] SUBMIT ({model}, attempt {attempt}) ERROR: {exc}", flush=True)
+            if attempt < AGNES_MAX_ATTEMPTS:
                 time.sleep(AGNES_RETRY_DELAY_S)
                 continue
             break
@@ -111,12 +202,12 @@ def try_agnes(agnes_key: str) -> bool:
     poll_url = f"https://apihub.agnes-ai.com/agnesapi?video_id={video_id}&model_name={model}"
     start = time.time()
     while time.time() - start < 360:
-        req = urllib.request.Request(poll_url, headers=headers, method="GET")
         try:
-            with urllib.request.urlopen(req, timeout=60) as resp:
-                res = json.loads(resp.read().decode("utf-8"))
-        except Exception as err:
-            print("[Agnes] POLL RETRY:", err, flush=True)
+            resp = requests.get(poll_url, headers=headers, timeout=60)
+            resp.raise_for_status()
+            res = resp.json()
+        except Exception as exc:
+            print(f"[Agnes] POLL RETRY: {exc}", flush=True)
             time.sleep(5)
             continue
 
@@ -128,9 +219,14 @@ def try_agnes(agnes_key: str) -> bool:
             if not vurl:
                 print("[Agnes] Missing video_url in response:", json.dumps(res), flush=True)
                 return False
-            OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-            urllib.request.urlretrieve(vurl, OUT_PATH)
-            print(f"[Agnes] SAVED: {OUT_PATH} ({OUT_PATH.stat().st_size} bytes)", flush=True)
+            out_path.parent.mkdir(parents=True, exist_ok=True)
+            with requests.get(vurl, stream=True, timeout=120) as dl:
+                dl.raise_for_status()
+                with out_path.open("wb") as fh:
+                    for chunk in dl.iter_content(chunk_size=65536):
+                        if chunk:
+                            fh.write(chunk)
+            print(f"[Agnes] SAVED: {out_path} ({out_path.stat().st_size} bytes)", flush=True)
             return True
         if status == "failed":
             print("[Agnes] FAILED:", json.dumps(res), flush=True)
@@ -162,8 +258,13 @@ def _extract_video_path(output: object) -> pathlib.Path | None:
     return None
 
 
-def try_hf_ltx25(hf_token: str) -> bool:
+def try_hf_ltx25(job: dict[str, Any], hf_token: str) -> bool:
     """Fallback #1: Official Lightricks/LTX-2.5 ZeroGPU Space (720p+ I2V with audio)."""
+    panel_path: pathlib.Path | None = job["panel_path"]
+    if not panel_path or not panel_path.is_file():
+        print("[HF:Lightricks/LTX-2.5] No anchor panel image found; skipping I2V Space.", flush=True)
+        return False
+
     from gradio_client import Client, handle_file
 
     space_id = "Lightricks/LTX-2.5"
@@ -172,7 +273,7 @@ def try_hf_ltx25(hf_token: str) -> bool:
 
     height, width = 704, 1280
     try:
-        dims = client.predict(path=handle_file(str(PANEL_02_PATH)), api_name="/set_dims_from_image")
+        dims = client.predict(path=handle_file(str(panel_path)), api_name="/set_dims_from_image")
         if isinstance(dims, (list, tuple)) and len(dims) == 2:
             h_val, w_val = int(round(dims[0])), int(round(dims[1]))
             if w_val >= h_val and 512 <= h_val <= 1088 and 512 <= w_val <= 1536:
@@ -180,13 +281,17 @@ def try_hf_ltx25(hf_token: str) -> bool:
     except Exception as exc:
         print(f"[HF:{space_id}] Could not auto-detect dims ({exc}); using {width}x{height}.", flush=True)
 
-    print(f"[HF:{space_id}] Generating 3.0s clip at {width}x{height} from {PANEL_02_PATH.name}...", flush=True)
+    duration_s = max(2.0, min(6.0, float(job["duration"])))
+    print(
+        f"[HF:{space_id}] Generating {duration_s:.1f}s clip at {width}x{height} from {panel_path.name}...",
+        flush=True,
+    )
     result = client.predict(
-        prompt=PROMPT,
-        image_path=handle_file(str(PANEL_02_PATH)),
+        prompt=job["prompt"],
+        image_path=handle_file(str(panel_path)),
         height=height,
         width=width,
-        duration_s=3.0,
+        duration_s=duration_s,
         seed=42,
         decoder="conv",
         auto_len=False,
@@ -199,28 +304,38 @@ def try_hf_ltx25(hf_token: str) -> bool:
         print(f"[HF:{space_id}] Unexpected output (no local file): {result}", flush=True)
         return False
 
-    OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(video_file, OUT_PATH)
-    print(f"[HF:{space_id}] SAVED: {OUT_PATH} ({OUT_PATH.stat().st_size} bytes)", flush=True)
+    out_path: pathlib.Path = job["out_path"]
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(video_file, out_path)
+    print(f"[HF:{space_id}] SAVED: {out_path} ({out_path.stat().st_size} bytes)", flush=True)
     return True
 
 
-def try_hf_wan22(hf_token: str) -> bool:
+def try_hf_wan22(job: dict[str, Any], hf_token: str) -> bool:
     """Fallback #2: AST-1320/Wan-2.2-14B-Image-to-Video-Lightning ZeroGPU Space."""
+    panel_path: pathlib.Path | None = job["panel_path"]
+    if not panel_path or not panel_path.is_file():
+        print(
+            "[HF:AST-1320/Wan-2.2-14B-Image-to-Video-Lightning] No anchor panel image found; skipping.",
+            flush=True,
+        )
+        return False
+
     from gradio_client import Client, handle_file
 
     space_id = "AST-1320/Wan-2.2-14B-Image-to-Video-Lightning"
     print(f"[HF:{space_id}] Connecting...", flush=True)
     client = Client(space_id, token=hf_token or None)
 
-    print(f"[HF:{space_id}] Generating 3.5s clip from {PANEL_02_PATH.name}...", flush=True)
+    duration_s = max(2.0, min(5.5, float(job["duration"])))
+    print(f"[HF:{space_id}] Generating {duration_s:.1f}s clip from {panel_path.name}...", flush=True)
     result = client.predict(
-        input_image=handle_file(str(PANEL_02_PATH)),
+        input_image=handle_file(str(panel_path)),
         last_image=None,
-        prompt=PROMPT,
+        prompt=job["prompt"],
         steps=6,
         negative_prompt=NEGATIVE_PROMPT,
-        duration_seconds=3.5,
+        duration_seconds=duration_s,
         guidance_scale=1,
         guidance_scale_2=1,
         seed=0,
@@ -239,33 +354,57 @@ def try_hf_wan22(hf_token: str) -> bool:
         print(f"[HF:{space_id}] Unexpected output (no local file): {result}", flush=True)
         return False
 
-    OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(video_file, OUT_PATH)
-    print(f"[HF:{space_id}] SAVED: {OUT_PATH} ({OUT_PATH.stat().st_size} bytes)", flush=True)
+    out_path: pathlib.Path = job["out_path"]
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(video_file, out_path)
+    print(f"[HF:{space_id}] SAVED: {out_path} ({out_path.stat().st_size} bytes)", flush=True)
     return True
 
 
-def main() -> int:
-    if not PANEL_02_PATH.is_file():
-        raise FileNotFoundError(f"Missing panel_02.png: {PANEL_02_PATH}")
-
-    agnes_key, hf_token = load_tokens()
-    if try_agnes(agnes_key):
-        return 0
+def generate_job(job: dict[str, Any], agnes_key: str, hf_token: str) -> bool:
+    """Run Agnes first, then HF ZeroGPU fallbacks, for one missing fight clip."""
+    print(
+        f"\n=== Generating {job['episode']}/{job['scene_id']} -> {job['out_path']} ===",
+        flush=True,
+    )
+    if try_agnes(job, agnes_key):
+        return True
 
     for label, fn in (
         ("Lightricks/LTX-2.5", try_hf_ltx25),
         ("AST-1320/Wan-2.2-14B-Image-to-Video-Lightning", try_hf_wan22),
     ):
         try:
-            if fn(hf_token):
-                return 0
+            if fn(job, hf_token):
+                return True
         except Exception as exc:
             print(f"[HF:{label}] FAILED: {type(exc).__name__}: {exc}", flush=True)
 
-    print("All video generation backends failed.", flush=True)
-    return 1
+    print(f"FAILED to generate {job['out_path']} across all backends.", flush=True)
+    return False
+
+
+def main() -> int:
+    jobs = find_missing_fight_jobs()
+    if not jobs:
+        print("No missing fight clips found across episodes/*/storyboard.json.", flush=True)
+        return 0
+
+    print(f"Found {len(jobs)} missing fight clip(s).", flush=True)
+    agnes_key, hf_token = load_tokens()
+
+    failures = 0
+    for job in jobs:
+        if not generate_job(job, agnes_key, hf_token):
+            failures += 1
+
+    if failures:
+        print(f"Completed with {failures} failed fight clip(s).", flush=True)
+        return 1
+
+    print(f"Successfully generated all {len(jobs)} missing fight clip(s).", flush=True)
+    return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    sys.exit(main())
