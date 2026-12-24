@@ -108,15 +108,33 @@ def has_audio_stream(media_path: Path) -> bool:
     return bool(result.stdout.strip())
 
 
-async def _synthesize_tts_async(text: str, voice: str, output_mp3: Path) -> None:
-    communicate = edge_tts.Communicate(text=text, voice=voice)
+DEFAULT_SILENT_DURATION = 2.2
+LINE_PAUSE_S = 0.16
+
+
+async def _synthesize_tts_async(
+    text: str,
+    voice: str,
+    output_mp3: Path,
+    rate: str = "+0%",
+    pitch: str = "+0Hz",
+) -> None:
+    communicate = edge_tts.Communicate(text=text, voice=voice, rate=rate, pitch=pitch)
     await communicate.save(str(output_mp3))
 
 
-def generate_tts(text: str, voice: str, output_mp3: Path) -> float:
-    """Generate an MP3 voiceover with edge-tts and return its duration."""
+def generate_tts(
+    text: str,
+    voice: str,
+    output_mp3: Path,
+    rate: str = "+0%",
+    pitch: str = "+0Hz",
+) -> float:
+    """Generate an MP3 voiceover with edge-tts (supports rate/pitch) and return duration."""
     output_mp3.parent.mkdir(parents=True, exist_ok=True)
-    asyncio.run(_synthesize_tts_async(text=text, voice=voice, output_mp3=output_mp3))
+    asyncio.run(
+        _synthesize_tts_async(text=text, voice=voice, output_mp3=output_mp3, rate=rate, pitch=pitch)
+    )
     return ffprobe_duration(output_mp3)
 
 
@@ -134,29 +152,29 @@ def escape_ass_text(text: str) -> str:
     return text.replace("\\", r"\\").replace("{", r"\{").replace("}", r"\}")
 
 
-def write_dialogue_ass(
+def write_timed_dialogue_ass(
     ass_path: Path,
-    dialogue: str,
-    duration: float,
+    events: list[tuple[float, float, str | None, str]],
     width: int,
     height: int,
-    speaker: str | None = None,
 ) -> None:
-    """Write a stylized yellow/white anime subtitle ASS file."""
-    wrapped_lines = textwrap.wrap(dialogue.strip(), width=52) or [dialogue.strip()]
-    escaped_body = r"\N".join(escape_ass_text(line) for line in wrapped_lines)
-
-    # ASS colors use &HAABBGGRR& order: yellow (#FFD400) and crisp white (#FFFFFF).
-    if speaker:
-        speaker_tag = rf"{{\c&H0000D4FF&\b1}}{escape_ass_text(speaker.strip())}:{{\r}} "
-        subtitle_text = f"{speaker_tag}{escaped_body}"
-    else:
-        subtitle_text = rf"{{\c&H0000E6FF&\b1}}{escaped_body}"
-
-    end_time = format_ass_time(duration)
+    """Write a stylized yellow/white anime ASS subtitle file for one or more timed lines."""
     font_size = max(28, round(height * 0.048))
     margin_v = max(28, round(height * 0.055))
     margin_h = max(40, round(width * 0.05))
+
+    dialogue_rows: list[str] = []
+    for start_s, end_s, speaker, text in events:
+        wrapped_lines = textwrap.wrap(text.strip(), width=52) or [text.strip()]
+        escaped_body = r"\N".join(escape_ass_text(line) for line in wrapped_lines)
+        if speaker:
+            speaker_tag = rf"{{\c&H0000D4FF&\b1}}{escape_ass_text(speaker.strip())}:{{\r}} "
+            subtitle_text = f"{speaker_tag}{escaped_body}"
+        else:
+            subtitle_text = rf"{{\c&H0000E6FF&\b1}}{escaped_body}"
+        dialogue_rows.append(
+            f"Dialogue: 0,{format_ass_time(start_s)},{format_ass_time(end_s)},AnimeSub,,0,0,0,,{subtitle_text}"
+        )
 
     ass_content = f"""[Script Info]
 ScriptType: v4.00+
@@ -171,9 +189,137 @@ Style: AnimeSub,DejaVu Sans,{font_size},&H00FFFFFF&,&H0000D4FF&,&H00000000&,&H80
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
-Dialogue: 0,0:00:00.00,{end_time},AnimeSub,,0,0,0,,{subtitle_text}
+{chr(10).join(dialogue_rows)}
 """
     ass_path.write_text(ass_content, encoding="utf-8")
+
+
+def write_dialogue_ass(
+    ass_path: Path,
+    dialogue: str,
+    duration: float,
+    width: int,
+    height: int,
+    speaker: str | None = None,
+) -> None:
+    """Write a stylized yellow/white anime subtitle ASS file for a single line."""
+    write_timed_dialogue_ass(
+        ass_path=ass_path,
+        events=[(0.0, duration, speaker, dialogue)],
+        width=width,
+        height=height,
+    )
+
+
+def _extract_dialogue_lines(scene: dict[str, Any]) -> list[dict[str, str]]:
+    """Return normalized list of dialogue line dicts (empty list for silent panels)."""
+    raw_lines = scene.get("dialogue_lines")
+    if isinstance(raw_lines, list) and raw_lines:
+        lines: list[dict[str, str]] = []
+        for item in raw_lines:
+            text = str(item.get("text") or item.get("dialogue") or "").strip()
+            if not text:
+                continue
+            lines.append(
+                {
+                    "speaker": str(item.get("speaker") or "").strip(),
+                    "voice": str(item.get("voice") or DEFAULT_VOICE).strip(),
+                    "text": text,
+                    "rate": str(item.get("rate") or "+0%").strip(),
+                    "pitch": str(item.get("pitch") or "+0Hz").strip(),
+                }
+            )
+        return lines
+
+    single_text = str(scene.get("dialogue", "")).strip()
+    if single_text:
+        return [
+            {
+                "speaker": str(scene.get("speaker") or "").strip(),
+                "voice": str(scene.get("voice") or DEFAULT_VOICE).strip(),
+                "text": single_text,
+                "rate": str(scene.get("rate") or "+0%").strip(),
+                "pitch": str(scene.get("pitch") or "+0Hz").strip(),
+            }
+        ]
+    return []
+
+
+def synthesize_scene_lines(
+    scene_id: str,
+    lines: list[dict[str, str]],
+    episode_dir: Path,
+    work_dir: Path,
+) -> tuple[Path, list[tuple[float, float, str | None, str]], float]:
+    """Synthesize 1+ dialogue lines into a single scene MP3 and return timed ASS events."""
+    audio_dir = (episode_dir / "audio").resolve()
+    audio_dir.mkdir(parents=True, exist_ok=True)
+    events: list[tuple[float, float, str | None, str]] = []
+
+    if len(lines) == 1:
+        line = lines[0]
+        audio_mp3 = audio_dir / f"{scene_id}.mp3"
+        print(f"[{scene_id}] TTS ({line['voice']}, rate={line['rate']}, pitch={line['pitch']})")
+        dur = generate_tts(
+            text=line["text"],
+            voice=line["voice"],
+            output_mp3=audio_mp3,
+            rate=line["rate"],
+            pitch=line["pitch"],
+        )
+        events.append((0.0, dur + DIALOGUE_TAIL_PADDING, line["speaker"] or None, line["text"]))
+        return audio_mp3, events, dur
+
+    part_paths: list[Path] = []
+    cursor = 0.0
+    for i, line in enumerate(lines, start=1):
+        part_mp3 = audio_dir / f"{scene_id}_line{i}.mp3"
+        print(f"[{scene_id}:{i}] TTS ({line['voice']}, rate={line['rate']}, pitch={line['pitch']})")
+        dur = generate_tts(
+            text=line["text"],
+            voice=line["voice"],
+            output_mp3=part_mp3,
+            rate=line["rate"],
+            pitch=line["pitch"],
+        )
+        part_paths.append(part_mp3)
+        end_s = cursor + dur
+        events.append((cursor, end_s + (0.08 if i < len(lines) else DIALOGUE_TAIL_PADDING), line["speaker"] or None, line["text"]))
+        cursor = end_s + (LINE_PAUSE_S if i < len(lines) else 0.0)
+
+    combined_mp3 = audio_dir / f"{scene_id}.mp3"
+    cmd = ["ffmpeg", "-y"]
+    filter_parts: list[str] = []
+    concat_labels: list[str] = []
+    for i, part in enumerate(part_paths):
+        cmd.extend(["-i", str(part)])
+        delay_ms = round(LINE_PAUSE_S * 1000) if i < len(part_paths) - 1 else 0
+        if delay_ms > 0:
+            filter_parts.append(
+                f"[{i}:a]aresample={AUDIO_SAMPLE_RATE},aformat=sample_fmts=fltp:channel_layouts=stereo,"
+                f"apad=pad_dur={LINE_PAUSE_S:.3f}[p{i}]"
+            )
+        else:
+            filter_parts.append(
+                f"[{i}:a]aresample={AUDIO_SAMPLE_RATE},aformat=sample_fmts=fltp:channel_layouts=stereo[p{i}]"
+            )
+        concat_labels.append(f"[p{i}]")
+    filter_parts.append(f"{''.join(concat_labels)}concat=n={len(part_paths)}:v=0:a=1[aout]")
+    cmd.extend(
+        [
+            "-filter_complex",
+            ";".join(filter_parts),
+            "-map",
+            "[aout]",
+            "-c:a",
+            "libmp3lame",
+            "-b:a",
+            AUDIO_BITRATE,
+            str(combined_mp3),
+        ]
+    )
+    run_cmd(cmd, cwd=work_dir)
+    return combined_mp3, events, ffprobe_duration(combined_mp3)
 
 
 def render_dialogue_scene(
@@ -185,61 +331,64 @@ def render_dialogue_scene(
     height: int,
     fps: int,
 ) -> None:
-    """Render a dialogue panel with 100%->104% gentle zoom, TTS, and burned subtitles."""
+    """Render a static or dialogue panel with 2K Lanczos pre-scale, 100%->104% zoom, TTS, and subtitles."""
     scene_id = scene["id"]
     panel_name = scene["panel"]
     panel_path = (episode_dir / "panels" / panel_name).resolve()
     if not panel_path.is_file():
-        raise FileNotFoundError(f"Missing dialogue panel for '{scene_id}': {panel_path}")
+        raise FileNotFoundError(f"Missing panel for '{scene_id}': {panel_path}")
 
-    dialogue = str(scene.get("dialogue", "")).strip()
-    if not dialogue:
-        raise ValueError(f"Scene '{scene_id}' of type 'dialogue' requires non-empty 'dialogue' text.")
-
-    voice = str(scene.get("voice") or DEFAULT_VOICE)
-    speaker = scene.get("speaker")
-    audio_mp3 = (episode_dir / "audio" / f"{scene_id}.mp3").resolve()
-
-    print(f"[{scene_id}] Generating TTS ({voice}) -> {audio_mp3.name}")
-    tts_duration = generate_tts(text=dialogue, voice=voice, output_mp3=audio_mp3)
-    scene_duration = max(float(scene.get("min_duration", 0.0)), tts_duration + DIALOGUE_TAIL_PADDING)
-    total_frames = max(1, round(scene_duration * fps))
-
-    ass_filename = f"{scene_id}.ass"
-    write_dialogue_ass(
-        ass_path=work_dir / ass_filename,
-        dialogue=dialogue,
-        duration=scene_duration,
-        width=width,
-        height=height,
-        speaker=str(speaker) if speaker else None,
-    )
-
-    # Pre-scale to 2K (2560x1440) with Lanczos so zooming into 1280x720 stays razor-sharp.
+    lines = _extract_dialogue_lines(scene)
     up_w, up_h = max(2560, width * 2), max(1440, height * 2)
-    vf = (
-        f"scale={up_w}:{up_h}:flags=lanczos:force_original_aspect_ratio=decrease,"
-        f"pad={up_w}:{up_h}:(ow-iw)/2:(oh-ih)/2:black,"
-        f"zoompan=z='1+0.04*(on/{total_frames})':"
-        f"x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
-        f"d={total_frames}:s={width}x{height}:fps={fps},"
-        f"ass={ass_filename},"
-        f"setsar=1,format=yuv420p"
-    )
 
-    print(f"[{scene_id}] Rendering dialogue scene ({scene_duration:.2f}s, 100%->104% zoom)")
+    if lines:
+        audio_mp3, events, tts_duration = synthesize_scene_lines(scene_id, lines, episode_dir, work_dir)
+        scene_duration = max(float(scene.get("min_duration", 0.0)), tts_duration + DIALOGUE_TAIL_PADDING)
+        ass_filename = f"{scene_id}.ass"
+        write_timed_dialogue_ass(work_dir / ass_filename, events, width, height)
+        total_frames = max(1, round(scene_duration * fps))
+        vf = (
+            f"scale={up_w}:{up_h}:flags=lanczos:force_original_aspect_ratio=decrease,"
+            f"pad={up_w}:{up_h}:(ow-iw)/2:(oh-ih)/2:black,"
+            f"zoompan=z='1+0.04*(on/{total_frames})':"
+            f"x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
+            f"d={total_frames}:s={width}x{height}:fps={fps},"
+            f"ass={ass_filename},"
+            f"setsar=1,format=yuv420p,setpts=PTS-STARTPTS"
+        )
+        audio_inputs = ["-i", str(audio_mp3)]
+        audio_filter = ["-af", "apad,asetpts=PTS-STARTPTS"]
+        print(f"[{scene_id}] Rendering dialogue scene ({scene_duration:.2f}s, {len(lines)} line(s))")
+    else:
+        scene_duration = float(scene.get("duration", DEFAULT_SILENT_DURATION))
+        total_frames = max(1, round(scene_duration * fps))
+        vf = (
+            f"scale={up_w}:{up_h}:flags=lanczos:force_original_aspect_ratio=decrease,"
+            f"pad={up_w}:{up_h}:(ow-iw)/2:(oh-ih)/2:black,"
+            f"zoompan=z='1+0.03*(on/{total_frames})':"
+            f"x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
+            f"d={total_frames}:s={width}x{height}:fps={fps},"
+            f"setsar=1,format=yuv420p,setpts=PTS-STARTPTS"
+        )
+        audio_inputs = [
+            "-f",
+            "lavfi",
+            "-i",
+            f"anullsrc=channel_layout=stereo:sample_rate={AUDIO_SAMPLE_RATE}",
+        ]
+        audio_filter = ["-af", "asetpts=PTS-STARTPTS"]
+        print(f"[{scene_id}] Rendering static panel ({scene_duration:.2f}s, silent)")
+
     run_cmd(
         [
             "ffmpeg",
             "-y",
             "-i",
             str(panel_path),
-            "-i",
-            str(audio_mp3),
+            *audio_inputs,
             "-vf",
             vf,
-            "-af",
-            "apad",
+            *audio_filter,
             "-t",
             f"{scene_duration:.3f}",
             "-r",
@@ -821,15 +970,40 @@ def build_episode(storyboard_path: Path) -> None:
         rendered_scenes: list[Path] = []
         prev_type: str | None = None
         prev_mp4: Path | None = None
+        prev_short_id: str | None = None
         bgm_state: dict[str, Any] = {"key": None, "offset": 0.0}
+        current_short_id: str | None = None
+        current_short_clips: list[Path] = []
+
+        def flush_short_group() -> None:
+            nonlocal current_short_id, current_short_clips
+            if not current_short_id or not current_short_clips:
+                current_short_id = None
+                current_short_clips = []
+                return
+            short_mp4 = shorts_dir / f"{current_short_id}.mp4"
+            if len(current_short_clips) == 1:
+                short_source = current_short_clips[0]
+            else:
+                short_source = work_dir / f"short_group_{current_short_id}.mp4"
+                print(
+                    f"[Short:{current_short_id}] Stitching {len(current_short_clips)} consecutive "
+                    f"scenes -> {short_mp4.name}"
+                )
+                concatenate_scenes(current_short_clips, work_dir, short_source, fps)
+            export_vertical_short(short_source, short_mp4, fps)
+            current_short_id = None
+            current_short_clips = []
 
         for idx, scene in enumerate(scenes, start=1):
             scene_id = str(scene.get("id") or f"scene_{idx}")
             scene["id"] = scene_id
             scene_type = str(scene.get("type", "")).strip().lower()
+            raw_short_id = scene.get("short_id")
+            short_id = str(raw_short_id).strip() if raw_short_id else None
             raw_scene_mp4 = work_dir / f"{idx:03d}_{scene_id}.mp4"
 
-            if scene_type == "dialogue":
+            if scene_type in ("dialogue", "static"):
                 render_dialogue_scene(scene, episode_dir, work_dir, raw_scene_mp4, width, height, fps)
             elif scene_type == "zoom_trigger":
                 render_zoom_trigger_scene(scene, episode_dir, work_dir, raw_scene_mp4, width, height, fps)
@@ -847,20 +1021,34 @@ def build_episode(storyboard_path: Path) -> None:
             mixed_scene_mp4 = work_dir / f"{idx:03d}_{scene_id}_mixed.mp4"
             scene_mp4 = mix_scene_audio(raw_scene_mp4, mixed_scene_mp4, scene, bgm_state, next_bgm_key)
 
+            merged_with_prev = False
             if scene_type == "fight" and prev_type == "zoom_trigger" and prev_mp4 is not None:
                 merged_mp4 = work_dir / f"{idx - 1:03d}_{idx:03d}_xfade.mp4"
                 merge_zoom_into_fight(prev_mp4, scene_mp4, merged_mp4, fps)
                 rendered_scenes[-1] = merged_mp4
+                merged_with_prev = True
             else:
                 rendered_scenes.append(scene_mp4)
 
-            if scene.get("create_short", False):
+            if short_id != current_short_id:
+                flush_short_group()
+                if short_id:
+                    current_short_id = short_id
+
+            if short_id:
+                if merged_with_prev and prev_short_id == short_id and current_short_clips:
+                    current_short_clips[-1] = rendered_scenes[-1]
+                else:
+                    current_short_clips.append(scene_mp4)
+            elif scene.get("create_short", False):
                 short_mp4 = shorts_dir / f"{scene_id}_short.mp4"
                 export_vertical_short(scene_mp4, short_mp4, fps)
 
             prev_type = scene_type
             prev_mp4 = scene_mp4
+            prev_short_id = short_id
 
+        flush_short_group()
         concatenate_scenes(rendered_scenes, work_dir, final_mp4, fps)
 
     print(f"Done! Final episode: {final_mp4}")
