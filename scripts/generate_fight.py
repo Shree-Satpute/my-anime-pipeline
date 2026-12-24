@@ -271,19 +271,21 @@ def try_hf_ltx25(job: dict[str, Any], hf_token: str) -> bool:
     print(f"[HF:{space_id}] Connecting...", flush=True)
     client = Client(space_id, token=hf_token or None)
 
-    height, width = 704, 1280
+    # Explicitly request 1280x720 (720p) or higher — never fall back to low-res defaults.
+    width, height = 1280, 720
     try:
         dims = client.predict(path=handle_file(str(panel_path)), api_name="/set_dims_from_image")
         if isinstance(dims, (list, tuple)) and len(dims) == 2:
             h_val, w_val = int(round(dims[0])), int(round(dims[1]))
-            if w_val >= h_val and 512 <= h_val <= 1088 and 512 <= w_val <= 1536:
-                height, width = h_val, w_val
+            if w_val >= 1280 and h_val >= 720 and w_val <= 1536 and h_val <= 1088:
+                width, height = w_val, h_val
     except Exception as exc:
         print(f"[HF:{space_id}] Could not auto-detect dims ({exc}); using {width}x{height}.", flush=True)
 
     duration_s = max(2.0, min(6.0, float(job["duration"])))
     print(
-        f"[HF:{space_id}] Generating {duration_s:.1f}s clip at {width}x{height} from {panel_path.name}...",
+        f"[HF:{space_id}] Generating {duration_s:.1f}s clip at {width}x{height} (min 1280x720) "
+        f"from {panel_path.name}...",
         flush=True,
     )
     result = client.predict(
@@ -340,7 +342,8 @@ def try_hf_wan22(job: dict[str, Any], hf_token: str) -> bool:
         guidance_scale_2=1,
         seed=0,
         randomize_seed=True,
-        quality=6,
+        # Wan 2.2 Lightning Space sizes output from input_image; use higher quality setting.
+        quality=8,
         scheduler="UniPCMultistep",
         flow_shift=3.0,
         frame_multiplier="16",

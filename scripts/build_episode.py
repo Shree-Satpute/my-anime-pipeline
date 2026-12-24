@@ -196,10 +196,10 @@ def render_dialogue_scene(
         speaker=str(speaker) if speaker else None,
     )
 
-    # Upscale first so zoompan stays smooth and preserves full panel framing.
-    up_w, up_h = width * 2, height * 2
+    # Pre-scale to 2K (2560x1440) with Lanczos so zooming into 1280x720 stays razor-sharp.
+    up_w, up_h = max(2560, width * 2), max(1440, height * 2)
     vf = (
-        f"scale={up_w}:{up_h}:force_original_aspect_ratio=decrease,"
+        f"scale={up_w}:{up_h}:flags=lanczos:force_original_aspect_ratio=decrease,"
         f"pad={up_w}:{up_h}:(ow-iw)/2:(oh-ih)/2:black,"
         f"zoompan=z='1+0.04*(on/{total_frames})':"
         f"x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
@@ -227,10 +227,10 @@ def render_dialogue_scene(
             str(fps),
             "-c:v",
             "libx264",
-            "-preset",
-            "veryfast",
             "-crf",
-            "20",
+            "18",
+            "-preset",
+            "slow",
             "-pix_fmt",
             "yuv420p",
             "-c:a",
@@ -273,10 +273,10 @@ def render_zoom_trigger_scene(
     # Accelerating ease-in quadratic zoom (1.0x -> zoom_target) with zero static hold frames.
     t_expr = f"min(1,on/{total_frames})"
     ease_expr = f"({t_expr}*{t_expr})"
-    up_w, up_h = width * 2, height * 2
+    up_w, up_h = max(2560, width * 2), max(1440, height * 2)
 
     vf_parts = [
-        f"scale={up_w}:{up_h}:force_original_aspect_ratio=decrease",
+        f"scale={up_w}:{up_h}:flags=lanczos:force_original_aspect_ratio=decrease",
         f"pad={up_w}:{up_h}:(ow-iw)/2:(oh-ih)/2:black",
         (
             f"zoompan=z='1+{zoom_delta:.4f}*{ease_expr}':"
@@ -337,10 +337,10 @@ def render_zoom_trigger_scene(
             str(fps),
             "-c:v",
             "libx264",
-            "-preset",
-            "veryfast",
             "-crf",
-            "20",
+            "18",
+            "-preset",
+            "slow",
             "-pix_fmt",
             "yuv420p",
             "-c:a",
@@ -385,7 +385,7 @@ def render_fight_scene(
     clip_has_audio = has_audio_stream(clip_path)
 
     vf = (
-        f"scale={width}:{height}:force_original_aspect_ratio=decrease,"
+        f"scale={width}:{height}:flags=lanczos:force_original_aspect_ratio=decrease,"
         f"pad={width}:{height}:(ow-iw)/2:(oh-ih)/2:black,"
         f"fps={fps},setsar=1,format=yuv420p,setpts=PTS-STARTPTS"
     )
@@ -423,10 +423,10 @@ def render_fight_scene(
             str(fps),
             "-c:v",
             "libx264",
-            "-preset",
-            "veryfast",
             "-crf",
-            "20",
+            "18",
+            "-preset",
+            "slow",
             "-pix_fmt",
             "yuv420p",
             "-c:a",
@@ -493,10 +493,10 @@ def merge_zoom_into_fight(
             str(fps),
             "-c:v",
             "libx264",
-            "-preset",
-            "veryfast",
             "-crf",
-            "20",
+            "18",
+            "-preset",
+            "slow",
             "-pix_fmt",
             "yuv420p",
             "-c:a",
@@ -542,10 +542,10 @@ def concatenate_scenes(scene_mp4s: list[Path], work_dir: Path, final_mp4: Path, 
             str(fps),
             "-c:v",
             "libx264",
-            "-preset",
-            "veryfast",
             "-crf",
-            "20",
+            "18",
+            "-preset",
+            "slow",
             "-pix_fmt",
             "yuv420p",
             "-c:a",
@@ -570,7 +570,7 @@ def export_vertical_short(scene_mp4: Path, short_mp4: Path, fps: int) -> None:
         f"[0:v]split=2[bg][fg];"
         f"[bg]scale={SHORT_WIDTH}:{SHORT_HEIGHT}:force_original_aspect_ratio=increase,"
         f"crop={SHORT_WIDTH}:{SHORT_HEIGHT},boxblur=20:5,eq=brightness=-0.08[bg_blur];"
-        f"[fg]scale={SHORT_WIDTH}:{SHORT_HEIGHT}:force_original_aspect_ratio=decrease[fg_scaled];"
+        f"[fg]scale={SHORT_WIDTH}:{SHORT_HEIGHT}:flags=lanczos:force_original_aspect_ratio=decrease[fg_scaled];"
         f"[bg_blur][fg_scaled]overlay=(W-w)/2:(H-h)/2,setsar=1,format=yuv420p[v]"
     )
     print(f"Exporting 9:16 short -> {short_mp4}")
@@ -590,10 +590,10 @@ def export_vertical_short(scene_mp4: Path, short_mp4: Path, fps: int) -> None:
             str(fps),
             "-c:v",
             "libx264",
-            "-preset",
-            "veryfast",
             "-crf",
-            "20",
+            "18",
+            "-preset",
+            "slow",
             "-pix_fmt",
             "yuv420p",
             "-c:a",
