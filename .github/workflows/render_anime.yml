@@ -48,3 +48,15 @@ jobs:
           name: ep01_shorts
           path: episodes/ep01/shorts/
           if-no-files-found: warn
+
+      - name: Upload episode and Shorts to YouTube (Unlisted)
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+        run: |
+          if [ -z "$YOUTUBE_CLIENT_ID" ] || [ -z "$YOUTUBE_CLIENT_SECRET" ] || [ -z "$YOUTUBE_REFRESH_TOKEN" ]; then
+            echo "::warning::YouTube secrets not configured yet; skipping YouTube upload."
+            exit 0
+          fi
+          python scripts/upload_youtube.py
