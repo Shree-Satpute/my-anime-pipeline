@@ -120,18 +120,18 @@ def upload_video(
     return video_id
 
 
-def load_episode_title(episode_dir: pathlib.Path, episode_name: str) -> str:
-    """Read title from storyboard.json when available."""
+def load_episode_metadata(episode_dir: pathlib.Path, episode_name: str) -> tuple[str, list[Any]]:
+    """Read title and scenes list from storyboard.json when available."""
     storyboard_path = episode_dir / "storyboard.json"
     if storyboard_path.is_file():
         try:
             data = json.loads(storyboard_path.read_text(encoding="utf-8"))
-            title = str(data.get("title") or "").strip()
-            if title:
-                return title
+            title = str(data.get("episode_title") or data.get("title") or "").strip()
+            scenes = data.get("scenes") or []
+            return (title or f"SS Frame Studios - {episode_name.upper()}"), scenes
         except Exception:
             pass
-    return f"SS Frame Studios - {episode_name.upper()}"
+    return f"SS Frame Studios - {episode_name.upper()}", []
 
 
 def parse_args() -> argparse.Namespace:
@@ -151,11 +151,15 @@ def main() -> int:
     final_mp4 = episode_dir / f"final_{episode_name}.mp4"
     shorts_dir = episode_dir / "shorts"
 
+    episode_title, scenes = load_episode_metadata(episode_dir, episode_name)
+    if not scenes:
+        print(f"No scenes defined for {episode_name}; skipping YouTube upload.", flush=True)
+        return 0
+
     if not final_mp4.is_file():
         raise FileNotFoundError(f"Final episode video not found: {final_mp4}")
 
     youtube = get_youtube_client()
-    episode_title = load_episode_title(episode_dir, episode_name)
 
     upload_video(
         youtube=youtube,

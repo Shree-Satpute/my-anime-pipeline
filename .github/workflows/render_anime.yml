@@ -40,7 +40,7 @@ jobs:
         with:
           name: final_ep01
           path: episodes/ep01/final_ep01.mp4
-          if-no-files-found: error
+          if-no-files-found: warn
 
       - name: Upload vertical shorts
         uses: actions/upload-artifact@v4

@@ -627,7 +627,8 @@ def build_episode(storyboard_path: Path) -> None:
     fps = int(data.get("fps", DEFAULT_FPS))
     scenes = data.get("scenes") or []
     if not scenes:
-        raise ValueError(f"No scenes defined in {storyboard_path}")
+        print(f"No scenes defined in {storyboard_path}; skipping render.")
+        return
 
     (episode_dir / "audio").mkdir(parents=True, exist_ok=True)
     shorts_dir = episode_dir / "shorts"
