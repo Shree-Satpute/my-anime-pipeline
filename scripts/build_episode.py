@@ -31,6 +31,25 @@ ZOOM_FIGHT_XFADE_DURATION = 0.2
 SHORT_WIDTH = 1080
 SHORT_HEIGHT = 1920
 
+REPO_ROOT = Path(__file__).resolve().parent.parent
+BGM_DIR = REPO_ROOT / "assets" / "bgm"
+SFX_DIR = REPO_ROOT / "assets" / "sfx"
+
+BGM_TRACKS: dict[str, tuple[str, float]] = {
+    "action_ost": ("action_ost.mp3", 0.18),
+    "mystery": ("mystery.mp3", 0.12),
+    "emotional": ("emotional.mp3", 0.12),
+}
+SFX_FILES: dict[str, str] = {
+    "whoosh": "whoosh.wav",
+    "impact_boom": "impact_boom.wav",
+    "gunshot": "gunshot.wav",
+    "alien_hum": "alien_hum.wav",
+}
+BGM_FADE_IN_S = 0.25
+BGM_FADE_OUT_S = 0.45
+DEFAULT_SFX_VOLUME = 0.75
+
 
 def run_cmd(cmd: list[str], cwd: Path | None = None) -> subprocess.CompletedProcess[str]:
     """Run a subprocess command and raise a clear error on failure."""
@@ -612,6 +631,168 @@ def export_vertical_short(scene_mp4: Path, short_mp4: Path, fps: int) -> None:
     )
 
 
+def resolve_bgm_spec(scene: dict[str, Any]) -> tuple[str, Path, float] | None:
+    """Resolve optional scene BGM name -> (key, path, volume), or None when silent."""
+    raw = scene.get("bgm")
+    if not raw:
+        return None
+    key = str(raw).strip().lower()
+    if key in ("none", "null", "off"):
+        return None
+    if key in BGM_TRACKS:
+        fname, default_vol = BGM_TRACKS[key]
+        bgm_path = (BGM_DIR / fname).resolve()
+    else:
+        bgm_path = (BGM_DIR / (key if key.endswith(".mp3") else f"{key}.mp3")).resolve()
+        default_vol = 0.15
+    if not bgm_path.is_file():
+        print(f"[Audio] Warning: BGM '{key}' not found at {bgm_path}; skipping BGM.", flush=True)
+        return None
+    vol = float(scene.get("bgm_volume", default_vol))
+    return key, bgm_path, vol
+
+
+def resolve_sfx_list(scene: dict[str, Any]) -> list[tuple[str, Path, float, float]]:
+    """Resolve optional scene SFX string or list -> [(name, path, volume, delay_s), ...]."""
+    raw = scene.get("sfx")
+    if not raw:
+        return []
+    items = raw if isinstance(raw, list) else [raw]
+    default_vol = float(scene.get("sfx_volume", DEFAULT_SFX_VOLUME))
+    default_delay = float(scene.get("sfx_delay", 0.0))
+
+    resolved: list[tuple[str, Path, float, float]] = []
+    for item in items:
+        if not item:
+            continue
+        if isinstance(item, dict):
+            name = str(item.get("name", "")).strip().lower()
+            vol = float(item.get("volume", default_vol))
+            delay_s = max(0.0, float(item.get("delay", default_delay)))
+        else:
+            name = str(item).strip().lower()
+            vol = default_vol
+            delay_s = max(0.0, default_delay)
+        if not name or name in ("none", "null"):
+            continue
+        fname = SFX_FILES.get(name, name if name.endswith(".wav") else f"{name}.wav")
+        sfx_path = (SFX_DIR / fname).resolve()
+        if not sfx_path.is_file():
+            print(f"[Audio] Warning: SFX '{name}' not found at {sfx_path}; skipping.", flush=True)
+            continue
+        resolved.append((name, sfx_path, vol, delay_s))
+    return resolved
+
+
+def mix_scene_audio(
+    scene_mp4: Path,
+    output_mp4: Path,
+    scene: dict[str, Any],
+    bgm_state: dict[str, Any],
+    next_bgm_key: str | None,
+) -> Path:
+    """Selectively mix scene BGM and/or SFX onto a rendered scene MP4 (silent by default)."""
+    bgm_spec = resolve_bgm_spec(scene)
+    sfx_list = resolve_sfx_list(scene)
+    scene_id = scene["id"]
+
+    if bgm_spec is None:
+        bgm_state["key"] = None
+        bgm_state["offset"] = 0.0
+    if bgm_spec is None and not sfx_list:
+        return scene_mp4
+
+    scene_dur = ffprobe_duration(scene_mp4)
+    cmd: list[str] = ["ffmpeg", "-y", "-i", str(scene_mp4.resolve())]
+    filter_parts: list[str] = [
+        f"[0:a]aresample={AUDIO_SAMPLE_RATE},aformat=sample_fmts=fltp:channel_layouts=stereo[base]"
+    ]
+    mix_labels: list[str] = ["[base]"]
+    input_idx = 1
+
+    if bgm_spec is not None:
+        bgm_key, bgm_path, bgm_vol = bgm_spec
+        bgm_total = ffprobe_duration(bgm_path)
+        is_continuing = bgm_state.get("key") == bgm_key
+        start_offset = float(bgm_state.get("offset", 0.0)) % max(0.1, bgm_total) if is_continuing else 0.0
+        fade_out_needed = next_bgm_key != bgm_key
+
+        cmd.extend(["-stream_loop", "-1", "-ss", f"{start_offset:.3f}", "-i", str(bgm_path)])
+        bgm_filters = [
+            f"atrim=0:{scene_dur:.3f}",
+            "asetpts=PTS-STARTPTS",
+            f"aresample={AUDIO_SAMPLE_RATE}",
+            "aformat=sample_fmts=fltp:channel_layouts=stereo",
+            f"volume={bgm_vol:.3f}",
+        ]
+        if not is_continuing:
+            fade_in = min(BGM_FADE_IN_S, scene_dur * 0.4)
+            bgm_filters.append(f"afade=t=in:st=0:d={fade_in:.3f}")
+        if fade_out_needed:
+            fade_out = min(BGM_FADE_OUT_S, scene_dur * 0.4)
+            fade_st = max(0.0, scene_dur - fade_out)
+            bgm_filters.append(f"afade=t=out:st={fade_st:.3f}:d={fade_out:.3f}")
+
+        filter_parts.append(f"[{input_idx}:a]{','.join(bgm_filters)}[bgm]")
+        mix_labels.append("[bgm]")
+        input_idx += 1
+
+        bgm_state["key"] = bgm_key
+        bgm_state["offset"] = (start_offset + scene_dur) % max(0.1, bgm_total) if not fade_out_needed else 0.0
+        print(
+            f"[{scene_id}] Mixing BGM '{bgm_key}' (vol={bgm_vol:.2f}, offset={start_offset:.2f}s, "
+            f"fade_out={fade_out_needed})"
+        )
+
+    for sfx_i, (sfx_name, sfx_path, sfx_vol, delay_s) in enumerate(sfx_list):
+        cmd.extend(["-i", str(sfx_path)])
+        delay_ms = round(delay_s * 1000)
+        sfx_filters = [
+            f"aresample={AUDIO_SAMPLE_RATE}",
+            "aformat=sample_fmts=fltp:channel_layouts=stereo",
+            f"volume={sfx_vol:.3f}",
+        ]
+        if delay_ms > 0:
+            sfx_filters.append(f"adelay={delay_ms}|{delay_ms}")
+        label = f"sfx{sfx_i}"
+        filter_parts.append(f"[{input_idx}:a]{','.join(sfx_filters)}[{label}]")
+        mix_labels.append(f"[{label}]")
+        input_idx += 1
+        print(f"[{scene_id}] Mixing SFX '{sfx_name}' (vol={sfx_vol:.2f}, delay={delay_s:.2f}s)")
+
+    filter_parts.append(
+        f"{''.join(mix_labels)}amix=inputs={len(mix_labels)}:duration=first:normalize=0,"
+        f"alimiter=limit=0.95[aout]"
+    )
+    cmd.extend(
+        [
+            "-filter_complex",
+            ";".join(filter_parts),
+            "-map",
+            "0:v:0",
+            "-map",
+            "[aout]",
+            "-c:v",
+            "copy",
+            "-c:a",
+            "aac",
+            "-b:a",
+            AUDIO_BITRATE,
+            "-ar",
+            str(AUDIO_SAMPLE_RATE),
+            "-ac",
+            str(AUDIO_CHANNELS),
+            "-t",
+            f"{scene_dur:.3f}",
+            "-movflags",
+            "+faststart",
+            str(output_mp4.resolve()),
+        ]
+    )
+    run_cmd(cmd)
+    return output_mp4
+
+
 def build_episode(storyboard_path: Path) -> None:
     """Read storyboard.json and build the episode video plus flagged shorts."""
     storyboard_path = storyboard_path.resolve()
@@ -640,21 +821,31 @@ def build_episode(storyboard_path: Path) -> None:
         rendered_scenes: list[Path] = []
         prev_type: str | None = None
         prev_mp4: Path | None = None
+        bgm_state: dict[str, Any] = {"key": None, "offset": 0.0}
 
         for idx, scene in enumerate(scenes, start=1):
             scene_id = str(scene.get("id") or f"scene_{idx}")
             scene["id"] = scene_id
             scene_type = str(scene.get("type", "")).strip().lower()
-            scene_mp4 = work_dir / f"{idx:03d}_{scene_id}.mp4"
+            raw_scene_mp4 = work_dir / f"{idx:03d}_{scene_id}.mp4"
 
             if scene_type == "dialogue":
-                render_dialogue_scene(scene, episode_dir, work_dir, scene_mp4, width, height, fps)
+                render_dialogue_scene(scene, episode_dir, work_dir, raw_scene_mp4, width, height, fps)
             elif scene_type == "zoom_trigger":
-                render_zoom_trigger_scene(scene, episode_dir, work_dir, scene_mp4, width, height, fps)
+                render_zoom_trigger_scene(scene, episode_dir, work_dir, raw_scene_mp4, width, height, fps)
             elif scene_type == "fight":
-                render_fight_scene(scene, episode_dir, scene_mp4, width, height, fps)
+                render_fight_scene(scene, episode_dir, raw_scene_mp4, width, height, fps)
             else:
                 raise ValueError(f"Unsupported scene type '{scene_type}' in scene '{scene_id}'.")
+
+            next_bgm_raw = scenes[idx].get("bgm") if idx < len(scenes) else None
+            next_bgm_key = (
+                str(next_bgm_raw).strip().lower()
+                if next_bgm_raw and str(next_bgm_raw).strip().lower() not in ("none", "null", "off")
+                else None
+            )
+            mixed_scene_mp4 = work_dir / f"{idx:03d}_{scene_id}_mixed.mp4"
+            scene_mp4 = mix_scene_audio(raw_scene_mp4, mixed_scene_mp4, scene, bgm_state, next_bgm_key)
 
             if scene_type == "fight" and prev_type == "zoom_trigger" and prev_mp4 is not None:
                 merged_mp4 = work_dir / f"{idx - 1:03d}_{idx:03d}_xfade.mp4"
