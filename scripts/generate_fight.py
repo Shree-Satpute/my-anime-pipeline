@@ -47,26 +47,58 @@ AGNES_MAX_ATTEMPTS = 6
 AGNES_RETRY_DELAY_S = 25
 
 
-def load_tokens() -> tuple[str, str]:
-    """Load AGNES_API_KEY and HF_TOKEN from os.environ (or local mcp_config.json)."""
-    agnes_key = os.environ.get("AGNES_API_KEY", "").strip()
-    hf_token = os.environ.get("HF_TOKEN", "").strip()
+def load_tokens() -> tuple[list[str], list[str]]:
+    """Load deduplicated Agnes API keys and HF tokens from env (or local mcp_config.json)."""
+    agnes_keys: list[str] = []
+    for var in ("AGNES_API_KEY_1", "AGNES_API_KEY_2", "AGNES_API_KEY"):
+        val = os.environ.get(var, "").strip()
+        if val and val not in agnes_keys:
+            agnes_keys.append(val)
 
-    if (not agnes_key or not hf_token) and MCP_CONFIG_PATH.is_file():
+    hf_tokens: list[str] = []
+    for var in ("HF_TOKEN_1", "HF_TOKEN_2", "HF_TOKEN"):
+        val = os.environ.get(var, "").strip()
+        if val and val not in hf_tokens:
+            hf_tokens.append(val)
+
+    if (not agnes_keys or not hf_tokens) and MCP_CONFIG_PATH.is_file():
         try:
             cfg = json.loads(MCP_CONFIG_PATH.read_text(encoding="utf-8")).get("mcpServers", {})
-            if not agnes_key:
-                agnes_key = (cfg.get("agnes-mcp", {}).get("env") or {}).get(
+            if not agnes_keys:
+                local_agnes = (cfg.get("agnes-mcp", {}).get("env") or {}).get(
                     "AGNES_API_KEY", ""
                 ).strip()
-            if not hf_token:
+                if local_agnes:
+                    agnes_keys.append(local_agnes)
+            if not hf_tokens:
                 hf_auth = (cfg.get("huggingface", {}).get("headers") or {}).get("Authorization", "")
                 if hf_auth.lower().startswith("bearer "):
-                    hf_token = hf_auth[7:].strip()
+                    local_hf = hf_auth[7:].strip()
+                    if local_hf:
+                        hf_tokens.append(local_hf)
         except Exception as exc:
             print(f"[Config] Could not read {MCP_CONFIG_PATH}: {exc}", flush=True)
 
-    return agnes_key, hf_token
+    return agnes_keys, hf_tokens
+
+
+def _is_quota_or_rate_error(message: str) -> bool:
+    """Return True when an API error indicates exhausted quota or rate limit."""
+    low = message.lower()
+    return any(
+        token in low
+        for token in (
+            "exceeded your free zerogpu quota",
+            "exceeded your zerogpu runs limit",
+            "insufficient_user_quota",
+            "quota",
+            "rate limit",
+            "too many requests",
+            "http 429",
+            "http 402",
+            "http 403",
+        )
+    )
 
 
 def find_missing_fight_jobs() -> list[dict[str, Any]]:
@@ -172,9 +204,14 @@ def try_agnes(job: dict[str, Any], agnes_key: str) -> bool:
                     f"[Agnes] SUBMIT ({model}, attempt {attempt}) HTTP {resp.status_code}: {body}",
                     flush=True,
                 )
+                if resp.status_code in (402, 403) or _is_quota_or_rate_error(f"HTTP {resp.status_code}: {body}"):
+                    if resp.status_code == 429 and attempt < AGNES_MAX_ATTEMPTS:
+                        time.sleep(AGNES_RETRY_DELAY_S)
+                        continue
+                    raise RuntimeError(f"HTTP {resp.status_code}: {body}")
                 if resp.status_code == 503 and "video_queue_full" in body:
                     queue_full_count += 1
-                if resp.status_code in (429, 500, 503) and attempt < AGNES_MAX_ATTEMPTS:
+                if resp.status_code in (500, 503) and attempt < AGNES_MAX_ATTEMPTS:
                     time.sleep(AGNES_RETRY_DELAY_S)
                     continue
                 break
@@ -364,26 +401,58 @@ def try_hf_wan22(job: dict[str, Any], hf_token: str) -> bool:
     return True
 
 
-def generate_job(job: dict[str, Any], agnes_key: str, hf_token: str) -> bool:
-    """Run Agnes first, then HF ZeroGPU fallbacks, for one missing fight clip."""
+def generate_job(
+    job: dict[str, Any],
+    agnes_keys: list[str],
+    hf_tokens: list[str],
+    exhausted_agnes: set[int],
+    exhausted_hf: set[int],
+) -> bool:
+    """Try each active Agnes key, then each active HF token across ZeroGPU Spaces."""
     print(
         f"\n=== Generating {job['episode']}/{job['scene_id']} -> {job['out_path']} ===",
         flush=True,
     )
-    if try_agnes(job, agnes_key):
-        return True
+
+    for idx, agnes_key in enumerate(agnes_keys, start=1):
+        if idx in exhausted_agnes:
+            print(f"[Agnes] Skipping key #{idx} (marked exhausted for this run).", flush=True)
+            continue
+        print(f"[Agnes] Trying key #{idx}/{len(agnes_keys)}...", flush=True)
+        try:
+            if try_agnes(job, agnes_key):
+                return True
+        except Exception as exc:
+            msg = f"{type(exc).__name__}: {exc}"
+            print(f"[Agnes] Key #{idx} FAILED: {msg}", flush=True)
+            if _is_quota_or_rate_error(msg):
+                exhausted_agnes.add(idx)
 
     for label, fn in (
         ("Lightricks/LTX-2.5", try_hf_ltx25),
         ("AST-1320/Wan-2.2-14B-Image-to-Video-Lightning", try_hf_wan22),
     ):
-        try:
-            if fn(job, hf_token):
-                return True
-        except Exception as exc:
-            print(f"[HF:{label}] FAILED: {type(exc).__name__}: {exc}", flush=True)
+        token_slots = list(enumerate(hf_tokens, start=1)) if hf_tokens else [(0, "")]
+        for idx, hf_token in token_slots:
+            if idx and idx in exhausted_hf:
+                print(f"[HF:{label}] Skipping token #{idx} (marked exhausted for this run).", flush=True)
+                continue
+            slot_desc = f"token #{idx}/{len(hf_tokens)}" if idx else "anonymous"
+            print(f"[HF:{label}] Trying {slot_desc}...", flush=True)
+            try:
+                if fn(job, hf_token):
+                    return True
+            except Exception as exc:
+                msg = f"{type(exc).__name__}: {exc}"
+                print(f"[HF:{label}] ({slot_desc}) FAILED: {msg}", flush=True)
+                if idx and _is_quota_or_rate_error(msg):
+                    exhausted_hf.add(idx)
+                    print(
+                        f"[HF] Token #{idx} hit quota/rate limit; switching automatically to next token.",
+                        flush=True,
+                    )
 
-    print(f"FAILED to generate {job['out_path']} across all backends.", flush=True)
+    print(f"FAILED to generate {job['out_path']} across all backends and keys.", flush=True)
     return False
 
 
@@ -393,13 +462,19 @@ def main() -> int:
         print("No missing fight clips found across episodes/*/storyboard.json.", flush=True)
         return 0
 
-    print(f"Found {len(jobs)} missing fight clip(s).", flush=True)
-    agnes_key, hf_token = load_tokens()
+    agnes_keys, hf_tokens = load_tokens()
+    print(
+        f"Found {len(jobs)} missing fight clip(s) | "
+        f"Agnes keys={len(agnes_keys)} | HF tokens={len(hf_tokens)}",
+        flush=True,
+    )
 
+    exhausted_agnes: set[int] = set()
+    exhausted_hf: set[int] = set()
     generated = 0
     failures = 0
     for job in jobs:
-        if generate_job(job, agnes_key, hf_token):
+        if generate_job(job, agnes_keys, hf_tokens, exhausted_agnes, exhausted_hf):
             generated += 1
         else:
             failures += 1

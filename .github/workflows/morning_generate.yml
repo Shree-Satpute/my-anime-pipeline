@@ -2,8 +2,8 @@ name: Morning Fight Clip Generator
 
 on:
   schedule:
-    # 23:00 UTC = 4:30 AM IST daily
-    - cron: "0 23 * * *"
+    # Retry automatically every 4 hours until all fight clips are generated
+    - cron: "0 */4 * * *"
   workflow_dispatch:
 
 permissions:
@@ -20,24 +20,51 @@ jobs:
         with:
           ref: main
 
+      - name: Check for missing fight clips
+        id: check
+        run: |
+          python3 -c '
+          import json, pathlib
+          missing = []
+          for sb in sorted(pathlib.Path("episodes").glob("*/storyboard.json")):
+              data = json.loads(sb.read_text(encoding="utf-8"))
+              for scene in data.get("scenes") or []:
+                  if str(scene.get("type", "")).strip().lower() != "fight":
+                      continue
+                  clip = scene.get("fight_clip") or scene.get("clip")
+                  if clip and not (sb.parent / "fights" / str(clip)).is_file():
+                      missing.append(str(sb.parent / "fights" / str(clip)))
+          print(f"Missing fight clips: {len(missing)}")
+          with open(__import__("os").environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write(f"missing={len(missing)}\n")
+          '
+
       - name: Set up Python
+        if: steps.check.outputs.missing != '0'
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
       - name: Install dependencies
+        if: steps.check.outputs.missing != '0'
         run: |
           python -m pip install --upgrade pip
           pip install requests gradio_client
 
       - name: Generate missing fight clips
+        if: steps.check.outputs.missing != '0'
         continue-on-error: true
         env:
+          AGNES_API_KEY_1: ${{ secrets.AGNES_API_KEY_1 }}
+          AGNES_API_KEY_2: ${{ secrets.AGNES_API_KEY_2 }}
           AGNES_API_KEY: ${{ secrets.AGNES_API_KEY }}
+          HF_TOKEN_1: ${{ secrets.HF_TOKEN_1 }}
+          HF_TOKEN_2: ${{ secrets.HF_TOKEN_2 }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: python scripts/generate_fight.py
 
       - name: Commit, push new fight clips, and trigger episode render if complete
+        if: steps.check.outputs.missing != '0'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
