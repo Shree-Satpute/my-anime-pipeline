@@ -43,8 +43,8 @@ NEGATIVE_PROMPT = (
     "overexposed, still picture, messy background"
 )
 
-AGNES_MAX_ATTEMPTS = 2
-AGNES_RETRY_DELAY_S = 10
+AGNES_MAX_ATTEMPTS = 6
+AGNES_RETRY_DELAY_S = 25
 
 
 def load_tokens() -> tuple[str, str]:
@@ -346,7 +346,7 @@ def try_hf_wan22(job: dict[str, Any], hf_token: str) -> bool:
         quality=8,
         scheduler="UniPCMultistep",
         flow_shift=3.0,
-        frame_multiplier="16",
+        frame_multiplier=16,
         safe_mode=True,
         auto_lora_enabled=True,
         video_component=True,
@@ -396,16 +396,21 @@ def main() -> int:
     print(f"Found {len(jobs)} missing fight clip(s).", flush=True)
     agnes_key, hf_token = load_tokens()
 
+    generated = 0
     failures = 0
     for job in jobs:
-        if not generate_job(job, agnes_key, hf_token):
+        if generate_job(job, agnes_key, hf_token):
+            generated += 1
+        else:
             failures += 1
 
-    if failures:
-        print(f"Completed with {failures} failed fight clip(s).", flush=True)
+    remaining = len(find_missing_fight_jobs())
+    print(
+        f"Summary: generated={generated} | failed={failures} | remaining_missing={remaining}",
+        flush=True,
+    )
+    if failures and generated == 0:
         return 1
-
-    print(f"Successfully generated all {len(jobs)} missing fight clip(s).", flush=True)
     return 0
 
 

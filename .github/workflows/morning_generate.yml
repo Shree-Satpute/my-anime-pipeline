@@ -31,12 +31,13 @@ jobs:
           pip install requests gradio_client
 
       - name: Generate missing fight clips
+        continue-on-error: true
         env:
           AGNES_API_KEY: ${{ secrets.AGNES_API_KEY }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: python scripts/generate_fight.py
 
-      - name: Commit, push new fight clips, and trigger episode render
+      - name: Commit, push new fight clips, and trigger episode render if complete
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -44,15 +45,44 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
           new_clips="$(git status --porcelain 'episodes/*/fights/*.mp4')"
-          if [ -z "$new_clips" ]; then
+          if [ -n "$new_clips" ]; then
+            git add episodes/*/fights/*.mp4
+            git commit -m "Auto-generate missing fight clips"
+            git push origin main
+          else
             echo "No new fight MP4s generated; skipping commit and push."
-            exit 0
           fi
 
-          git add episodes/*/fights/*.mp4
-          git commit -m "Auto-generate missing fight clips"
-          git push origin main
+          all_ready="$(python -c '
+          import json, pathlib
+          missing = []
+          for sb in sorted(pathlib.Path("episodes").glob("*/storyboard.json")):
+              data = json.loads(sb.read_text(encoding="utf-8"))
+              for idx, scene in enumerate(data.get("scenes") or [], start=1):
+                  if str(scene.get("type", "")).strip().lower() != "fight":
+                      continue
+                  clip = scene.get("fight_clip") or scene.get("clip")
+                  if not clip:
+                      continue
+                  target = sb.parent / "fights" / str(clip)
+                  if not target.is_file():
+                      missing.append(str(target))
+          print("MISSING=" + str(len(missing)))
+          if not missing:
+              print("READY=true")
+          else:
+              print("READY=false")
+          ')"
+          echo "$all_ready"
 
-          # Pushes using GITHUB_TOKEN do not trigger other push workflows automatically,
-          # so dispatch the episode render explicitly.
-          gh workflow run render_anime.yml --ref main
+          if echo "$all_ready" | grep -q "READY=true"; then
+            # Pushes using GITHUB_TOKEN do not trigger other push workflows automatically,
+            # so dispatch the episode render explicitly once every fight clip exists.
+            if [ -n "$new_clips" ]; then
+              gh workflow run render_anime.yml --ref main
+            else
+              echo "All fight clips already existed prior to this run; skipping duplicate render dispatch."
+            fi
+          else
+            echo "Some fight clips are still missing; deferring render_anime.yml until next run."
+          fi
