@@ -1,4 +1,1996 @@
 {
+  "episode": "ep01",
   "episode_title": "Episode 01 — The Unknown",
-  "scenes": []
+  "studio": "SS Frame Studios",
+  "resolution": {
+    "width": 1280,
+    "height": 720
+  },
+  "fps": 30,
+  "voices": {
+    "Roger": "en-US-ChristopherNeural",
+    "Friend 1": "en-US-AndrewNeural",
+    "Friend 2": "en-US-BrianNeural",
+    "Toby": "en-US-SteffanNeural",
+    "Poacher 1": "en-US-GuyNeural",
+    "Poacher 2": "en-US-EricNeural",
+    "Poacher 3": "en-US-GuyNeural"
+  },
+  "scenes": [
+    {
+      "id": "s1_p001",
+      "type": "static",
+      "panel": "panel_001.png",
+      "panel_file": "episodes/ep01/panels/panel_001.png",
+      "character_ref": null,
+      "bgm": null,
+      "duration": 2.4
+    },
+    {
+      "id": "s1_p002",
+      "type": "static",
+      "panel": "panel_002.png",
+      "panel_file": "episodes/ep01/panels/panel_002.png",
+      "character_ref": null,
+      "bgm": null,
+      "duration": 2.2
+    },
+    {
+      "id": "s1_p003",
+      "type": "static",
+      "panel": "panel_003.png",
+      "panel_file": "episodes/ep01/panels/panel_003.png",
+      "character_ref": null,
+      "bgm": null,
+      "duration": 2.2
+    },
+    {
+      "id": "s1_p004",
+      "type": "static",
+      "panel": "panel_004.png",
+      "panel_file": "episodes/ep01/panels/panel_004.png",
+      "character_ref": null,
+      "bgm": "mystery",
+      "duration": 2.2
+    },
+    {
+      "id": "s1_p005",
+      "type": "static",
+      "panel": "panel_005.png",
+      "panel_file": "episodes/ep01/panels/panel_005.png",
+      "character_ref": null,
+      "bgm": "mystery",
+      "duration": 2.2
+    },
+    {
+      "id": "s1_p006",
+      "type": "static",
+      "panel": "panel_006.png",
+      "panel_file": "episodes/ep01/panels/panel_006.png",
+      "character_ref": null,
+      "bgm": "mystery",
+      "duration": 2.2
+    },
+    {
+      "id": "s1_p007",
+      "type": "dialogue",
+      "panel": "panel_007.png",
+      "panel_file": "episodes/ep01/panels/panel_007.png",
+      "character_ref": null,
+      "bgm": "mystery",
+      "dialogue_lines": [
+        {
+          "speaker": "Poacher 1",
+          "voice": "en-US-GuyNeural",
+          "text": "There. That's the one we've been following."
+        },
+        {
+          "speaker": "Poacher 2",
+          "voice": "en-US-EricNeural",
+          "text": "Finally. Let's get this over with."
+        },
+        {
+          "speaker": "Poacher 3",
+          "voice": "en-US-GuyNeural",
+          "text": "Keep your voice down. You'll scare it away."
+        }
+      ]
+    },
+    {
+      "id": "s1_p008",
+      "type": "dialogue",
+      "panel": "panel_008.png",
+      "panel_file": "episodes/ep01/panels/panel_008.png",
+      "character_ref": null,
+      "bgm": "mystery",
+      "dialogue_lines": [
+        {
+          "speaker": "Poacher 1",
+          "voice": "en-US-GuyNeural",
+          "text": "Wait! It's moving!"
+        }
+      ]
+    },
+    {
+      "id": "s1_p009",
+      "type": "static",
+      "panel": "panel_009.png",
+      "panel_file": "episodes/ep01/panels/panel_009.png",
+      "character_ref": "assets/characters/roger.png",
+      "bgm": "mystery",
+      "duration": 2.2
+    },
+    {
+      "id": "s1_p010",
+      "type": "static",
+      "panel": "panel_010.png",
+      "panel_file": "episodes/ep01/panels/panel_010.png",
+      "character_ref": "assets/characters/roger.png",
+      "bgm": "mystery",
+      "duration": 2.2
+    },
+    {
+      "id": "s1_p011",
+      "type": "static",
+      "panel": "panel_011.png",
+      "panel_file": "episodes/ep01/panels/panel_011.png",
+      "character_ref": "assets/characters/roger.png",
+      "bgm": "mystery",
+      "duration": 1.6
+    },
+    {
+      "id": "s1_f01",
+      "type": "fight",
+      "clip": "fight_01.mp4",
+      "panel": "panel_011.png",
+      "panel_file": "episodes/ep01/panels/panel_011.png",
+      "duration": 3.0,
+      "character_ref": "assets/characters/roger.png",
+      "prompt": "Cinematic non-graphic anime shot: Roger in his olive-green tactical Forest Ranger jacket, black shirt, cargo pants, carrying his tranquilizer-dart rifle fires a sleek tranquilizer dart swiftly through evening forest leaves toward poachers.",
+      "bgm": "mystery",
+      "sfx": "whoosh"
+    },
+    {
+      "id": "s1_p012",
+      "type": "zoom_trigger",
+      "panel": "panel_012.png",
+      "panel_file": "episodes/ep01/panels/panel_012.png",
+      "character_ref": null,
+      "bgm": "mystery",
+      "duration": 2.2,
+      "sfx": "impact_boom"
+    },
+    {
+      "id": "s1_p013",
+      "type": "dialogue",
+      "panel": "panel_013.png",
+      "panel_file": "episodes/ep01/panels/panel_013.png",
+      "character_ref": null,
+      "bgm": "mystery",
+      "dialogue_lines": [
+        {
+          "speaker": "Poacher 2",
+          "voice": "en-US-EricNeural",
+          "text": "What the hell?!"
+        },
+        {
+          "speaker": "Poacher 3",
+          "voice": "en-US-GuyNeural",
+          "text": "Someone's here!"
+        }
+      ]
+    },
+    {
+      "id": "s1_f02",
+      "type": "fight",
+      "clip": "fight_02.mp4",
+      "panel": "panel_013.png",
+      "panel_file": "episodes/ep01/panels/panel_013.png",
+      "duration": 3.0,
+      "character_ref": null,
+      "prompt": "Non-graphic anime action clip: a second tranquilizer dart streaks in and grazes another poacher, making him stagger backward in panic.",
+      "bgm": "mystery",
+      "sfx": "whoosh"
+    },
+    {
+      "id": "s1_p014",
+      "type": "dialogue",
+      "panel": "panel_014.png",
+      "panel_file": "episodes/ep01/panels/panel_014.png",
+      "character_ref": null,
+      "bgm": "mystery",
+      "dialogue_lines": [
+        {
+          "speaker": "Poacher 1",
+          "voice": "en-US-GuyNeural",
+          "text": "Forget it! We're leaving!"
+        },
+        {
+          "speaker": "Poacher 2",
+          "voice": "en-US-EricNeural",
+          "text": "But who fired those?"
+        },
+        {
+          "speaker": "Poacher 1",
+          "voice": "en-US-GuyNeural",
+          "text": "I said move!"
+        }
+      ]
+    },
+    {
+      "id": "s1_p015",
+      "type": "static",
+      "panel": "panel_015.png",
+      "panel_file": "episodes/ep01/panels/panel_015.png",
+      "character_ref": "assets/characters/roger.png",
+      "bgm": "emotional",
+      "duration": 2.2
+    },
+    {
+      "id": "s1_p016",
+      "type": "dialogue",
+      "panel": "panel_016.png",
+      "panel_file": "episodes/ep01/panels/panel_016.png",
+      "character_ref": "assets/characters/roger.png",
+      "bgm": "emotional",
+      "dialogue_lines": [
+        {
+          "speaker": "Roger",
+          "voice": "en-US-ChristopherNeural",
+          "text": "At least someone's going home safe tonight.",
+          "rate": "-3%",
+          "pitch": "-2Hz"
+        }
+      ]
+    },
+    {
+      "id": "s2_p017",
+      "type": "static",
+      "panel": "panel_017.png",
+      "panel_file": "episodes/ep01/panels/panel_017.png",
+      "character_ref": null,
+      "bgm": null,
+      "duration": 2.2
+    },
+    {
+      "id": "s2_p018",
+      "type": "static",
+      "panel": "panel_018.png",
+      "panel_file": "episodes/ep01/panels/panel_018.png",
+      "character_ref": null,
+      "bgm": "mystery",
+      "duration": 2.2
+    },
+    {
+      "id": "s2_f03",
+      "type": "fight",
+      "clip": "fight_03.mp4",
+      "panel": "panel_019.png",
+      "panel_file": "episodes/ep01/panels/panel_019.png",
+      "duration": 4.0,
+      "character_ref": null,
+      "prompt": "A small bright unidentified fiery streak of light races rapidly across the dark night sky above pine silhouettes. No ship shape visible.",
+      "bgm": "mystery",
+      "sfx": "whoosh"
+    },
+    {
+      "id": "s2_p019",
+      "type": "static",
+      "panel": "panel_019.png",
+      "panel_file": "episodes/ep01/panels/panel_019.png",
+      "character_ref": null,
+      "bgm": "mystery",
+      "duration": 2.2
+    },
+    {
+      "id": "s2_p020",
+      "type": "static",
+      "panel": "panel_020.png",
+      "panel_file": "episodes/ep01/panels/panel_020.png",
+      "character_ref": null,
+      "bgm": "mystery",
+      "duration": 2.2
+    },
+    {
+      "id": "s2_p021",
+      "type": "static",
+      "panel": "panel_021.png",
+      "panel_file": "episodes/ep01/panels/panel_021.png",
+      "character_ref": null,
+      "bgm": "mystery",
+      "duration": 2.2
+    },
+    {
+      "id": "s2_f04",
+      "type": "fight",
+      "clip": "fight_04.mp4",
+      "panel": "panel_022.png",
+      "panel_file": "episodes/ep01/panels/panel_022.png",
+      "duration": 4.0,
+      "character_ref": null,
+      "prompt": "A powerful distant bright flash erupts beyond the far dark forest ridge, illuminating the swaying treeline and startling birds into the sky. No ship visible.",
+      "bgm": "mystery",
+      "sfx": "impact_boom"
+    },
+    {
+      "id": "s2_p022",
+      "type": "zoom_trigger",
+      "panel": "panel_022.png",
+      "panel_file": "episodes/ep01/panels/panel_022.png",
+      "character_ref": null,
+      "bgm": "mystery",
+      "duration": 2.2,
+      "sfx": "impact_boom"
+    },
+    {
+      "id": "s2_p023",
+      "type": "static",
+      "panel": "panel_023.png",
+      "panel_file": "episodes/ep01/panels/panel_023.png",
+      "character_ref": null,
+      "bgm": "mystery",
+      "duration": 2.2,
+      "sfx": "impact_boom"
+    },
+    {
+      "id": "s2_p024",
+      "type": "static",
+      "panel": "panel_024.png",
+      "panel_file": "episodes/ep01/panels/panel_024.png",
+      "character_ref": null,
+      "bgm": "mystery",
+      "duration": 2.2
+    },
+    {
+      "id": "s3_p025",
+      "type": "static",
+      "panel": "panel_025.png",
+      "panel_file": "episodes/ep01/panels/panel_025.png",
+      "character_ref": null,
+      "bgm": "emotional",
+      "duration": 2.2
+    },
+    {
+      "id": "s3_p026",
+      "type": "static",
+      "panel": "panel_026.png",
+      "panel_file": "episodes/ep01/panels/panel_026.png",
+      "character_ref": null,
+      "bgm": "emotional",
+      "duration": 2.2
+    },
+    {
+      "id": "s3_p027",
+      "type": "static",
+      "panel": "panel_027.png",
+      "panel_file": "episodes/ep01/panels/panel_027.png",
+      "character_ref": null,
+      "bgm": "emotional",
+      "duration": 2.2
+    },
+    {
+      "id": "s3_p028",
+      "type": "static",
+      "panel": "panel_028.png",
+      "panel_file": "episodes/ep01/panels/panel_028.png",
+      "character_ref": null,
+      "bgm": "mystery",
+      "duration": 2.2
+    },
+    {
+      "id": "s3_p029",
+      "type": "static",
+      "panel": "panel_029.png",
+      "panel_file": "episodes/ep01/panels/panel_029.png",
+      "character_ref": null,
+      "bgm": null,
+      "duration": 2.2
+    },
+    {
+      "id": "s3_p030",
+      "type": "static",
+      "panel": "panel_030.png",
+      "panel_file": "episodes/ep01/panels/panel_030.png",
+      "character_ref": null,
+      "bgm": null,
+      "duration": 2.2
+    },
+    {
+      "id": "s3_p031",
+      "type": "static",
+      "panel": "panel_031.png",
+      "panel_file": "episodes/ep01/panels/panel_031.png",
+      "character_ref": null,
+      "bgm": null,
+      "duration": 2.2
+    },
+    {
+      "id": "s3_p032",
+      "type": "static",
+      "panel": "panel_032.png",
+      "panel_file": "episodes/ep01/panels/panel_032.png",
+      "character_ref": null,
+      "bgm": "emotional",
+      "duration": 2.2
+    },
+    {
+      "id": "s3_p033",
+      "type": "static",
+      "panel": "panel_033.png",
+      "panel_file": "episodes/ep01/panels/panel_033.png",
+      "character_ref": "assets/characters/roger.png",
+      "bgm": null,
+      "duration": 2.2
+    },
+    {
+      "id": "s3_p034",
+      "type": "static",
+      "panel": "panel_034.png",
+      "panel_file": "episodes/ep01/panels/panel_034.png",
+      "character_ref": null,
+      "bgm": null,
+      "duration": 2.2
+    },
+    {
+      "id": "s3_p035",
+      "type": "static",
+      "panel": "panel_035.png",
+      "panel_file": "episodes/ep01/panels/panel_035.png",
+      "character_ref": "assets/characters/roger.png",
+      "bgm": null,
+      "duration": 2.2
+    },
+    {
+      "id": "s3_p036",
+      "type": "dialogue",
+      "panel": "panel_036.png",
+      "panel_file": "episodes/ep01/panels/panel_036.png",
+      "character_ref": "assets/characters/roger.png",
+      "bgm": null,
+      "dialogue_lines": [
+        {
+          "speaker": "Roger",
+          "voice": "en-US-ChristopherNeural",
+          "text": "There. That should do it."
+        }
+      ]
+    },
+    {
+      "id": "s3_p037",
+      "type": "static",
+      "panel": "panel_037.png",
+      "panel_file": "episodes/ep01/panels/panel_037.png",
+      "character_ref": "assets/characters/roger.png",
+      "bgm": null,
+      "duration": 2.2
+    },
+    {
+      "id": "s3_p038",
+      "type": "static",
+      "panel": "panel_038.png",
+      "panel_file": "episodes/ep01/panels/panel_038.png",
+      "character_ref": "assets/characters/roger.png",
+      "bgm": null,
+      "duration": 2.2
+    },
+    {
+      "id": "s3_f05",
+      "type": "fight",
+      "clip": "fight_05.mp4",
+      "panel": "panel_038.png",
+      "panel_file": "episodes/ep01/panels/panel_038.png",
+      "duration": 3.0,
+      "character_ref": null,
+      "prompt": "Sudden distant explosion shockwave shakes the cozy wooden ranger cabin interior; tools and radio parts rattle on the workbench.",
+      "bgm": "mystery",
+      "sfx": "impact_boom"
+    },
+    {
+      "id": "s3_p039",
+      "type": "zoom_trigger",
+      "panel": "panel_039.png",
+      "panel_file": "episodes/ep01/panels/panel_039.png",
+      "character_ref": "assets/characters/roger.png",
+      "bgm": "mystery",
+      "duration": 2.2
+    },
+    {
+      "id": "s3_p040",
+      "type": "dialogue",
+      "panel": "panel_040.png",
+      "panel_file": "episodes/ep01/panels/panel_040.png",
+      "character_ref": "assets/characters/roger.png",
+      "bgm": "mystery",
+      "dialogue_lines": [
+        {
+          "speaker": "Roger",
+          "voice": "en-US-ChristopherNeural",
+          "text": "What was that?",
+          "rate": "-2%",
+          "pitch": "-1Hz"
+        }
+      ]
+    },
+    {
+      "id": "s3_p041",
+      "type": "dialogue",
+      "panel": "panel_041.png",
+      "panel_file": "episodes/ep01/panels/panel_041.png",
+      "character_ref": "assets/characters/roger.png",
+      "bgm": "mystery",
+      "dialogue_lines": [
+        {
+          "speaker": "Roger",
+          "voice": "en-US-ChristopherNeural",
+          "text": "You've got to be kidding me...",
+          "rate": "-3%",
+          "pitch": "-1Hz"
+        }
+      ]
+    },
+    {
+      "id": "s3_p042",
+      "type": "static",
+      "panel": "panel_042.png",
+      "panel_file": "episodes/ep01/panels/panel_042.png",
+      "character_ref": "assets/characters/roger.png",
+      "bgm": "mystery",
+      "duration": 2.2
+    },
+    {
+      "id": "s3_p043",
+      "type": "static",
+      "panel": "panel_043.png",
+      "panel_file": "episodes/ep01/panels/panel_043.png",
+      "character_ref": "assets/characters/roger.png",
+      "bgm": "mystery",
+      "duration": 2.2
+    },
+    {
+      "id": "s3_p044",
+      "type": "dialogue",
+      "panel": "panel_044.png",
+      "panel_file": "episodes/ep01/panels/panel_044.png",
+      "character_ref": "assets/characters/roger.png",
+      "bgm": "emotional",
+      "dialogue_lines": [
+        {
+          "speaker": "Roger",
+          "voice": "en-US-ChristopherNeural",
+          "text": "I'll be back.",
+          "rate": "-6%",
+          "pitch": "-2Hz"
+        }
+      ]
+    },
+    {
+      "id": "s3_p045",
+      "type": "static",
+      "panel": "panel_045.png",
+      "panel_file": "episodes/ep01/panels/panel_045.png",
+      "character_ref": "assets/characters/roger.png",
+      "bgm": "mystery",
+      "duration": 2.2
+    },
+    {
+      "id": "s3_p046",
+      "type": "static",
+      "panel": "panel_046.png",
+      "panel_file": "episodes/ep01/panels/panel_046.png",
+      "character_ref": "assets/characters/roger.png",
+      "bgm": "mystery",
+      "duration": 2.2
+    },
+    {
+      "id": "s3_p047",
+      "type": "static",
+      "panel": "panel_047.png",
+      "panel_file": "episodes/ep01/panels/panel_047.png",
+      "character_ref": "assets/characters/roger.png",
+      "bgm": "mystery",
+      "duration": 2.2
+    },
+    {
+      "id": "s3_p048",
+      "type": "static",
+      "panel": "panel_048.png",
+      "panel_file": "episodes/ep01/panels/panel_048.png",
+      "character_ref": "assets/characters/roger.png",
+      "bgm": "mystery",
+      "duration": 2.2
+    },
+    {
+      "id": "s4_p049",
+      "type": "static",
+      "panel": "panel_049.png",
+      "panel_file": "episodes/ep01/panels/panel_049.png",
+      "character_ref": "assets/characters/roger.png",
+      "bgm": "mystery",
+      "duration": 2.2
+    },
+    {
+      "id": "s4_p050",
+      "type": "dialogue",
+      "panel": "panel_050.png",
+      "panel_file": "episodes/ep01/panels/panel_050.png",
+      "character_ref": "assets/characters/roger.png",
+      "bgm": "mystery",
+      "dialogue_lines": [
+        {
+          "speaker": "Roger",
+          "voice": "en-US-ChristopherNeural",
+          "text": "Ranger station, this is Roger. I've got an unidentified impact somewhere in the northern forest."
+        }
+      ]
+    },
+    {
+      "id": "s4_p051",
+      "type": "static",
+      "panel": "panel_051.png",
+      "panel_file": "episodes/ep01/panels/panel_051.png",
+      "character_ref": "assets/characters/roger.png",
+      "bgm": "mystery",
+      "duration": 2.2
+    },
+    {
+      "id": "s4_p052",
+      "type": "dialogue",
+      "panel": "panel_052.png",
+      "panel_file": "episodes/ep01/panels/panel_052.png",
+      "character_ref": "assets/characters/roger.png",
+      "bgm": "mystery",
+      "dialogue_lines": [
+        {
+          "speaker": "Roger",
+          "voice": "en-US-ChristopherNeural",
+          "text": "Ranger station, do you copy?"
+        },
+        {
+          "speaker": "Roger",
+          "voice": "en-US-ChristopherNeural",
+          "text": "Nothing... Great.",
+          "rate": "-4%",
+          "pitch": "-1Hz"
+        }
+      ]
+    },
+    {
+      "id": "s4_p053",
+      "type": "static",
+      "panel": "panel_053.png",
+      "panel_file": "episodes/ep01/panels/panel_053.png",
+      "character_ref": "assets/characters/roger.png",
+      "bgm": "mystery",
+      "duration": 2.2
+    },
+    {
+      "id": "s4_p054",
+      "type": "static",
+      "panel": "panel_054.png",
+      "panel_file": "episodes/ep01/panels/panel_054.png",
+      "character_ref": "assets/characters/roger.png",
+      "bgm": "mystery",
+      "duration": 2.2
+    },
+    {
+      "id": "s4_p055",
+      "type": "static",
+      "panel": "panel_055.png",
+      "panel_file": "episodes/ep01/panels/panel_055.png",
+      "character_ref": "assets/characters/roger.png",
+      "bgm": "mystery",
+      "duration": 2.2
+    },
+    {
+      "id": "s4_p056",
+      "type": "static",
+      "panel": "panel_056.png",
+      "panel_file": "episodes/ep01/panels/panel_056.png",
+      "character_ref": "assets/characters/roger.png",
+      "bgm": "mystery",
+      "duration": 2.2,
+      "sfx": "alien_hum"
+    },
+    {
+      "id": "s4_p057",
+      "type": "static",
+      "panel": "panel_057.png",
+      "panel_file": "episodes/ep01/panels/panel_057.png",
+      "character_ref": "assets/characters/roger.png",
+      "bgm": "mystery",
+      "duration": 2.2
+    },
+    {
+      "id": "s4_p058",
+      "type": "static",
+      "panel": "panel_058.png",
+      "panel_file": "episodes/ep01/panels/panel_058.png",
+      "character_ref": "assets/characters/roger.png",
+      "bgm": "mystery",
+      "duration": 2.2,
+      "sfx": "alien_hum"
+    },
+    {
+      "id": "s4_f06",
+      "type": "fight",
+      "clip": "fight_06.mp4",
+      "panel": "panel_058.png",
+      "panel_file": "episodes/ep01/panels/panel_058.png",
+      "duration": 4.0,
+      "character_ref": null,
+      "prompt": "Atmospheric dark anime motion: thick pale smoke and tiny embers drift slowly across scorched fallen trees inside a moonlit forest impact crater.",
+      "bgm": "mystery",
+      "sfx": "alien_hum"
+    },
+    {
+      "id": "s4_p059",
+      "type": "zoom_trigger",
+      "panel": "panel_059.png",
+      "panel_file": "episodes/ep01/panels/panel_059.png",
+      "character_ref": "assets/characters/roger.png",
+      "bgm": "mystery",
+      "duration": 2.2,
+      "sfx": "impact_boom"
+    },
+    {
+      "id": "s4_p060",
+      "type": "static",
+      "panel": "panel_060.png",
+      "panel_file": "episodes/ep01/panels/panel_060.png",
+      "character_ref": "assets/characters/roger.png",
+      "bgm": "mystery",
+      "duration": 2.2,
+      "sfx": "alien_hum"
+    },
+    {
+      "id": "s4_p061",
+      "type": "dialogue",
+      "panel": "panel_061.png",
+      "panel_file": "episodes/ep01/panels/panel_061.png",
+      "character_ref": "assets/characters/roger.png",
+      "bgm": "mystery",
+      "dialogue_lines": [
+        {
+          "speaker": "Roger",
+          "voice": "en-US-ChristopherNeural",
+          "text": "Hello? Anyone in there?",
+          "rate": "-3%",
+          "pitch": "-1Hz"
+        }
+      ]
+    },
+    {
+      "id": "s4_p062",
+      "type": "static",
+      "panel": "panel_062.png",
+      "panel_file": "episodes/ep01/panels/panel_062.png",
+      "character_ref": null,
+      "bgm": null,
+      "duration": 2.2,
+      "sfx": "alien_hum"
+    },
+    {
+      "id": "s4_p063",
+      "type": "dialogue",
+      "panel": "panel_063.png",
+      "panel_file": "episodes/ep01/panels/panel_063.png",
+      "character_ref": "assets/characters/roger.png",
+      "bgm": "mystery",
+      "dialogue_lines": [
+        {
+          "speaker": "Roger",
+          "voice": "en-US-ChristopherNeural",
+          "text": "That's strange...",
+          "rate": "-4%",
+          "pitch": "-2Hz"
+        },
+        {
+          "speaker": "Roger",
+          "voice": "en-US-ChristopherNeural",
+          "text": "Something came down here... but where is everyone?",
+          "rate": "-4%",
+          "pitch": "-2Hz"
+        }
+      ]
+    },
+    {
+      "id": "s4_p064",
+      "type": "dialogue",
+      "panel": "panel_064.png",
+      "panel_file": "episodes/ep01/panels/panel_064.png",
+      "character_ref": "assets/characters/roger.png",
+      "bgm": "mystery",
+      "dialogue_lines": [
+        {
+          "speaker": "Roger",
+          "voice": "en-US-ChristopherNeural",
+          "text": "I don't like this.",
+          "rate": "-5%",
+          "pitch": "-2Hz"
+        }
+      ]
+    },
+    {
+      "id": "s5_p065",
+      "type": "static",
+      "panel": "panel_065.png",
+      "panel_file": "episodes/ep01/panels/panel_065.png",
+      "character_ref": null,
+      "bgm": null,
+      "duration": 2.2
+    },
+    {
+      "id": "s5_p066",
+      "type": "static",
+      "panel": "panel_066.png",
+      "panel_file": "episodes/ep01/panels/panel_066.png",
+      "character_ref": "assets/characters/toby.png",
+      "bgm": null,
+      "duration": 2.2
+    },
+    {
+      "id": "s5_p067",
+      "type": "static",
+      "panel": "panel_067.png",
+      "panel_file": "episodes/ep01/panels/panel_067.png",
+      "character_ref": null,
+      "bgm": null,
+      "duration": 2.2
+    },
+    {
+      "id": "s5_p068",
+      "type": "static",
+      "panel": "panel_068.png",
+      "panel_file": "episodes/ep01/panels/panel_068.png",
+      "character_ref": "assets/characters/toby.png",
+      "bgm": null,
+      "duration": 2.2
+    },
+    {
+      "id": "s5_p069",
+      "type": "static",
+      "panel": "panel_069.png",
+      "panel_file": "episodes/ep01/panels/panel_069.png",
+      "character_ref": null,
+      "bgm": null,
+      "duration": 2.2
+    },
+    {
+      "id": "s5_p070",
+      "type": "dialogue",
+      "panel": "panel_070.png",
+      "panel_file": "episodes/ep01/panels/panel_070.png",
+      "character_ref": "assets/characters/toby.png",
+      "bgm": null,
+      "dialogue_lines": [
+        {
+          "speaker": "Friend 1",
+          "voice": "en-US-AndrewNeural",
+          "text": "I'm telling you, you should've seen his face!"
+        },
+        {
+          "speaker": "Friend 2",
+          "voice": "en-US-BrianNeural",
+          "text": "You should've recorded it!"
+        },
+        {
+          "speaker": "Toby",
+          "voice": "en-US-SteffanNeural",
+          "text": "Both of you are idiots."
+        }
+      ]
+    },
+    {
+      "id": "s5_p071",
+      "type": "static",
+      "panel": "panel_071.png",
+      "panel_file": "episodes/ep01/panels/panel_071.png",
+      "character_ref": null,
+      "bgm": null,
+      "duration": 2.2
+    },
+    {
+      "id": "s5_p072",
+      "type": "dialogue",
+      "panel": "panel_072.png",
+      "panel_file": "episodes/ep01/panels/panel_072.png",
+      "character_ref": "assets/characters/toby.png",
+      "bgm": null,
+      "dialogue_lines": [
+        {
+          "speaker": "Friend 1",
+          "voice": "en-US-AndrewNeural",
+          "text": "Speaking of idiots... remember when we went near the forest last month?"
+        },
+        {
+          "speaker": "Toby",
+          "voice": "en-US-SteffanNeural",
+          "text": "Don't remind me."
+        },
+        {
+          "speaker": "Friend 2",
+          "voice": "en-US-BrianNeural",
+          "text": "Why? Were you scared again?"
+        },
+        {
+          "speaker": "Toby",
+          "voice": "en-US-SteffanNeural",
+          "text": "I wasn't scared!"
+        },
+        {
+          "speaker": "Friend 1",
+          "voice": "en-US-AndrewNeural",
+          "text": "Really? Then what was that running?"
+        },
+        {
+          "speaker": "Friend 2",
+          "voice": "en-US-BrianNeural",
+          "text": "I thought you were trying to break a world record."
+        }
+      ]
+    },
+    {
+      "id": "s5_p073",
+      "type": "static",
+      "panel": "panel_073.png",
+      "panel_file": "episodes/ep01/panels/panel_073.png",
+      "character_ref": "assets/characters/toby.png",
+      "bgm": null,
+      "duration": 2.2
+    },
+    {
+      "id": "s5_p074",
+      "type": "static",
+      "panel": "panel_074.png",
+      "panel_file": "episodes/ep01/panels/panel_074.png",
+      "character_ref": "assets/characters/toby.png",
+      "bgm": null,
+      "duration": 2.2
+    },
+    {
+      "id": "s5_p075",
+      "type": "dialogue",
+      "panel": "panel_075.png",
+      "panel_file": "episodes/ep01/panels/panel_075.png",
+      "character_ref": "assets/characters/toby.png",
+      "bgm": null,
+      "dialogue_lines": [
+        {
+          "speaker": "Toby",
+          "voice": "en-US-SteffanNeural",
+          "text": "There was something moving in the bushes!"
+        },
+        {
+          "speaker": "Friend 1",
+          "voice": "en-US-AndrewNeural",
+          "text": "Yeah. Probably a rabbit."
+        },
+        {
+          "speaker": "Toby",
+          "voice": "en-US-SteffanNeural",
+          "text": "A very suspicious rabbit."
+        }
+      ]
+    },
+    {
+      "id": "s5_p076",
+      "type": "dialogue",
+      "panel": "panel_076.png",
+      "panel_file": "episodes/ep01/panels/panel_076.png",
+      "character_ref": "assets/characters/toby.png",
+      "bgm": null,
+      "dialogue_lines": [
+        {
+          "speaker": "Toby",
+          "voice": "en-US-SteffanNeural",
+          "text": "Can we talk about something else?"
+        }
+      ]
+    },
+    {
+      "id": "s6_p077",
+      "type": "static",
+      "panel": "panel_077.png",
+      "panel_file": "episodes/ep01/panels/panel_077.png",
+      "character_ref": "assets/characters/toby.png",
+      "bgm": null,
+      "duration": 2.2
+    },
+    {
+      "id": "s6_p078",
+      "type": "dialogue",
+      "panel": "panel_078.png",
+      "panel_file": "episodes/ep01/panels/panel_078.png",
+      "character_ref": null,
+      "bgm": null,
+      "dialogue_lines": [
+        {
+          "speaker": "Friend 2",
+          "voice": "en-US-BrianNeural",
+          "text": "Actually, I heard something interesting."
+        },
+        {
+          "speaker": "Toby",
+          "voice": "en-US-SteffanNeural",
+          "text": "What now?"
+        },
+        {
+          "speaker": "Friend 2",
+          "voice": "en-US-BrianNeural",
+          "text": "There's an old spot near the centre of the forest. People say nobody goes there after dark."
+        },
+        {
+          "speaker": "Friend 1",
+          "voice": "en-US-AndrewNeural",
+          "text": "Sounds like the perfect place for someone to prove he's brave."
+        }
+      ]
+    },
+    {
+      "id": "s6_p079",
+      "type": "static",
+      "panel": "panel_079.png",
+      "panel_file": "episodes/ep01/panels/panel_079.png",
+      "character_ref": "assets/characters/toby.png",
+      "bgm": null,
+      "duration": 2.2
+    },
+    {
+      "id": "s6_p080",
+      "type": "dialogue",
+      "panel": "panel_080.png",
+      "panel_file": "episodes/ep01/panels/panel_080.png",
+      "character_ref": "assets/characters/toby.png",
+      "bgm": null,
+      "dialogue_lines": [
+        {
+          "speaker": "Toby",
+          "voice": "en-US-SteffanNeural",
+          "text": "Don't even think about it."
+        },
+        {
+          "speaker": "Friend 1",
+          "voice": "en-US-AndrewNeural",
+          "text": "What's wrong? Scared?"
+        },
+        {
+          "speaker": "Toby",
+          "voice": "en-US-SteffanNeural",
+          "text": "I just don't see why I'd waste my evening going into the forest."
+        }
+      ]
+    },
+    {
+      "id": "s6_p081",
+      "type": "dialogue",
+      "panel": "panel_081.png",
+      "panel_file": "episodes/ep01/panels/panel_081.png",
+      "character_ref": "assets/characters/toby.png",
+      "bgm": null,
+      "dialogue_lines": [
+        {
+          "speaker": "Friend 2",
+          "voice": "en-US-BrianNeural",
+          "text": "Take a picture of the place and come back. That's all."
+        },
+        {
+          "speaker": "Toby",
+          "voice": "en-US-SteffanNeural",
+          "text": "Why don't you go?"
+        },
+        {
+          "speaker": "Friend 1",
+          "voice": "en-US-AndrewNeural",
+          "text": "Because we're not the ones who need to prove anything."
+        }
+      ]
+    },
+    {
+      "id": "s6_p082",
+      "type": "static",
+      "panel": "panel_082.png",
+      "panel_file": "episodes/ep01/panels/panel_082.png",
+      "character_ref": null,
+      "bgm": null,
+      "duration": 2.2
+    },
+    {
+      "id": "s6_p083",
+      "type": "static",
+      "panel": "panel_083.png",
+      "panel_file": "episodes/ep01/panels/panel_083.png",
+      "character_ref": "assets/characters/toby.png",
+      "bgm": null,
+      "duration": 2.2
+    },
+    {
+      "id": "s6_p084",
+      "type": "static",
+      "panel": "panel_084.png",
+      "panel_file": "episodes/ep01/panels/panel_084.png",
+      "character_ref": "assets/characters/toby.png",
+      "bgm": null,
+      "duration": 2.2
+    },
+    {
+      "id": "s6_p085",
+      "type": "dialogue",
+      "panel": "panel_085.png",
+      "panel_file": "episodes/ep01/panels/panel_085.png",
+      "character_ref": "assets/characters/toby.png",
+      "bgm": null,
+      "dialogue_lines": [
+        {
+          "speaker": "Toby",
+          "voice": "en-US-SteffanNeural",
+          "text": "Fine! I'll go. Happy?"
+        }
+      ]
+    },
+    {
+      "id": "s6_p086",
+      "type": "dialogue",
+      "panel": "panel_086.png",
+      "panel_file": "episodes/ep01/panels/panel_086.png",
+      "character_ref": null,
+      "bgm": null,
+      "dialogue_lines": [
+        {
+          "speaker": "Friend 2",
+          "voice": "en-US-BrianNeural",
+          "text": "Wait, seriously?"
+        }
+      ]
+    },
+    {
+      "id": "s6_p087",
+      "type": "dialogue",
+      "panel": "panel_087.png",
+      "panel_file": "episodes/ep01/panels/panel_087.png",
+      "character_ref": "assets/characters/toby.png",
+      "bgm": "mystery",
+      "dialogue_lines": [
+        {
+          "speaker": "Toby",
+          "voice": "en-US-SteffanNeural",
+          "text": "I'll take the picture and come back. Then both of you can finally shut up."
+        },
+        {
+          "speaker": "Friend 1",
+          "voice": "en-US-AndrewNeural",
+          "text": "Now that's the spirit!"
+        }
+      ]
+    },
+    {
+      "id": "s6_p088",
+      "type": "static",
+      "panel": "panel_088.png",
+      "panel_file": "episodes/ep01/panels/panel_088.png",
+      "character_ref": "assets/characters/toby.png",
+      "bgm": "mystery",
+      "duration": 2.2
+    },
+    {
+      "id": "s7_p089",
+      "type": "static",
+      "panel": "panel_089.png",
+      "panel_file": "episodes/ep01/panels/panel_089.png",
+      "character_ref": "assets/characters/toby.png",
+      "bgm": null,
+      "duration": 2.2
+    },
+    {
+      "id": "s7_p090",
+      "type": "static",
+      "panel": "panel_090.png",
+      "panel_file": "episodes/ep01/panels/panel_090.png",
+      "character_ref": "assets/characters/toby.png",
+      "bgm": null,
+      "duration": 2.2
+    },
+    {
+      "id": "s7_p091",
+      "type": "static",
+      "panel": "panel_091.png",
+      "panel_file": "episodes/ep01/panels/panel_091.png",
+      "character_ref": "assets/characters/toby.png",
+      "bgm": null,
+      "duration": 2.2
+    },
+    {
+      "id": "s7_p092",
+      "type": "dialogue",
+      "panel": "panel_092.png",
+      "panel_file": "episodes/ep01/panels/panel_092.png",
+      "character_ref": "assets/characters/toby.png",
+      "bgm": null,
+      "dialogue_lines": [
+        {
+          "speaker": "Friend 1",
+          "voice": "en-US-AndrewNeural",
+          "text": "Don't forget the picture!"
+        },
+        {
+          "speaker": "Toby",
+          "voice": "en-US-SteffanNeural",
+          "text": "Yeah, yeah."
+        },
+        {
+          "speaker": "Friend 2",
+          "voice": "en-US-BrianNeural",
+          "text": "And try not to run this time!"
+        },
+        {
+          "speaker": "Toby",
+          "voice": "en-US-SteffanNeural",
+          "text": "Just wait until I get back."
+        }
+      ]
+    },
+    {
+      "id": "s7_p093",
+      "type": "static",
+      "panel": "panel_093.png",
+      "panel_file": "episodes/ep01/panels/panel_093.png",
+      "character_ref": "assets/characters/toby.png",
+      "bgm": null,
+      "duration": 2.2
+    },
+    {
+      "id": "s7_p094",
+      "type": "static",
+      "panel": "panel_094.png",
+      "panel_file": "episodes/ep01/panels/panel_094.png",
+      "character_ref": "assets/characters/toby.png",
+      "bgm": null,
+      "duration": 2.2
+    },
+    {
+      "id": "s7_p095",
+      "type": "static",
+      "panel": "panel_095.png",
+      "panel_file": "episodes/ep01/panels/panel_095.png",
+      "character_ref": null,
+      "bgm": null,
+      "duration": 2.2
+    },
+    {
+      "id": "s7_p096",
+      "type": "static",
+      "panel": "panel_096.png",
+      "panel_file": "episodes/ep01/panels/panel_096.png",
+      "character_ref": "assets/characters/toby.png",
+      "bgm": "mystery",
+      "duration": 2.2
+    },
+    {
+      "id": "s7_f07",
+      "type": "fight",
+      "clip": "fight_07.mp4",
+      "panel": "panel_096.png",
+      "panel_file": "episodes/ep01/panels/panel_096.png",
+      "duration": 4.0,
+      "character_ref": "assets/characters/toby.png",
+      "prompt": "Toby wearing his unzipped navy-blue hoodie over a white t-shirt and dark cargo pants walks deeper into a dark misty forest at night holding his glowing smartphone flashlight ahead.",
+      "bgm": "mystery"
+    },
+    {
+      "id": "s7_p097",
+      "type": "dialogue",
+      "panel": "panel_097.png",
+      "panel_file": "episodes/ep01/panels/panel_097.png",
+      "character_ref": "assets/characters/toby.png",
+      "bgm": "mystery",
+      "dialogue_lines": [
+        {
+          "speaker": "Toby",
+          "voice": "en-US-SteffanNeural",
+          "text": "Great. Dark forest, creepy trees... exactly how I wanted to spend my evening.",
+          "rate": "-2%",
+          "pitch": "-1Hz"
+        }
+      ]
+    },
+    {
+      "id": "s7_p098",
+      "type": "dialogue",
+      "panel": "panel_098.png",
+      "panel_file": "episodes/ep01/panels/panel_098.png",
+      "character_ref": "assets/characters/toby.png",
+      "bgm": "mystery",
+      "dialogue_lines": [
+        {
+          "speaker": "Toby",
+          "voice": "en-US-SteffanNeural",
+          "text": "Hello?",
+          "rate": "-3%",
+          "pitch": "-1Hz"
+        }
+      ],
+      "sfx": "whoosh"
+    },
+    {
+      "id": "s7_p099",
+      "type": "dialogue",
+      "panel": "panel_099.png",
+      "panel_file": "episodes/ep01/panels/panel_099.png",
+      "character_ref": "assets/characters/toby.png",
+      "bgm": "mystery",
+      "dialogue_lines": [
+        {
+          "speaker": "Toby",
+          "voice": "en-US-SteffanNeural",
+          "text": "It's probably just an animal.",
+          "rate": "-3%",
+          "pitch": "-1Hz"
+        }
+      ]
+    },
+    {
+      "id": "s7_p100",
+      "type": "dialogue",
+      "panel": "panel_100.png",
+      "panel_file": "episodes/ep01/panels/panel_100.png",
+      "character_ref": "assets/characters/toby.png",
+      "bgm": "mystery",
+      "dialogue_lines": [
+        {
+          "speaker": "Toby",
+          "voice": "en-US-SteffanNeural",
+          "text": "Just take the picture and leave. Easy.",
+          "rate": "-3%",
+          "pitch": "-1Hz"
+        }
+      ]
+    },
+    {
+      "id": "s8_p101",
+      "type": "static",
+      "panel": "panel_101.png",
+      "panel_file": "episodes/ep01/panels/panel_101.png",
+      "character_ref": "assets/characters/toby.png",
+      "bgm": "mystery",
+      "duration": 2.2
+    },
+    {
+      "id": "s8_p102",
+      "type": "static",
+      "panel": "panel_102.png",
+      "panel_file": "episodes/ep01/panels/panel_102.png",
+      "character_ref": "assets/characters/toby.png",
+      "bgm": "mystery",
+      "duration": 2.2,
+      "sfx": "alien_hum"
+    },
+    {
+      "id": "s8_p103",
+      "type": "dialogue",
+      "panel": "panel_103.png",
+      "panel_file": "episodes/ep01/panels/panel_103.png",
+      "character_ref": "assets/characters/toby.png",
+      "bgm": "mystery",
+      "dialogue_lines": [
+        {
+          "speaker": "Toby",
+          "voice": "en-US-SteffanNeural",
+          "text": "What is that?",
+          "rate": "-2%"
+        }
+      ]
+    },
+    {
+      "id": "s8_p104",
+      "type": "static",
+      "panel": "panel_104.png",
+      "panel_file": "episodes/ep01/panels/panel_104.png",
+      "character_ref": "assets/characters/toby.png",
+      "bgm": "mystery",
+      "duration": 2.2
+    },
+    {
+      "id": "s8_p105",
+      "type": "static",
+      "panel": "panel_105.png",
+      "panel_file": "episodes/ep01/panels/panel_105.png",
+      "character_ref": "assets/characters/toby.png",
+      "bgm": "mystery",
+      "duration": 2.2
+    },
+    {
+      "id": "s8_p106",
+      "type": "dialogue",
+      "panel": "panel_106.png",
+      "panel_file": "episodes/ep01/panels/panel_106.png",
+      "character_ref": "assets/characters/toby.png",
+      "bgm": "mystery",
+      "dialogue_lines": [
+        {
+          "speaker": "Toby",
+          "voice": "en-US-SteffanNeural",
+          "text": "Hello? Is someone there?",
+          "rate": "-2%",
+          "pitch": "+1Hz"
+        }
+      ]
+    },
+    {
+      "id": "s8_p107",
+      "type": "static",
+      "panel": "panel_107.png",
+      "panel_file": "episodes/ep01/panels/panel_107.png",
+      "character_ref": "assets/characters/toby.png",
+      "bgm": "mystery",
+      "duration": 2.2,
+      "sfx": "whoosh"
+    },
+    {
+      "id": "s8_p108",
+      "type": "dialogue",
+      "panel": "panel_108.png",
+      "panel_file": "episodes/ep01/panels/panel_108.png",
+      "character_ref": "assets/characters/toby.png",
+      "bgm": null,
+      "dialogue_lines": [
+        {
+          "speaker": "Toby",
+          "voice": "en-US-SteffanNeural",
+          "text": "Okay... that's enough.",
+          "rate": "-2%",
+          "pitch": "+1Hz"
+        }
+      ]
+    },
+    {
+      "id": "s8_p109",
+      "type": "zoom_trigger",
+      "panel": "panel_109.png",
+      "panel_file": "episodes/ep01/panels/panel_109.png",
+      "character_ref": "assets/characters/toby.png",
+      "bgm": "mystery",
+      "duration": 2.2,
+      "sfx": "whoosh"
+    },
+    {
+      "id": "s8_p110",
+      "type": "static",
+      "panel": "panel_110.png",
+      "panel_file": "episodes/ep01/panels/panel_110.png",
+      "character_ref": null,
+      "bgm": null,
+      "duration": 2.2,
+      "sfx": "alien_hum"
+    },
+    {
+      "id": "s8_p111",
+      "type": "dialogue",
+      "panel": "panel_111.png",
+      "panel_file": "episodes/ep01/panels/panel_111.png",
+      "character_ref": "assets/characters/toby.png",
+      "bgm": null,
+      "dialogue_lines": [
+        {
+          "speaker": "Toby",
+          "voice": "en-US-SteffanNeural",
+          "text": "Who's there?!",
+          "rate": "+6%",
+          "pitch": "+4Hz"
+        }
+      ]
+    },
+    {
+      "id": "s8_p112",
+      "type": "static",
+      "panel": "panel_112.png",
+      "panel_file": "episodes/ep01/panels/panel_112.png",
+      "character_ref": "assets/characters/toby.png",
+      "bgm": null,
+      "duration": 2.2
+    },
+    {
+      "id": "s8_p113",
+      "type": "static",
+      "panel": "panel_113.png",
+      "panel_file": "episodes/ep01/panels/panel_113.png",
+      "character_ref": "assets/characters/toby.png",
+      "bgm": "mystery",
+      "duration": 2.2
+    },
+    {
+      "id": "s8_p114",
+      "type": "static",
+      "panel": "panel_114.png",
+      "panel_file": "episodes/ep01/panels/panel_114.png",
+      "character_ref": null,
+      "bgm": "mystery",
+      "duration": 2.2,
+      "sfx": "alien_hum"
+    },
+    {
+      "id": "s8_p115",
+      "type": "static",
+      "panel": "panel_115.png",
+      "panel_file": "episodes/ep01/panels/panel_115.png",
+      "character_ref": null,
+      "bgm": "mystery",
+      "duration": 2.2
+    },
+    {
+      "id": "s8_p116",
+      "type": "dialogue",
+      "panel": "panel_116.png",
+      "panel_file": "episodes/ep01/panels/panel_116.png",
+      "character_ref": "assets/characters/toby.png",
+      "bgm": "mystery",
+      "dialogue_lines": [
+        {
+          "speaker": "Toby",
+          "voice": "en-US-SteffanNeural",
+          "text": "No... no, no, no...",
+          "rate": "+8%",
+          "pitch": "+3Hz"
+        }
+      ]
+    },
+    {
+      "id": "s8_f08",
+      "type": "fight",
+      "clip": "fight_08.mp4",
+      "panel": "panel_117.png",
+      "panel_file": "episodes/ep01/panels/panel_117.png",
+      "duration": 4.0,
+      "character_ref": null,
+      "prompt": "Explosive dark anime horror action: the dark humanoid shadow-like infected creature in tattered dark clothes, glowing ice-blue eyes, and unnaturally sharp white vampire-like teeth rushes suddenly out from between trees toward Toby wearing his unzipped navy-blue hoodie over a white t-shirt and dark cargo pants with glowing blue eye trails.",
+      "bgm": "action_ost",
+      "sfx": "whoosh"
+    },
+    {
+      "id": "s8_p117",
+      "type": "zoom_trigger",
+      "panel": "panel_117.png",
+      "panel_file": "episodes/ep01/panels/panel_117.png",
+      "character_ref": "assets/characters/toby.png",
+      "bgm": "action_ost",
+      "duration": 2.2,
+      "sfx": "impact_boom"
+    },
+    {
+      "id": "s8_f09",
+      "type": "fight",
+      "clip": "fight_09.mp4",
+      "panel": "panel_118.png",
+      "panel_file": "episodes/ep01/panels/panel_118.png",
+      "duration": 4.0,
+      "character_ref": "assets/characters/toby.png",
+      "prompt": "Fast kinetic anime animation: Toby wearing his unzipped navy-blue hoodie over a white t-shirt and dark cargo pants spins around and sprints wildly through the dark pine forest, flashlight streaking.",
+      "bgm": "action_ost",
+      "sfx": "whoosh"
+    },
+    {
+      "id": "s8_p118",
+      "type": "static",
+      "panel": "panel_118.png",
+      "panel_file": "episodes/ep01/panels/panel_118.png",
+      "character_ref": "assets/characters/toby.png",
+      "bgm": "action_ost",
+      "duration": 2.2
+    },
+    {
+      "id": "s8_f10",
+      "type": "fight",
+      "clip": "fight_10.mp4",
+      "panel": "panel_119.png",
+      "panel_file": "episodes/ep01/panels/panel_119.png",
+      "duration": 4.0,
+      "character_ref": null,
+      "prompt": "Fast terrifying anime chase clip: the dark humanoid shadow-like infected creature in tattered dark clothes, glowing ice-blue eyes, and unnaturally sharp white vampire-like teeth pursues Toby wearing his unzipped navy-blue hoodie over a white t-shirt and dark cargo pants relentlessly between dark trees, blue eyes glaring.",
+      "bgm": "action_ost",
+      "sfx": "whoosh"
+    },
+    {
+      "id": "s8_p119",
+      "type": "static",
+      "panel": "panel_119.png",
+      "panel_file": "episodes/ep01/panels/panel_119.png",
+      "character_ref": "assets/characters/toby.png",
+      "bgm": "action_ost",
+      "duration": 2.2
+    },
+    {
+      "id": "s8_f11",
+      "type": "fight",
+      "clip": "fight_11.mp4",
+      "panel": "panel_120.png",
+      "panel_file": "episodes/ep01/panels/panel_120.png",
+      "duration": 4.0,
+      "character_ref": "assets/characters/toby.png",
+      "prompt": "Agile intense anime chase clip: Toby wearing his unzipped navy-blue hoodie over a white t-shirt and dark cargo pants dodges sharply around a mossy fallen tree trunk while running frantically through the woods.",
+      "bgm": "action_ost",
+      "sfx": "whoosh"
+    },
+    {
+      "id": "s8_p120",
+      "type": "static",
+      "panel": "panel_120.png",
+      "panel_file": "episodes/ep01/panels/panel_120.png",
+      "character_ref": "assets/characters/toby.png",
+      "bgm": "action_ost",
+      "duration": 2.2
+    },
+    {
+      "id": "s8_f12",
+      "type": "fight",
+      "clip": "fight_12.mp4",
+      "panel": "panel_121.png",
+      "panel_file": "episodes/ep01/panels/panel_121.png",
+      "duration": 4.0,
+      "character_ref": "assets/characters/toby.png",
+      "prompt": "Fast claustrophobic anime animation: Toby wearing his unzipped navy-blue hoodie over a white t-shirt and dark cargo pants sprints through a narrow gap between dark pine trees and tangled brambles.",
+      "bgm": "action_ost"
+    },
+    {
+      "id": "s8_p121",
+      "type": "static",
+      "panel": "panel_121.png",
+      "panel_file": "episodes/ep01/panels/panel_121.png",
+      "character_ref": "assets/characters/toby.png",
+      "bgm": "action_ost",
+      "duration": 2.2
+    },
+    {
+      "id": "s8_f13",
+      "type": "fight",
+      "clip": "fight_13.mp4",
+      "panel": "panel_122.png",
+      "panel_file": "episodes/ep01/panels/panel_122.png",
+      "duration": 4.0,
+      "character_ref": null,
+      "prompt": "Relentless intense anime chase clip: the dark humanoid shadow-like infected creature in tattered dark clothes, glowing ice-blue eyes, and unnaturally sharp white vampire-like teeth gains rapidly behind Toby wearing his unzipped navy-blue hoodie over a white t-shirt and dark cargo pants through whipping branches.",
+      "bgm": "action_ost",
+      "sfx": "whoosh"
+    },
+    {
+      "id": "s8_p122",
+      "type": "static",
+      "panel": "panel_122.png",
+      "panel_file": "episodes/ep01/panels/panel_122.png",
+      "character_ref": "assets/characters/toby.png",
+      "bgm": "action_ost",
+      "duration": 2.2
+    },
+    {
+      "id": "s8_p123",
+      "type": "static",
+      "panel": "panel_123.png",
+      "panel_file": "episodes/ep01/panels/panel_123.png",
+      "character_ref": "assets/characters/toby.png",
+      "bgm": "action_ost",
+      "duration": 1.0,
+      "short_id": "short_01"
+    },
+    {
+      "id": "s8_f14",
+      "type": "fight",
+      "clip": "fight_14.mp4",
+      "panel": "panel_123.png",
+      "panel_file": "episodes/ep01/panels/panel_123.png",
+      "duration": 4.0,
+      "character_ref": "assets/characters/toby.png",
+      "prompt": "Tense desperate anime chase clip: Toby wearing his unzipped navy-blue hoodie over a white t-shirt and dark cargo pants races furiously down the dark trail looking back as the dark humanoid shadow-like infected creature in tattered dark clothes, glowing ice-blue eyes, and unnaturally sharp white vampire-like teeth charges right behind him.",
+      "bgm": "action_ost",
+      "sfx": "whoosh",
+      "short_id": "short_01"
+    },
+    {
+      "id": "s8_p124",
+      "type": "dialogue",
+      "panel": "panel_124.png",
+      "panel_file": "episodes/ep01/panels/panel_124.png",
+      "character_ref": "assets/characters/toby.png",
+      "bgm": "action_ost",
+      "dialogue_lines": [
+        {
+          "speaker": "Toby",
+          "voice": "en-US-SteffanNeural",
+          "text": "HELP! SOMEBODY HELP!",
+          "rate": "+12%",
+          "pitch": "+6Hz"
+        }
+      ],
+      "short_id": "short_01"
+    },
+    {
+      "id": "s8_p125",
+      "type": "static",
+      "panel": "panel_125.png",
+      "panel_file": "episodes/ep01/panels/panel_125.png",
+      "character_ref": "assets/characters/toby.png",
+      "bgm": "action_ost",
+      "duration": 0.8,
+      "short_id": "short_01"
+    },
+    {
+      "id": "s8_f15",
+      "type": "fight",
+      "clip": "fight_15.mp4",
+      "panel": "panel_125.png",
+      "panel_file": "episodes/ep01/panels/panel_125.png",
+      "duration": 4.0,
+      "character_ref": "assets/characters/toby.png",
+      "prompt": "Dramatic non-graphic anime clip: Toby wearing his unzipped navy-blue hoodie over a white t-shirt and dark cargo pants trips hard over a fallen branch and crashes onto damp forest leaves as his phone slides free.",
+      "bgm": "action_ost",
+      "sfx": "impact_boom",
+      "short_id": "short_01"
+    },
+    {
+      "id": "s8_p126",
+      "type": "static",
+      "panel": "panel_126.png",
+      "panel_file": "episodes/ep01/panels/panel_126.png",
+      "character_ref": "assets/characters/toby.png",
+      "bgm": "action_ost",
+      "duration": 2.0,
+      "short_id": "short_01"
+    },
+    {
+      "id": "s8_p127",
+      "type": "static",
+      "panel": "panel_127.png",
+      "panel_file": "episodes/ep01/panels/panel_127.png",
+      "character_ref": "assets/characters/toby.png",
+      "bgm": "action_ost",
+      "duration": 1.8,
+      "sfx": "impact_boom",
+      "short_id": "short_01"
+    },
+    {
+      "id": "s8_p128",
+      "type": "static",
+      "panel": "panel_128.png",
+      "panel_file": "episodes/ep01/panels/panel_128.png",
+      "character_ref": "assets/characters/toby.png",
+      "bgm": "action_ost",
+      "duration": 2.2,
+      "sfx": "alien_hum",
+      "short_id": "short_01"
+    },
+    {
+      "id": "s9_p129",
+      "type": "static",
+      "panel": "panel_129.png",
+      "panel_file": "episodes/ep01/panels/panel_129.png",
+      "character_ref": "assets/characters/toby.png",
+      "bgm": null,
+      "duration": 2.2,
+      "sfx": "alien_hum"
+    },
+    {
+      "id": "s9_p130",
+      "type": "static",
+      "panel": "panel_130.png",
+      "panel_file": "episodes/ep01/panels/panel_130.png",
+      "character_ref": "assets/characters/toby.png",
+      "bgm": null,
+      "duration": 2.2
+    },
+    {
+      "id": "s9_p131",
+      "type": "static",
+      "panel": "panel_131.png",
+      "panel_file": "episodes/ep01/panels/panel_131.png",
+      "character_ref": null,
+      "bgm": null,
+      "duration": 2.2,
+      "sfx": "alien_hum"
+    },
+    {
+      "id": "s9_p132",
+      "type": "static",
+      "panel": "panel_132.png",
+      "panel_file": "episodes/ep01/panels/panel_132.png",
+      "character_ref": "assets/characters/toby.png",
+      "bgm": null,
+      "duration": 1.8,
+      "sfx": "alien_hum",
+      "short_id": "short_02"
+    },
+    {
+      "id": "s9_p133",
+      "type": "static",
+      "panel": "panel_133.png",
+      "panel_file": "episodes/ep01/panels/panel_133.png",
+      "character_ref": "assets/characters/toby.png",
+      "bgm": null,
+      "duration": 1.6,
+      "short_id": "short_02"
+    },
+    {
+      "id": "s9_p134",
+      "type": "static",
+      "panel": "panel_134.png",
+      "panel_file": "episodes/ep01/panels/panel_134.png",
+      "character_ref": null,
+      "bgm": null,
+      "duration": 0.8,
+      "short_id": "short_02"
+    },
+    {
+      "id": "s9_f16",
+      "type": "fight",
+      "clip": "fight_16.mp4",
+      "panel": "panel_134.png",
+      "panel_file": "episodes/ep01/panels/panel_134.png",
+      "duration": 3.0,
+      "character_ref": null,
+      "prompt": "Dramatic fast anime clip: a sleek feathered tranquilizer dart streaks suddenly from off-screen right straight toward the dark humanoid shadow-like infected creature in tattered dark clothes, glowing ice-blue eyes, and unnaturally sharp white vampire-like teeth. Do not show who fired it. Non-graphic.",
+      "bgm": null,
+      "sfx": "whoosh",
+      "short_id": "short_02"
+    },
+    {
+      "id": "s9_p135",
+      "type": "zoom_trigger",
+      "panel": "panel_135.png",
+      "panel_file": "episodes/ep01/panels/panel_135.png",
+      "character_ref": null,
+      "bgm": null,
+      "duration": 2.2,
+      "sfx": "impact_boom",
+      "short_id": "short_02"
+    },
+    {
+      "id": "s9_p136",
+      "type": "static",
+      "panel": "panel_136.png",
+      "panel_file": "episodes/ep01/panels/panel_136.png",
+      "character_ref": "assets/characters/toby.png",
+      "bgm": null,
+      "duration": 1.4,
+      "short_id": "short_02"
+    },
+    {
+      "id": "s9_p137",
+      "type": "static",
+      "panel": "panel_137.png",
+      "panel_file": "episodes/ep01/panels/panel_137.png",
+      "character_ref": null,
+      "bgm": "mystery",
+      "duration": 0.8,
+      "short_id": "short_02"
+    },
+    {
+      "id": "s9_f17",
+      "type": "fight",
+      "clip": "fight_17.mp4",
+      "panel": "panel_137.png",
+      "panel_file": "episodes/ep01/panels/panel_137.png",
+      "duration": 4.0,
+      "character_ref": null,
+      "prompt": "Cinematic non-graphic anime clip: the dark humanoid shadow-like infected creature in tattered dark clothes, glowing ice-blue eyes, and unnaturally sharp white vampire-like teeth staggers heavily backward, loses balance, and falls flat onto the damp forest floor among swirling leaves. Stays visibly on the ground.",
+      "bgm": "mystery",
+      "sfx": "impact_boom",
+      "short_id": "short_02"
+    },
+    {
+      "id": "s9_p138",
+      "type": "static",
+      "panel": "panel_138.png",
+      "panel_file": "episodes/ep01/panels/panel_138.png",
+      "character_ref": "assets/characters/toby.png",
+      "bgm": "mystery",
+      "duration": 1.6,
+      "short_id": "short_02"
+    },
+    {
+      "id": "s9_p139",
+      "type": "static",
+      "panel": "panel_139.png",
+      "panel_file": "episodes/ep01/panels/panel_139.png",
+      "character_ref": "assets/characters/roger.png",
+      "bgm": "mystery",
+      "duration": 2.0,
+      "sfx": "impact_boom",
+      "short_id": "short_02"
+    },
+    {
+      "id": "s9_p140",
+      "type": "dialogue",
+      "panel": "panel_140.png",
+      "panel_file": "episodes/ep01/panels/panel_140.png",
+      "character_ref": "assets/characters/roger.png",
+      "bgm": "mystery",
+      "dialogue_lines": [
+        {
+          "speaker": "Roger",
+          "voice": "en-US-ChristopherNeural",
+          "text": "No one trespasses in my forest.",
+          "rate": "-8%",
+          "pitch": "-4Hz"
+        }
+      ],
+      "short_id": "short_02"
+    },
+    {
+      "id": "s9_f18",
+      "type": "fight",
+      "clip": "fight_18.mp4",
+      "panel": "panel_141.png",
+      "panel_file": "episodes/ep01/panels/panel_141.png",
+      "duration": 4.0,
+      "character_ref": "assets/characters/roger.png",
+      "prompt": "Measured cinematic anime shot: Roger in his olive-green tactical Forest Ranger jacket, black shirt, cargo pants, carrying his tranquilizer-dart rifle walks cautiously across damp leaves toward the unconscious creature on the forest floor.",
+      "bgm": "mystery"
+    },
+    {
+      "id": "s9_p141",
+      "type": "static",
+      "panel": "panel_141.png",
+      "panel_file": "episodes/ep01/panels/panel_141.png",
+      "character_ref": "assets/characters/roger.png",
+      "bgm": "mystery",
+      "duration": 2.2
+    },
+    {
+      "id": "s9_p142",
+      "type": "dialogue",
+      "panel": "panel_142.png",
+      "panel_file": "episodes/ep01/panels/panel_142.png",
+      "character_ref": "assets/characters/roger.png",
+      "bgm": "emotional",
+      "dialogue_lines": [
+        {
+          "speaker": "Roger",
+          "voice": "en-US-ChristopherNeural",
+          "text": "Hey! Can you hear me?",
+          "rate": "-2%",
+          "pitch": "-2Hz"
+        }
+      ]
+    },
+    {
+      "id": "s9_p143",
+      "type": "dialogue",
+      "panel": "panel_143.png",
+      "panel_file": "episodes/ep01/panels/panel_143.png",
+      "character_ref": "assets/characters/roger.png",
+      "bgm": "emotional",
+      "dialogue_lines": [
+        {
+          "speaker": "Roger",
+          "voice": "en-US-ChristopherNeural",
+          "text": "Stay with me. You're going to be alright.",
+          "rate": "-3%",
+          "pitch": "-2Hz"
+        }
+      ]
+    },
+    {
+      "id": "s9_p144",
+      "type": "dialogue",
+      "panel": "panel_144.png",
+      "panel_file": "episodes/ep01/panels/panel_144.png",
+      "character_ref": "assets/characters/roger.png",
+      "bgm": "mystery",
+      "dialogue_lines": [
+        {
+          "speaker": "Roger",
+          "voice": "en-US-ChristopherNeural",
+          "text": "What the hell is going on here?",
+          "rate": "-6%",
+          "pitch": "-3Hz"
+        }
+      ]
+    },
+    {
+      "id": "end_p145",
+      "type": "static",
+      "panel": "panel_145.png",
+      "panel_file": "episodes/ep01/panels/panel_145.png",
+      "character_ref": null,
+      "bgm": "mystery",
+      "prompt": "SS FRAME STUDIOS — TO BE CONTINUED",
+      "duration": 3.5,
+      "is_end_card": true
+    }
+  ]
 }
