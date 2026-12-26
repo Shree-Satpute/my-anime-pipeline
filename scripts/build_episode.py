@@ -16,6 +16,8 @@ from pathlib import Path
 from typing import Any
 
 import edge_tts
+import numpy as np
+from PIL import Image
 
 DEFAULT_WIDTH = 1280
 DEFAULT_HEIGHT = 720
@@ -36,23 +38,57 @@ SHORT_WIDTH = 1080
 SHORT_HEIGHT = 1920
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+AMB_DIR = REPO_ROOT / "assets" / "ambience"
 BGM_DIR = REPO_ROOT / "assets" / "bgm"
 SFX_DIR = REPO_ROOT / "assets" / "sfx"
 
-BGM_TRACKS: dict[str, tuple[str, float]] = {
-    "action_ost": ("action_ost.mp3", 0.18),
-    "mystery": ("mystery.mp3", 0.12),
-    "emotional": ("emotional.mp3", 0.12),
+AMBIENCE_FILES: dict[str, tuple[str, float, float]] = {
+    # key -> (filename, volume_under_dialogue, volume_silent)
+    "forest_day": ("forest_day.mp3", 0.09, 0.18),
+    "cabin_room": ("cabin_room.mp3", 0.08, 0.16),
+    "crash_wind": ("crash_wind.mp3", 0.10, 0.20),
+    "village_day": ("village_day.mp3", 0.08, 0.15),
+    "forest_night": ("forest_night.mp3", 0.09, 0.18),
+}
+
+BGM_TRACKS: dict[str, tuple[str, float, float]] = {
+    # key -> (filename, ducked_vol_dialogue_10_12pct, silent_vol)
+    "subtle_tension": ("subtle_tension.mp3", 0.11, 0.20),
+    "mystery_suspense": ("mystery_suspense.mp3", 0.11, 0.22),
+    "cabin_calm": ("cabin_calm.mp3", 0.10, 0.18),
+    "dark_scifi": ("dark_scifi.mp3", 0.11, 0.22),
+    "light_comedy": ("light_comedy.mp3", 0.10, 0.18),
+    "building_suspense": ("building_suspense.mp3", 0.11, 0.21),
+    "dark_atmospheric": ("dark_atmospheric.mp3", 0.11, 0.21),
+    "horror_action": ("horror_action.mp3", 0.12, 0.24),
+    "dramatic_cliffhanger": ("dramatic_cliffhanger.mp3", 0.12, 0.24),
+    # Legacy aliases
+    "action_ost": ("action_ost.mp3", 0.12, 0.22),
+    "mystery": ("mystery.mp3", 0.10, 0.16),
+    "emotional": ("emotional.mp3", 0.10, 0.16),
 }
 SFX_FILES: dict[str, str] = {
+    "dart_whoosh": "dart_whoosh.wav",
+    "dart_impact": "dart_impact.wav",
+    "meteor_whistle": "meteor_whistle.wav",
+    "explosion_distant": "explosion_distant.wav",
+    "cabin_creak": "cabin_creak.wav",
+    "radio_static": "radio_static.wav",
+    "branch_snap": "branch_snap.wav",
+    "creature_vocalization": "creature_vocalization.wav",
+    "ground_thud": "ground_thud.wav",
+    "cliffhanger_sting": "cliffhanger_sting.wav",
+    # Legacy aliases
     "whoosh": "whoosh.wav",
     "impact_boom": "impact_boom.wav",
     "gunshot": "gunshot.wav",
     "alien_hum": "alien_hum.wav",
 }
-BGM_FADE_IN_S = 0.25
-BGM_FADE_OUT_S = 0.45
-DEFAULT_SFX_VOLUME = 0.75
+BGM_FADE_IN_S = 0.35
+BGM_FADE_OUT_S = 0.50
+AMB_FADE_IN_S = 0.40
+AMB_FADE_OUT_S = 0.55
+DEFAULT_SFX_VOLUME = 0.72
 
 
 def run_cmd(cmd: list[str], cwd: Path | None = None) -> subprocess.CompletedProcess[str]:
@@ -423,6 +459,39 @@ def synthesize_scene_lines(
     return combined_mp3, events, ffprobe_duration(combined_mp3)
 
 
+def crop_black_borders_to_temp(
+    panel_path: Path,
+    work_dir: Path,
+    scene_id: str,
+    is_end_card: bool = False,
+) -> Path:
+    """Strip baked-in black letterbox/pillarbox borders so panels render full-bleed 16:9."""
+    if is_end_card:
+        return panel_path
+    with Image.open(panel_path) as im:
+        rgb = im.convert("RGB")
+        arr = np.asarray(rgb)
+        h, w = arr.shape[:2]
+        mask_rows = np.mean(np.max(arr, axis=2) > 10, axis=1) > 0.05
+        mask_cols = np.mean(np.max(arr, axis=2) > 10, axis=0) > 0.05
+        ys = np.where(mask_rows)[0]
+        xs = np.where(mask_cols)[0]
+        if len(ys) < 40 or len(xs) < 40:
+            return panel_path
+        top, bot = int(ys[0]), h - 1 - int(ys[-1])
+        left, right = int(xs[0]), w - 1 - int(xs[-1])
+        if max(top, bot, left, right) < 8:
+            return panel_path
+        inset = 2
+        x0 = min(w - 1, int(xs[0]) + (inset if left >= 8 else 0))
+        y0 = min(h - 1, int(ys[0]) + (inset if top >= 8 else 0))
+        x1 = max(x0 + 1, int(xs[-1]) + 1 - (inset if right >= 8 else 0))
+        y1 = max(y0 + 1, int(ys[-1]) + 1 - (inset if bot >= 8 else 0))
+        out_png = work_dir / f"crop_{scene_id}.png"
+        rgb.crop((x0, y0, x1, y1)).save(out_png)
+        return out_png
+
+
 def render_dialogue_scene(
     scene: dict[str, Any],
     episode_dir: Path,
@@ -432,45 +501,40 @@ def render_dialogue_scene(
     height: int,
     fps: int,
 ) -> None:
-    """Render a static or dialogue panel with 2K Lanczos pre-scale, 100%->104% zoom, TTS, and subtitles."""
+    """Render a full-bleed 16:9 static or dialogue panel with direct anime cuts (zero zoompan) and subtitles."""
     scene_id = scene["id"]
     panel_name = scene["panel"]
-    panel_path = (episode_dir / "panels" / panel_name).resolve()
-    if not panel_path.is_file():
-        raise FileNotFoundError(f"Missing panel for '{scene_id}': {panel_path}")
+    raw_panel_path = (episode_dir / "panels" / panel_name).resolve()
+    if not raw_panel_path.is_file():
+        raise FileNotFoundError(f"Missing panel for '{scene_id}': {raw_panel_path}")
 
+    is_end_card = bool(scene.get("is_end_card", False))
+    panel_path = crop_black_borders_to_temp(raw_panel_path, work_dir, scene_id, is_end_card=is_end_card)
     lines = _extract_dialogue_lines(scene)
-    up_w, up_h = max(2560, width * 2), max(1440, height * 2)
+
+    if is_end_card:
+        framing = (
+            f"scale={width}:{height}:flags=lanczos:force_original_aspect_ratio=decrease,"
+            f"pad={width}:{height}:(ow-iw)/2:(oh-ih)/2:black"
+        )
+    else:
+        framing = (
+            f"scale={width}:{height}:flags=lanczos:force_original_aspect_ratio=increase,"
+            f"crop={width}:{height}"
+        )
 
     if lines:
         audio_mp3, events, tts_duration = synthesize_scene_lines(scene_id, lines, episode_dir, work_dir)
         scene_duration = max(float(scene.get("min_duration", 0.0)), tts_duration + DIALOGUE_TAIL_PADDING)
         ass_filename = f"{scene_id}.ass"
         write_timed_dialogue_ass(work_dir / ass_filename, events, width, height)
-        total_frames = max(1, round(scene_duration * fps))
-        vf = (
-            f"scale={up_w}:{up_h}:flags=lanczos:force_original_aspect_ratio=decrease,"
-            f"pad={up_w}:{up_h}:(ow-iw)/2:(oh-ih)/2:black,"
-            f"zoompan=z='1+0.04*(on/{total_frames})':"
-            f"x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
-            f"d={total_frames}:s={width}x{height}:fps={fps},"
-            f"ass={ass_filename},"
-            f"setsar=1,format=yuv420p,setpts=PTS-STARTPTS"
-        )
+        vf = f"{framing},ass={ass_filename},setsar=1,format=yuv420p,setpts=PTS-STARTPTS"
         audio_inputs = ["-i", str(audio_mp3)]
         audio_filter = ["-af", "apad,asetpts=PTS-STARTPTS"]
-        print(f"[{scene_id}] Rendering dialogue scene ({scene_duration:.2f}s, {len(lines)} line(s))")
+        print(f"[{scene_id}] Rendering dialogue cut ({scene_duration:.2f}s, {len(lines)} line(s))")
     else:
         scene_duration = float(scene.get("duration", DEFAULT_SILENT_DURATION))
-        total_frames = max(1, round(scene_duration * fps))
-        vf = (
-            f"scale={up_w}:{up_h}:flags=lanczos:force_original_aspect_ratio=decrease,"
-            f"pad={up_w}:{up_h}:(ow-iw)/2:(oh-ih)/2:black,"
-            f"zoompan=z='1+0.03*(on/{total_frames})':"
-            f"x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
-            f"d={total_frames}:s={width}x{height}:fps={fps},"
-            f"setsar=1,format=yuv420p,setpts=PTS-STARTPTS"
-        )
+        vf = f"{framing},setsar=1,format=yuv420p,setpts=PTS-STARTPTS"
         audio_inputs = [
             "-f",
             "lavfi",
@@ -478,12 +542,14 @@ def render_dialogue_scene(
             f"anullsrc=channel_layout=stereo:sample_rate={AUDIO_SAMPLE_RATE}",
         ]
         audio_filter = ["-af", "asetpts=PTS-STARTPTS"]
-        print(f"[{scene_id}] Rendering static panel ({scene_duration:.2f}s, silent)")
+        print(f"[{scene_id}] Rendering static direct cut ({scene_duration:.2f}s, silent)")
 
     run_cmd(
         [
             "ffmpeg",
             "-y",
+            "-loop",
+            "1",
             "-i",
             str(panel_path),
             *audio_inputs,
@@ -527,105 +593,10 @@ def render_zoom_trigger_scene(
     height: int,
     fps: int,
 ) -> None:
-    """Render an exact 0.6s zoom_trigger panel with accelerating ease-in zoom."""
-    scene_id = scene["id"]
-    panel_name = scene["panel"]
-    panel_path = (episode_dir / "panels" / panel_name).resolve()
-    if not panel_path.is_file():
-        raise FileNotFoundError(f"Missing zoom_trigger panel for '{scene_id}': {panel_path}")
-
-    scene_duration = ZOOM_TRIGGER_DURATION
-    zoom_target = max(1.01, float(scene.get("zoom_target", ZOOM_TRIGGER_TARGET)))
-    total_frames = max(1, round(scene_duration * fps))
-    zoom_delta = zoom_target - 1.0
-
-    # Accelerating ease-in quadratic zoom (1.0x -> zoom_target) with zero static hold frames.
-    t_expr = f"min(1,on/{total_frames})"
-    ease_expr = f"({t_expr}*{t_expr})"
-    up_w, up_h = max(2560, width * 2), max(1440, height * 2)
-
-    vf_parts = [
-        f"scale={up_w}:{up_h}:flags=lanczos:force_original_aspect_ratio=decrease",
-        f"pad={up_w}:{up_h}:(ow-iw)/2:(oh-ih)/2:black",
-        (
-            f"zoompan=z='1+{zoom_delta:.4f}*{ease_expr}':"
-            f"x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
-            f"d={total_frames}:s={width}x{height}:fps={fps}"
-        ),
-    ]
-
-    dialogue = str(scene.get("dialogue", "")).strip()
-    audio_input: list[str]
-    audio_filter: list[str]
-    if dialogue:
-        voice = str(scene.get("voice") or DEFAULT_VOICE)
-        speaker = scene.get("speaker")
-        audio_mp3 = (episode_dir / "audio" / f"{scene_id}.mp3").resolve()
-        generate_tts(text=dialogue, voice=voice, output_mp3=audio_mp3)
-        ass_filename = f"{scene_id}.ass"
-        write_dialogue_ass(
-            ass_path=work_dir / ass_filename,
-            dialogue=dialogue,
-            duration=scene_duration,
-            width=width,
-            height=height,
-            speaker=str(speaker) if speaker else None,
-        )
-        vf_parts.append(f"ass={ass_filename}")
-        audio_input = ["-i", str(audio_mp3)]
-        audio_filter = ["-af", "apad,asetpts=PTS-STARTPTS"]
-    else:
-        audio_input = [
-            "-f",
-            "lavfi",
-            "-i",
-            f"anullsrc=channel_layout=stereo:sample_rate={AUDIO_SAMPLE_RATE}",
-        ]
-        audio_filter = ["-af", "asetpts=PTS-STARTPTS"]
-
-    vf_parts.append("setsar=1,format=yuv420p,setpts=PTS-STARTPTS")
-    vf = ",".join(vf_parts)
-
-    print(
-        f"[{scene_id}] Rendering zoom_trigger ({scene_duration:.2f}s, "
-        f"ease-in 100%->{round(zoom_target * 100)}%)"
-    )
-    run_cmd(
-        [
-            "ffmpeg",
-            "-y",
-            "-i",
-            str(panel_path),
-            *audio_input,
-            "-vf",
-            vf,
-            *audio_filter,
-            "-t",
-            f"{scene_duration:.3f}",
-            "-r",
-            str(fps),
-            "-c:v",
-            "libx264",
-            "-crf",
-            "18",
-            "-preset",
-            "slow",
-            "-pix_fmt",
-            "yuv420p",
-            "-c:a",
-            "aac",
-            "-b:a",
-            AUDIO_BITRATE,
-            "-ar",
-            str(AUDIO_SAMPLE_RATE),
-            "-ac",
-            str(AUDIO_CHANNELS),
-            "-movflags",
-            "+faststart",
-            str(output_mp4.resolve()),
-        ],
-        cwd=work_dir,
-    )
+    """Legacy zoom_trigger scenes now render as crisp full-bleed direct anime cuts (zero zoom)."""
+    cut_scene = dict(scene)
+    cut_scene["duration"] = float(scene.get("duration", 0.9))
+    render_dialogue_scene(cut_scene, episode_dir, work_dir, output_mp4, width, height, fps)
 
 
 def render_fight_scene(
@@ -636,7 +607,7 @@ def render_fight_scene(
     height: int,
     fps: int,
 ) -> None:
-    """Normalize an animated fight clip MP4 at ~1.35x natural anime speed, trimming leading static frames."""
+    """Normalize an animated fight clip MP4 at ~1.35x speed with exact trim_start/trim_end and full-bleed crop."""
     scene_id = scene["id"]
     clip_name = scene["clip"]
     clip_path = (episode_dir / "fights" / clip_name).resolve()
@@ -644,9 +615,12 @@ def render_fight_scene(
         raise FileNotFoundError(f"Missing fight clip for '{scene_id}': {clip_path}")
 
     raw_duration = ffprobe_duration(clip_path)
-    requested_trim = float(scene.get("trim_start", FIGHT_TRIM_START))
-    effective_trim = requested_trim if (requested_trim > 0 and raw_duration > requested_trim + 0.5) else 0.0
-    scaled_duration = max(0.2, (raw_duration - effective_trim) * FIGHT_SPEED_PTS_FACTOR)
+    requested_trim = max(0.0, float(scene.get("trim_start", FIGHT_TRIM_START)))
+    effective_trim = requested_trim if requested_trim < max(0.0, raw_duration - 0.25) else 0.0
+    raw_end = float(scene["trim_end"]) if scene.get("trim_end") is not None else raw_duration
+    effective_end = min(raw_duration, max(effective_trim + 0.25, raw_end))
+    active_raw_dur = max(0.2, effective_end - effective_trim)
+    scaled_duration = max(0.2, active_raw_dur * FIGHT_SPEED_PTS_FACTOR)
     clip_duration = (
         min(scaled_duration, float(scene["duration"]))
         if scene.get("duration")
@@ -655,8 +629,8 @@ def render_fight_scene(
     clip_has_audio = has_audio_stream(clip_path)
 
     vf = (
-        f"scale={width}:{height}:flags=lanczos:force_original_aspect_ratio=decrease,"
-        f"pad={width}:{height}:(ow-iw)/2:(oh-ih)/2:black,"
+        f"scale={width}:{height}:flags=lanczos:force_original_aspect_ratio=increase,"
+        f"crop={width}:{height},"
         f"setpts=PTS-STARTPTS,setpts={FIGHT_SPEED_PTS_FACTOR}*PTS,"
         f"fps={fps},setsar=1,format=yuv420p"
     )
@@ -664,6 +638,8 @@ def render_fight_scene(
     cmd = ["ffmpeg", "-y"]
     if effective_trim > 0:
         cmd.extend(["-ss", f"{effective_trim:.3f}"])
+    if effective_end < raw_duration - 0.01:
+        cmd.extend(["-to", f"{effective_end:.3f}"])
     cmd.extend(["-i", str(clip_path)])
 
     if clip_has_audio:
@@ -725,7 +701,7 @@ def render_fight_scene(
 
     print(
         f"[{scene_id}] Rendering fight clip '{clip_name}' "
-        f"(trim_start={effective_trim:.2f}s, speed={FIGHT_AUDIO_TEMPO:.2f}x, "
+        f"(trim={effective_trim:.3f}s..{effective_end:.3f}s, speed={FIGHT_AUDIO_TEMPO:.2f}x, "
         f"dur={clip_duration:.2f}s, audio={clip_has_audio})"
     )
     run_cmd(cmd)
@@ -893,8 +869,30 @@ def export_vertical_short(scene_mp4: Path, short_mp4: Path, fps: int) -> None:
     )
 
 
-def resolve_bgm_spec(scene: dict[str, Any]) -> tuple[str, Path, float] | None:
-    """Resolve optional scene BGM name -> (key, path, volume), or None when silent."""
+def resolve_ambience_spec(scene: dict[str, Any], has_dialogue: bool) -> tuple[str, Path, float] | None:
+    """Resolve optional scene environmental ambience loop -> (key, path, ducked_vol)."""
+    raw = scene.get("ambience")
+    if not raw:
+        return None
+    key = str(raw).strip().lower()
+    if key in ("none", "null", "off"):
+        return None
+    if key in AMBIENCE_FILES:
+        fname, vol_dlg, vol_sil = AMBIENCE_FILES[key]
+        amb_path = (AMB_DIR / fname).resolve()
+        default_vol = vol_dlg if has_dialogue else vol_sil
+    else:
+        amb_path = (AMB_DIR / (key if key.endswith(".mp3") else f"{key}.mp3")).resolve()
+        default_vol = 0.09 if has_dialogue else 0.16
+    if not amb_path.is_file():
+        print(f"[Audio] Warning: ambience '{key}' not found at {amb_path}; skipping.", flush=True)
+        return None
+    vol = float(scene.get("ambience_volume", default_vol))
+    return key, amb_path, vol
+
+
+def resolve_bgm_spec(scene: dict[str, Any], has_dialogue: bool) -> tuple[str, Path, float] | None:
+    """Resolve optional scene BGM name with automatic ducking (10%-12% under dialogue)."""
     raw = scene.get("bgm")
     if not raw:
         return None
@@ -902,11 +900,12 @@ def resolve_bgm_spec(scene: dict[str, Any]) -> tuple[str, Path, float] | None:
     if key in ("none", "null", "off"):
         return None
     if key in BGM_TRACKS:
-        fname, default_vol = BGM_TRACKS[key]
+        fname, vol_dlg, vol_sil = BGM_TRACKS[key]
         bgm_path = (BGM_DIR / fname).resolve()
+        default_vol = vol_dlg if has_dialogue else vol_sil
     else:
         bgm_path = (BGM_DIR / (key if key.endswith(".mp3") else f"{key}.mp3")).resolve()
-        default_vol = 0.15
+        default_vol = 0.11 if has_dialogue else 0.20
     if not bgm_path.is_file():
         print(f"[Audio] Warning: BGM '{key}' not found at {bgm_path}; skipping BGM.", flush=True)
         return None
@@ -952,16 +951,25 @@ def mix_scene_audio(
     scene: dict[str, Any],
     bgm_state: dict[str, Any],
     next_bgm_key: str | None,
+    amb_state: dict[str, Any] | None = None,
+    next_amb_key: str | None = None,
 ) -> Path:
-    """Selectively mix scene BGM and/or SFX onto a rendered scene MP4 (silent by default)."""
-    bgm_spec = resolve_bgm_spec(scene)
+    """Mix 3 independent audio layers: dialogue + ambience/SFX + ducked scene BGM."""
+    if amb_state is None:
+        amb_state = {"key": None, "offset": 0.0}
+    has_dialogue = bool(_extract_dialogue_lines(scene))
+    amb_spec = resolve_ambience_spec(scene, has_dialogue=has_dialogue)
+    bgm_spec = resolve_bgm_spec(scene, has_dialogue=has_dialogue)
     sfx_list = resolve_sfx_list(scene)
     scene_id = scene["id"]
 
+    if amb_spec is None:
+        amb_state["key"] = None
+        amb_state["offset"] = 0.0
     if bgm_spec is None:
         bgm_state["key"] = None
         bgm_state["offset"] = 0.0
-    if bgm_spec is None and not sfx_list:
+    if amb_spec is None and bgm_spec is None and not sfx_list:
         return scene_mp4
 
     scene_dur = ffprobe_duration(scene_mp4)
@@ -971,6 +979,35 @@ def mix_scene_audio(
     ]
     mix_labels: list[str] = ["[base]"]
     input_idx = 1
+
+    if amb_spec is not None:
+        amb_key, amb_path, amb_vol = amb_spec
+        amb_total = ffprobe_duration(amb_path)
+        is_cont = amb_state.get("key") == amb_key
+        start_offset = float(amb_state.get("offset", 0.0)) % max(0.1, amb_total) if is_cont else 0.0
+        fade_out_needed = next_amb_key != amb_key
+
+        cmd.extend(["-stream_loop", "-1", "-ss", f"{start_offset:.3f}", "-i", str(amb_path)])
+        amb_filters = [
+            f"atrim=0:{scene_dur:.3f}",
+            "asetpts=PTS-STARTPTS",
+            f"aresample={AUDIO_SAMPLE_RATE}",
+            "aformat=sample_fmts=fltp:channel_layouts=stereo",
+            f"volume={amb_vol:.3f}",
+        ]
+        if not is_cont:
+            fade_in = min(AMB_FADE_IN_S, scene_dur * 0.4)
+            amb_filters.append(f"afade=t=in:st=0:d={fade_in:.3f}")
+        if fade_out_needed:
+            fade_out = min(AMB_FADE_OUT_S, scene_dur * 0.4)
+            fade_st = max(0.0, scene_dur - fade_out)
+            amb_filters.append(f"afade=t=out:st={fade_st:.3f}:d={fade_out:.3f}")
+        filter_parts.append(f"[{input_idx}:a]{','.join(amb_filters)}[amb]")
+        mix_labels.append("[amb]")
+        input_idx += 1
+
+        amb_state["key"] = amb_key
+        amb_state["offset"] = (start_offset + scene_dur) % max(0.1, amb_total) if not fade_out_needed else 0.0
 
     if bgm_spec is not None:
         bgm_key, bgm_path, bgm_vol = bgm_spec
@@ -1002,8 +1039,8 @@ def mix_scene_audio(
         bgm_state["key"] = bgm_key
         bgm_state["offset"] = (start_offset + scene_dur) % max(0.1, bgm_total) if not fade_out_needed else 0.0
         print(
-            f"[{scene_id}] Mixing BGM '{bgm_key}' (vol={bgm_vol:.2f}, offset={start_offset:.2f}s, "
-            f"fade_out={fade_out_needed})"
+            f"[{scene_id}] Mixing BGM '{bgm_key}' (vol={bgm_vol:.2f}, ducked={has_dialogue}, "
+            f"offset={start_offset:.2f}s)"
         )
 
     for sfx_i, (sfx_name, sfx_path, sfx_vol, delay_s) in enumerate(sfx_list):
@@ -1056,7 +1093,7 @@ def mix_scene_audio(
 
 
 def build_episode(storyboard_path: Path) -> None:
-    """Read storyboard.json and build the episode video plus flagged shorts."""
+    """Read storyboard.json and build the episode video plus flagged shorts with direct anime cuts."""
     storyboard_path = storyboard_path.resolve()
     if not storyboard_path.is_file():
         raise FileNotFoundError(f"Storyboard not found: {storyboard_path}")
@@ -1081,10 +1118,8 @@ def build_episode(storyboard_path: Path) -> None:
     with tempfile.TemporaryDirectory(prefix=f"{episode_name}_build_") as tmp:
         work_dir = Path(tmp)
         rendered_scenes: list[Path] = []
-        prev_type: str | None = None
-        prev_mp4: Path | None = None
-        prev_short_id: str | None = None
         bgm_state: dict[str, Any] = {"key": None, "offset": 0.0}
+        amb_state: dict[str, Any] = {"key": None, "offset": 0.0}
         short_groups: dict[str, list[Path]] = {}
 
         for idx, scene in enumerate(scenes, start=1):
@@ -1110,31 +1145,31 @@ def build_episode(storyboard_path: Path) -> None:
                 if next_bgm_raw and str(next_bgm_raw).strip().lower() not in ("none", "null", "off")
                 else None
             )
+            next_amb_raw = scenes[idx].get("ambience") if idx < len(scenes) else None
+            next_amb_key = (
+                str(next_amb_raw).strip().lower()
+                if next_amb_raw and str(next_amb_raw).strip().lower() not in ("none", "null", "off")
+                else None
+            )
             mixed_scene_mp4 = work_dir / f"{idx:03d}_{scene_id}_mixed.mp4"
-            scene_mp4 = mix_scene_audio(raw_scene_mp4, mixed_scene_mp4, scene, bgm_state, next_bgm_key)
+            scene_mp4 = mix_scene_audio(
+                raw_scene_mp4,
+                mixed_scene_mp4,
+                scene,
+                bgm_state,
+                next_bgm_key,
+                amb_state,
+                next_amb_key,
+            )
 
-            merged_with_prev = False
-            if scene_type == "fight" and prev_type == "zoom_trigger" and prev_mp4 is not None:
-                merged_mp4 = work_dir / f"{idx - 1:03d}_{idx:03d}_xfade.mp4"
-                merge_zoom_into_fight(prev_mp4, scene_mp4, merged_mp4, fps)
-                rendered_scenes[-1] = merged_mp4
-                merged_with_prev = True
-            else:
-                rendered_scenes.append(scene_mp4)
+            # Direct anime-style cuts only (no synthetic zoomin xfade transitions).
+            rendered_scenes.append(scene_mp4)
 
             if short_id:
-                group = short_groups.setdefault(short_id, [])
-                if merged_with_prev and prev_short_id == short_id and group:
-                    group[-1] = rendered_scenes[-1]
-                else:
-                    group.append(scene_mp4)
+                short_groups.setdefault(short_id, []).append(scene_mp4)
             elif scene.get("create_short", False):
                 short_mp4 = shorts_dir / f"{scene_id}_short.mp4"
                 export_vertical_short(scene_mp4, short_mp4, fps)
-
-            prev_type = scene_type
-            prev_mp4 = scene_mp4
-            prev_short_id = short_id
 
         for sid, clips in short_groups.items():
             short_mp4 = shorts_dir / f"{sid}.mp4"
