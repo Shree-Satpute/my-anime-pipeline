@@ -13,6 +13,7 @@ permissions:
 jobs:
   generate:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
 
     steps:
       - name: Checkout repository
@@ -61,7 +62,7 @@ jobs:
           HF_TOKEN_1: ${{ secrets.HF_TOKEN_1 }}
           HF_TOKEN_2: ${{ secrets.HF_TOKEN_2 }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
-        run: python scripts/generate_fight.py
+        run: python scripts/generate_fight.py --max-runtime 2000
 
       - name: Commit, push new fight clips, and trigger episode render if complete
         if: steps.check.outputs.missing != '0'

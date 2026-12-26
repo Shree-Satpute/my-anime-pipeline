@@ -40,20 +40,25 @@ DEFAULT_FIGHT_PROMPT = (
     "and smooth dynamic motion."
 )
 NEGATIVE_PROMPT = (
-    "blurry, low quality, static, deformed, bad anatomy, watermark, subtitles, text, "
-    "overexposed, still picture, messy background"
+    "extra people, extra limbs, morphing, distorted anatomy, sudden scene cut, "
+    "random objects, text, speech bubbles, watermark"
 )
 
-AGNES_MAX_ATTEMPTS = 6
-AGNES_RETRY_DELAY_S = 25
+AGNES_MAX_ATTEMPTS = 2
+AGNES_RETRY_DELAY_S = 15
+AGNES_COOLDOWN_S = 600  # Skip Agnes for 10 minutes after 2 consecutive 503 queue_full errors
 
-# Ordered list of active public ZeroGPU Image-to-Video Spaces (auto-inspected via view_api)
+TARGET_WIDTH = 1280
+TARGET_HEIGHT = 720
+TARGET_FPS = 16
+
+# Fast Wan 2.2 Lightning Spaces first (~15-25s/clip), LTX-2.5 last.
 HF_I2V_SPACES = [
-    "Lightricks/LTX-2.5",
     "AST-1320/Wan-2.2-14B-Image-to-Video-Lightning",
+    "Saravutw/WAN2.2_I2V_LIGHTNING_4-8step_custom",
     "Lightricks/LTX-2-3",
     "alexnasa/ltx-2-TURBO",
-    "Saravutw/WAN2.2_I2V_LIGHTNING_4-8step_custom",
+    "Lightricks/LTX-2.5",
 ]
 
 PREFERRED_ENDPOINTS = ("/run", "/generate_video", "/generate", "/infer", "/predict")
@@ -197,8 +202,8 @@ def find_missing_fight_jobs() -> list[dict[str, Any]]:
     return jobs
 
 
-def try_agnes(job: dict[str, Any], agnes_key: str) -> bool:
-    """Attempt Agnes agnes-video-2.5-flash up to AGNES_MAX_ATTEMPTS times."""
+def try_agnes(job: dict[str, Any], agnes_key: str, agnes_state: dict[str, Any]) -> bool:
+    """Attempt Agnes agnes-video-2.5-flash with a 10-minute 503 circuit-breaker."""
     if not agnes_key:
         return False
 
@@ -210,6 +215,7 @@ def try_agnes(job: dict[str, Any], agnes_key: str) -> bool:
     payload: dict[str, Any] = {
         "model": model,
         "prompt": job["prompt"],
+        "negative_prompt": NEGATIVE_PROMPT,
         "seconds": seconds,
         "size": "720P",
     }
@@ -221,7 +227,7 @@ def try_agnes(job: dict[str, Any], agnes_key: str) -> bool:
         payload["aspect_ratio"] = "16:9"
 
     video_id = None
-    queue_full_count = 0
+    consecutive_503 = 0
     for attempt in range(1, AGNES_MAX_ATTEMPTS + 1):
         try:
             resp = requests.post(
@@ -236,17 +242,32 @@ def try_agnes(job: dict[str, Any], agnes_key: str) -> bool:
                     f"[Agnes] SUBMIT ({model}, attempt {attempt}) HTTP {resp.status_code}: {body}",
                     flush=True,
                 )
+                # Some Agnes 2.5 Flash routes reject negative_prompt; strip once and retry immediately.
+                if resp.status_code == 400 and "negative_prompt" in body and "negative_prompt" in payload:
+                    payload.pop("negative_prompt", None)
+                    print("[Agnes] Stripped unsupported negative_prompt field and retrying once.", flush=True)
+                    continue
                 if resp.status_code in (402, 403) or _is_quota_or_rate_error(f"HTTP {resp.status_code}: {body}"):
                     if resp.status_code == 429 and attempt < AGNES_MAX_ATTEMPTS:
                         time.sleep(AGNES_RETRY_DELAY_S)
                         continue
                     raise RuntimeError(f"HTTP {resp.status_code}: {body}")
                 if resp.status_code == 503 and "video_queue_full" in body:
-                    queue_full_count += 1
+                    consecutive_503 += 1
+                    agnes_state["consecutive_503"] = agnes_state.get("consecutive_503", 0) + 1
+                    if agnes_state["consecutive_503"] >= 2:
+                        agnes_state["cooldown_until"] = time.time() + AGNES_COOLDOWN_S
+                        print(
+                            f"[Agnes] Circuit-breaker tripped after 2 consecutive 503 queue_full errors; "
+                            f"skipping Agnes for {AGNES_COOLDOWN_S // 60} minutes.",
+                            flush=True,
+                        )
+                        return False
                 if resp.status_code in (500, 503) and attempt < AGNES_MAX_ATTEMPTS:
                     time.sleep(AGNES_RETRY_DELAY_S)
                     continue
                 break
+            agnes_state["consecutive_503"] = 0
             data = resp.json()
             print(f"[Agnes] SUBMIT ({model}, attempt {attempt}) OK:", json.dumps(data), flush=True)
             video_id = data.get("video_id") or data.get("id")
@@ -259,11 +280,8 @@ def try_agnes(job: dict[str, Any], agnes_key: str) -> bool:
             break
 
     if not video_id:
-        if queue_full_count >= AGNES_MAX_ATTEMPTS:
-            print(
-                f"[Agnes] Queue full after {AGNES_MAX_ATTEMPTS} tries; moving to next key/backend.",
-                flush=True,
-            )
+        if consecutive_503 >= AGNES_MAX_ATTEMPTS:
+            print("[Agnes] Queue full; moving immediately to Hugging Face ZeroGPU.", flush=True)
         return False
 
     poll_url = f"https://apihub.agnes-ai.com/agnesapi?video_id={video_id}&model_name={model}"
@@ -399,17 +417,8 @@ def try_hf_space_auto(space_id: str, job: dict[str, Any], hf_token: str) -> bool
     params: list[dict[str, Any]] = meta.get("parameters") or []
     duration_s = max(2.0, min(5.5, float(job["duration"])))
 
-    # Optional auto-dimension helper (e.g., Lightricks/LTX-2.5)
-    target_w, target_h = 1280, 720
-    if "/set_dims_from_image" in (api_info.get("named_endpoints") or {}):
-        try:
-            dims = client.predict(path=handle_file(str(panel_path)), api_name="/set_dims_from_image")
-            if isinstance(dims, (list, tuple)) and len(dims) == 2:
-                h_val, w_val = int(round(dims[0])), int(round(dims[1]))
-                if w_val >= 1280 and h_val >= 720 and w_val <= 1536 and h_val <= 1088:
-                    target_w, target_h = w_val, h_val
-        except Exception:
-            pass
+    # Request standard 720p (1280x720) at 16fps for fast ZeroGPU usage (~15s/clip).
+    target_w, target_h, target_fps = TARGET_WIDTH, TARGET_HEIGHT, TARGET_FPS
 
     kwargs: dict[str, Any] = {}
     img_assigned = False
@@ -436,10 +445,16 @@ def try_hf_space_auto(space_id: str, job: dict[str, Any], hf_token: str) -> bool
             kwargs[name] = _coerce_value(target_w, p)
         elif low == "height":
             kwargs[name] = _coerce_value(target_h, p)
+        elif low in ("fps", "frame_rate", "target_fps"):
+            kwargs[name] = _coerce_value(target_fps, p)
         elif low == "frame_multiplier":
             kwargs[name] = _coerce_value(16, p)
+        elif low in ("guidance_scale", "guidance_scale_2", "cfg_scale"):
+            kwargs[name] = _coerce_value(1.0, p)
+        elif low == "flow_shift":
+            kwargs[name] = _coerce_value(2.0, p)
         elif low == "quality":
-            kwargs[name] = _coerce_value(8, p)
+            kwargs[name] = _coerce_value(6, p)
         elif low == "randomize_seed":
             kwargs[name] = True
         elif low == "auto_len":
@@ -450,7 +465,7 @@ def try_hf_space_auto(space_id: str, job: dict[str, Any], hf_token: str) -> bool
             kwargs[name] = default
 
     print(
-        f"[HF:{space_id}] Calling {ep_name} ({duration_s:.1f}s, target={target_w}x{target_h}) "
+        f"[HF:{space_id}] Calling {ep_name} ({duration_s:.1f}s, {target_w}x{target_h}@{target_fps}fps) "
         f"anchored on {panel_path.name}...",
         flush=True,
     )
@@ -473,26 +488,35 @@ def generate_job(
     hf_tokens: list[str],
     exhausted_agnes: set[int],
     exhausted_hf: set[int],
+    agnes_state: dict[str, Any],
 ) -> bool:
-    """Try each active Agnes key, then each active HF token across auto-inspected Spaces."""
+    """Try active Agnes keys (respecting 10-min circuit breaker), then fast Wan 2.2 / HF Spaces."""
     print(
         f"\n=== Generating {job['episode']}/{job['scene_id']} -> {job['out_path']} ===",
         flush=True,
     )
 
-    for idx, agnes_key in enumerate(agnes_keys, start=1):
-        if idx in exhausted_agnes:
-            print(f"[Agnes] Skipping key #{idx} (exhausted for this run).", flush=True)
-            continue
-        print(f"[Agnes] Trying key #{idx}/{len(agnes_keys)}...", flush=True)
-        try:
-            if try_agnes(job, agnes_key):
-                return True
-        except Exception as exc:
-            msg = f"{type(exc).__name__}: {exc}"
-            print(f"[Agnes] Key #{idx} FAILED: {msg}", flush=True)
-            if _is_quota_or_rate_error(msg):
-                exhausted_agnes.add(idx)
+    now = time.time()
+    cooldown_until = float(agnes_state.get("cooldown_until", 0.0))
+    if now < cooldown_until:
+        rem = int(cooldown_until - now)
+        print(f"[Agnes] Circuit-breaker active ({rem}s remaining); jumping straight to Hugging Face.", flush=True)
+    else:
+        for idx, agnes_key in enumerate(agnes_keys, start=1):
+            if idx in exhausted_agnes:
+                print(f"[Agnes] Skipping key #{idx} (exhausted for this run).", flush=True)
+                continue
+            print(f"[Agnes] Trying key #{idx}/{len(agnes_keys)}...", flush=True)
+            try:
+                if try_agnes(job, agnes_key, agnes_state):
+                    return True
+            except Exception as exc:
+                msg = f"{type(exc).__name__}: {exc}"
+                print(f"[Agnes] Key #{idx} FAILED: {msg}", flush=True)
+                if _is_quota_or_rate_error(msg):
+                    exhausted_agnes.add(idx)
+            if time.time() < float(agnes_state.get("cooldown_until", 0.0)):
+                break
 
     for space_id in HF_I2V_SPACES:
         token_slots = list(enumerate(hf_tokens, start=1)) if hf_tokens else [(0, "")]
@@ -527,11 +551,18 @@ def parse_args() -> argparse.Namespace:
         default=0,
         help="Optional max number of missing fight clips to generate in this run (0 = all)",
     )
+    parser.add_argument(
+        "--max-runtime",
+        type=int,
+        default=2000,
+        help="Stop cleanly after N seconds so CI saves partial progress (default: 2000s / ~33m; 0 = unlimited)",
+    )
     return parser.parse_args()
 
 
 def main() -> int:
     args = parse_args()
+    run_start = time.time()
     jobs = find_missing_fight_jobs()
     if not jobs:
         print("No missing fight clips found across episodes/*/storyboard.json.", flush=True)
@@ -543,16 +574,26 @@ def main() -> int:
     agnes_keys, hf_tokens = load_tokens()
     print(
         f"Processing {len(jobs)} missing fight clip(s) | "
-        f"Agnes keys={len(agnes_keys)} | HF tokens={len(hf_tokens)}",
+        f"Agnes keys={len(agnes_keys)} | HF tokens={len(hf_tokens)} | "
+        f"max_runtime={args.max_runtime}s",
         flush=True,
     )
 
     exhausted_agnes: set[int] = set()
     exhausted_hf: set[int] = set()
+    agnes_state: dict[str, Any] = {"consecutive_503": 0, "cooldown_until": 0.0}
     generated = 0
     failures = 0
     for job in jobs:
-        if generate_job(job, agnes_keys, hf_tokens, exhausted_agnes, exhausted_hf):
+        elapsed = time.time() - run_start
+        if args.max_runtime > 0 and elapsed >= args.max_runtime:
+            print(
+                f"[Runtime Guard] Reached {int(elapsed)}s >= {args.max_runtime}s; "
+                "stopping cleanly to commit completed clips.",
+                flush=True,
+            )
+            break
+        if generate_job(job, agnes_keys, hf_tokens, exhausted_agnes, exhausted_hf, agnes_state):
             generated += 1
         else:
             failures += 1
@@ -562,7 +603,7 @@ def main() -> int:
         f"Summary: generated={generated} | failed={failures} | remaining_missing={remaining}",
         flush=True,
     )
-    if failures and generated == 0:
+    if failures and generated == 0 and (args.max_runtime <= 0 or (time.time() - run_start) < args.max_runtime):
         return 1
     return 0
 

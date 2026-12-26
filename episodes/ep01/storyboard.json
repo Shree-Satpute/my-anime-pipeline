@@ -146,9 +146,10 @@
       "panel_file": "episodes/ep01/panels/panel_011.png",
       "duration": 3.0,
       "character_ref": "assets/characters/roger.png",
-      "prompt": "Cinematic non-graphic anime shot: Roger in his olive-green tactical Forest Ranger jacket, black shirt, cargo pants, carrying his tranquilizer-dart rifle fires a sleek tranquilizer dart swiftly through evening forest leaves toward poachers.",
+      "prompt": "Ranger fires a tranquilizer dart straight through forest leaves.",
       "bgm": "mystery",
-      "sfx": "whoosh"
+      "sfx": "whoosh",
+      "motion_prompt": "Ranger fires a tranquilizer dart straight through forest leaves."
     },
     {
       "id": "s1_p012",
@@ -188,9 +189,10 @@
       "panel_file": "episodes/ep01/panels/panel_013.png",
       "duration": 3.0,
       "character_ref": null,
-      "prompt": "Non-graphic anime action clip: a second tranquilizer dart streaks in and grazes another poacher, making him stagger backward in panic.",
+      "prompt": "Second tranquilizer dart hits poacher, making him stagger back.",
       "bgm": "mystery",
-      "sfx": "whoosh"
+      "sfx": "whoosh",
+      "motion_prompt": "Second tranquilizer dart hits poacher, making him stagger back."
     },
     {
       "id": "s1_p014",
@@ -269,9 +271,10 @@
       "panel_file": "episodes/ep01/panels/panel_019.png",
       "duration": 4.0,
       "character_ref": null,
-      "prompt": "A small bright unidentified fiery streak of light races rapidly across the dark night sky above pine silhouettes. No ship shape visible.",
+      "prompt": "Bright fiery light streaks rapidly across the night sky.",
       "bgm": "mystery",
-      "sfx": "whoosh"
+      "sfx": "whoosh",
+      "motion_prompt": "Bright fiery light streaks rapidly across the night sky."
     },
     {
       "id": "s2_p019",
@@ -308,9 +311,10 @@
       "panel_file": "episodes/ep01/panels/panel_022.png",
       "duration": 4.0,
       "character_ref": null,
-      "prompt": "A powerful distant bright flash erupts beyond the far dark forest ridge, illuminating the swaying treeline and startling birds into the sky. No ship visible.",
+      "prompt": "Distant bright flash illuminates forest treeline as birds scatter.",
       "bgm": "mystery",
-      "sfx": "impact_boom"
+      "sfx": "impact_boom",
+      "motion_prompt": "Distant bright flash illuminates forest treeline as birds scatter."
     },
     {
       "id": "s2_p022",
@@ -481,9 +485,10 @@
       "panel_file": "episodes/ep01/panels/panel_038.png",
       "duration": 3.0,
       "character_ref": null,
-      "prompt": "Sudden distant explosion shockwave shakes the cozy wooden ranger cabin interior; tools and radio parts rattle on the workbench.",
+      "prompt": "Explosion shockwave rattles tools on the wooden cabin workbench.",
       "bgm": "mystery",
-      "sfx": "impact_boom"
+      "sfx": "impact_boom",
+      "motion_prompt": "Explosion shockwave rattles tools on the wooden cabin workbench."
     },
     {
       "id": "s3_p039",
@@ -718,9 +723,10 @@
       "panel_file": "episodes/ep01/panels/panel_058.png",
       "duration": 4.0,
       "character_ref": null,
-      "prompt": "Atmospheric dark anime motion: thick pale smoke and tiny embers drift slowly across scorched fallen trees inside a moonlit forest impact crater.",
+      "prompt": "Pale smoke drifts slowly across the forest impact crater.",
       "bgm": "mystery",
-      "sfx": "alien_hum"
+      "sfx": "alien_hum",
+      "motion_prompt": "Pale smoke drifts slowly across the forest impact crater."
     },
     {
       "id": "s4_p059",
@@ -1272,8 +1278,9 @@
       "panel_file": "episodes/ep01/panels/panel_096.png",
       "duration": 4.0,
       "character_ref": "assets/characters/toby.png",
-      "prompt": "Toby wearing his unzipped navy-blue hoodie over a white t-shirt and dark cargo pants walks deeper into a dark misty forest at night holding his glowing smartphone flashlight ahead.",
-      "bgm": "mystery"
+      "prompt": "Boy walks deeper into dark forest with phone flashlight.",
+      "bgm": "mystery",
+      "motion_prompt": "Boy walks deeper into dark forest with phone flashlight."
     },
     {
       "id": "s7_p097",
@@ -1540,9 +1547,10 @@
       "panel_file": "episodes/ep01/panels/panel_117.png",
       "duration": 4.0,
       "character_ref": null,
-      "prompt": "Explosive dark anime horror action: the dark humanoid shadow-like infected creature in tattered dark clothes, glowing ice-blue eyes, and unnaturally sharp white vampire-like teeth rushes suddenly out from between trees toward Toby wearing his unzipped navy-blue hoodie over a white t-shirt and dark cargo pants with glowing blue eye trails.",
+      "prompt": "Shadow creature lunges out from between dark forest trees.",
       "bgm": "action_ost",
-      "sfx": "whoosh"
+      "sfx": "whoosh",
+      "motion_prompt": "Shadow creature lunges out from between dark forest trees."
     },
     {
       "id": "s8_p117",
@@ -1562,9 +1570,10 @@
       "panel_file": "episodes/ep01/panels/panel_118.png",
       "duration": 4.0,
       "character_ref": "assets/characters/toby.png",
-      "prompt": "Fast kinetic anime animation: Toby wearing his unzipped navy-blue hoodie over a white t-shirt and dark cargo pants spins around and sprints wildly through the dark pine forest, flashlight streaking.",
+      "prompt": "Boy spins around and sprints through dark pine forest.",
       "bgm": "action_ost",
-      "sfx": "whoosh"
+      "sfx": "whoosh",
+      "motion_prompt": "Boy spins around and sprints through dark pine forest."
     },
     {
       "id": "s8_p118",
@@ -1583,9 +1592,10 @@
       "panel_file": "episodes/ep01/panels/panel_119.png",
       "duration": 4.0,
       "character_ref": null,
-      "prompt": "Fast terrifying anime chase clip: the dark humanoid shadow-like infected creature in tattered dark clothes, glowing ice-blue eyes, and unnaturally sharp white vampire-like teeth pursues Toby wearing his unzipped navy-blue hoodie over a white t-shirt and dark cargo pants relentlessly between dark trees, blue eyes glaring.",
+      "prompt": "Shadow creature sprints swiftly through dark trees after boy.",
       "bgm": "action_ost",
-      "sfx": "whoosh"
+      "sfx": "whoosh",
+      "motion_prompt": "Shadow creature sprints swiftly through dark trees after boy."
     },
     {
       "id": "s8_p119",
@@ -1604,9 +1614,10 @@
       "panel_file": "episodes/ep01/panels/panel_120.png",
       "duration": 4.0,
       "character_ref": "assets/characters/toby.png",
-      "prompt": "Agile intense anime chase clip: Toby wearing his unzipped navy-blue hoodie over a white t-shirt and dark cargo pants dodges sharply around a mossy fallen tree trunk while running frantically through the woods.",
+      "prompt": "Boy dodges sharply around a mossy fallen tree trunk.",
       "bgm": "action_ost",
-      "sfx": "whoosh"
+      "sfx": "whoosh",
+      "motion_prompt": "Boy dodges sharply around a mossy fallen tree trunk."
     },
     {
       "id": "s8_p120",
@@ -1625,8 +1636,9 @@
       "panel_file": "episodes/ep01/panels/panel_121.png",
       "duration": 4.0,
       "character_ref": "assets/characters/toby.png",
-      "prompt": "Fast claustrophobic anime animation: Toby wearing his unzipped navy-blue hoodie over a white t-shirt and dark cargo pants sprints through a narrow gap between dark pine trees and tangled brambles.",
-      "bgm": "action_ost"
+      "prompt": "Boy dashes through a narrow gap between pine trees.",
+      "bgm": "action_ost",
+      "motion_prompt": "Boy dashes through a narrow gap between pine trees."
     },
     {
       "id": "s8_p121",
@@ -1645,9 +1657,10 @@
       "panel_file": "episodes/ep01/panels/panel_122.png",
       "duration": 4.0,
       "character_ref": null,
-      "prompt": "Relentless intense anime chase clip: the dark humanoid shadow-like infected creature in tattered dark clothes, glowing ice-blue eyes, and unnaturally sharp white vampire-like teeth gains rapidly behind Toby wearing his unzipped navy-blue hoodie over a white t-shirt and dark cargo pants through whipping branches.",
+      "prompt": "Shadow creature charges faster through dark whipping forest branches.",
       "bgm": "action_ost",
-      "sfx": "whoosh"
+      "sfx": "whoosh",
+      "motion_prompt": "Shadow creature charges faster through dark whipping forest branches."
     },
     {
       "id": "s8_p122",
@@ -1676,10 +1689,11 @@
       "panel_file": "episodes/ep01/panels/panel_123.png",
       "duration": 4.0,
       "character_ref": "assets/characters/toby.png",
-      "prompt": "Tense desperate anime chase clip: Toby wearing his unzipped navy-blue hoodie over a white t-shirt and dark cargo pants races furiously down the dark trail looking back as the dark humanoid shadow-like infected creature in tattered dark clothes, glowing ice-blue eyes, and unnaturally sharp white vampire-like teeth charges right behind him.",
+      "prompt": "Boy runs furiously down the trail glancing nervously back.",
       "bgm": "action_ost",
       "sfx": "whoosh",
-      "short_id": "short_01"
+      "short_id": "short_01",
+      "motion_prompt": "Boy runs furiously down the trail glancing nervously back."
     },
     {
       "id": "s8_p124",
@@ -1717,10 +1731,11 @@
       "panel_file": "episodes/ep01/panels/panel_125.png",
       "duration": 4.0,
       "character_ref": "assets/characters/toby.png",
-      "prompt": "Dramatic non-graphic anime clip: Toby wearing his unzipped navy-blue hoodie over a white t-shirt and dark cargo pants trips hard over a fallen branch and crashes onto damp forest leaves as his phone slides free.",
+      "prompt": "Boy trips over fallen branch and drops his phone.",
       "bgm": "action_ost",
       "sfx": "impact_boom",
-      "short_id": "short_01"
+      "short_id": "short_01",
+      "motion_prompt": "Boy trips over fallen branch and drops his phone."
     },
     {
       "id": "s8_p126",
@@ -1822,10 +1837,11 @@
       "panel_file": "episodes/ep01/panels/panel_134.png",
       "duration": 3.0,
       "character_ref": null,
-      "prompt": "Dramatic fast anime clip: a sleek feathered tranquilizer dart streaks suddenly from off-screen right straight toward the dark humanoid shadow-like infected creature in tattered dark clothes, glowing ice-blue eyes, and unnaturally sharp white vampire-like teeth. Do not show who fired it. Non-graphic.",
+      "prompt": "A tranquilizer dart flies straight across the dark forest.",
       "bgm": null,
       "sfx": "whoosh",
-      "short_id": "short_02"
+      "short_id": "short_02",
+      "motion_prompt": "A tranquilizer dart flies straight across the dark forest."
     },
     {
       "id": "s9_p135",
@@ -1866,10 +1882,11 @@
       "panel_file": "episodes/ep01/panels/panel_137.png",
       "duration": 4.0,
       "character_ref": null,
-      "prompt": "Cinematic non-graphic anime clip: the dark humanoid shadow-like infected creature in tattered dark clothes, glowing ice-blue eyes, and unnaturally sharp white vampire-like teeth staggers heavily backward, loses balance, and falls flat onto the damp forest floor among swirling leaves. Stays visibly on the ground.",
+      "prompt": "Hit creature staggers backward and falls onto forest leaves.",
       "bgm": "mystery",
       "sfx": "impact_boom",
-      "short_id": "short_02"
+      "short_id": "short_02",
+      "motion_prompt": "Hit creature staggers backward and falls onto forest leaves."
     },
     {
       "id": "s9_p138",
@@ -1918,8 +1935,9 @@
       "panel_file": "episodes/ep01/panels/panel_141.png",
       "duration": 4.0,
       "character_ref": "assets/characters/roger.png",
-      "prompt": "Measured cinematic anime shot: Roger in his olive-green tactical Forest Ranger jacket, black shirt, cargo pants, carrying his tranquilizer-dart rifle walks cautiously across damp leaves toward the unconscious creature on the forest floor.",
-      "bgm": "mystery"
+      "prompt": "Ranger walks cautiously across leaves toward the fallen creature.",
+      "bgm": "mystery",
+      "motion_prompt": "Ranger walks cautiously across leaves toward the fallen creature."
     },
     {
       "id": "s9_p141",
