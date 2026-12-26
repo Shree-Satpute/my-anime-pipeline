@@ -59,9 +59,13 @@ jobs:
           AGNES_API_KEY_1: ${{ secrets.AGNES_API_KEY_1 }}
           AGNES_API_KEY_2: ${{ secrets.AGNES_API_KEY_2 }}
           AGNES_API_KEY: ${{ secrets.AGNES_API_KEY }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
           HF_TOKEN_1: ${{ secrets.HF_TOKEN_1 }}
           HF_TOKEN_2: ${{ secrets.HF_TOKEN_2 }}
-          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_TOKEN_3: ${{ secrets.HF_TOKEN_3 }}
+          HF_TOKEN_4: ${{ secrets.HF_TOKEN_4 }}
+          HF_TOKEN_5: ${{ secrets.HF_TOKEN_5 }}
+          HF_TOKEN_6: ${{ secrets.HF_TOKEN_6 }}
         run: python scripts/generate_fight.py --max-runtime 2000
 
       - name: Commit, push new fight clips, and trigger episode render if complete

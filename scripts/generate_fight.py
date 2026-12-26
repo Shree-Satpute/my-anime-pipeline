@@ -3,9 +3,9 @@
 
 Features:
 - Supports field aliases: clip/fight_clip, panel/panel_file/source_panel, prompt/motion_prompt.
-- Dual-key rotation with automatic failover on quota/rate-limit errors:
+- Multi-key rotation with automatic failover on quota/rate-limit errors:
   AGNES_API_KEY_1 / AGNES_API_KEY_2 / AGNES_API_KEY
-  HF_TOKEN_1 / HF_TOKEN_2 / HF_TOKEN
+  HF_TOKEN / HF_TOKEN_1 / HF_TOKEN_2 / HF_TOKEN_3 / HF_TOKEN_4 / HF_TOKEN_5 / HF_TOKEN_6
 - Patient Agnes AI retries (6 attempts, 25s wait on 503 video_queue_full).
 - Automatic schema-inspecting Hugging Face ZeroGPU Image-to-Video fallback across
   multiple active public Spaces (never crashes on renamed parameters or int/str types).
@@ -73,7 +73,15 @@ def load_tokens() -> tuple[list[str], list[str]]:
             agnes_keys.append(val)
 
     hf_tokens: list[str] = []
-    for var in ("HF_TOKEN_1", "HF_TOKEN_2", "HF_TOKEN"):
+    for var in (
+        "HF_TOKEN",
+        "HF_TOKEN_1",
+        "HF_TOKEN_2",
+        "HF_TOKEN_3",
+        "HF_TOKEN_4",
+        "HF_TOKEN_5",
+        "HF_TOKEN_6",
+    ):
         val = os.environ.get(var, "").strip()
         if val and val not in hf_tokens:
             hf_tokens.append(val)
