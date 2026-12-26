@@ -309,16 +309,6 @@
       "ambience": "forest_night"
     },
     {
-      "id": "s2_p019",
-      "type": "static",
-      "panel": "panel_019.png",
-      "panel_file": "episodes/ep01/panels/panel_019.png",
-      "character_ref": null,
-      "bgm": "mystery_suspense",
-      "duration": 1.1,
-      "ambience": "forest_night"
-    },
-    {
       "id": "s2_p020",
       "type": "static",
       "panel": "panel_020.png",
@@ -327,16 +317,6 @@
       "bgm": "mystery_suspense",
       "duration": 2.2,
       "short_id": "short_02",
-      "ambience": "forest_night"
-    },
-    {
-      "id": "s2_p021",
-      "type": "static",
-      "panel": "panel_021.png",
-      "panel_file": "episodes/ep01/panels/panel_021.png",
-      "character_ref": null,
-      "bgm": "mystery_suspense",
-      "duration": 2.2,
       "ambience": "forest_night"
     },
     {
@@ -353,18 +333,6 @@
       "motion_prompt": "Bright orange explosion flash illuminates distant dark forest trees, 2D anime style, brisk natural speed, no morphing",
       "short_id": "short_02",
       "trim_start": 0.188,
-      "ambience": "forest_night"
-    },
-    {
-      "id": "s2_p022",
-      "type": "static",
-      "panel": "panel_022.png",
-      "panel_file": "episodes/ep01/panels/panel_022.png",
-      "character_ref": null,
-      "bgm": "mystery_suspense",
-      "duration": 1.0,
-      "sfx": "explosion_distant",
-      "short_id": "short_02",
       "ambience": "forest_night"
     },
     {
@@ -1562,7 +1530,6 @@
       "character_ref": null,
       "bgm": "horror_action",
       "duration": 2.2,
-      "sfx": "creature_vocalization",
       "short_id": "short_03",
       "ambience": "forest_night"
     },
@@ -1575,8 +1542,7 @@
       "bgm": "horror_action",
       "duration": 2.2,
       "short_id": "short_03",
-      "ambience": "forest_night",
-      "sfx": "creature_vocalization"
+      "ambience": "forest_night"
     },
     {
       "id": "s8_p116",
@@ -1607,21 +1573,8 @@
       "character_ref": null,
       "prompt": "Shadowy humanoid with glowing blue eyes lunges rapidly from trees, 2D anime style, brisk natural speed, no morphing",
       "bgm": "horror_action",
-      "sfx": "creature_vocalization",
       "motion_prompt": "Shadowy humanoid with glowing blue eyes lunges rapidly from trees, 2D anime style, brisk natural speed, no morphing",
       "trim_start": 1.0,
-      "ambience": "forest_night"
-    },
-    {
-      "id": "s8_p117",
-      "type": "static",
-      "panel": "panel_117.png",
-      "panel_file": "episodes/ep01/panels/panel_117.png",
-      "character_ref": "assets/characters/toby.png",
-      "bgm": "horror_action",
-      "duration": 0.9,
-      "sfx": "branch_snap",
-      "short_id": "short_03",
       "ambience": "forest_night"
     },
     {
@@ -1634,20 +1587,9 @@
       "character_ref": "assets/characters/toby.png",
       "prompt": "Young man in navy hoodie sprints frantically through dark forest, 2D anime style, brisk natural speed, no morphing",
       "bgm": "horror_action",
-      "sfx": "creature_vocalization",
       "motion_prompt": "Young man in navy hoodie sprints frantically through dark forest, 2D anime style, brisk natural speed, no morphing",
       "short_id": "short_03",
       "trim_start": 0.438,
-      "ambience": "forest_night"
-    },
-    {
-      "id": "s8_p118",
-      "type": "static",
-      "panel": "panel_118.png",
-      "panel_file": "episodes/ep01/panels/panel_118.png",
-      "character_ref": "assets/characters/toby.png",
-      "bgm": "horror_action",
-      "duration": 1.0,
       "ambience": "forest_night"
     },
     {
@@ -1662,17 +1604,6 @@
       "bgm": "horror_action",
       "motion_prompt": "Dark shadowy figure with glowing blue eyes sprints through trees, 2D anime style, brisk natural speed, no morphing",
       "trim_start": 0.188,
-      "ambience": "forest_night"
-    },
-    {
-      "id": "s8_p119",
-      "type": "static",
-      "panel": "panel_119.png",
-      "panel_file": "episodes/ep01/panels/panel_119.png",
-      "character_ref": "assets/characters/toby.png",
-      "bgm": "horror_action",
-      "duration": 1.2,
-      "short_id": "short_03",
       "ambience": "forest_night"
     },
     {
@@ -1692,17 +1623,6 @@
       "ambience": "forest_night"
     },
     {
-      "id": "s8_p120",
-      "type": "static",
-      "panel": "panel_120.png",
-      "panel_file": "episodes/ep01/panels/panel_120.png",
-      "character_ref": "assets/characters/toby.png",
-      "bgm": "horror_action",
-      "duration": 1.0,
-      "short_id": "short_03",
-      "ambience": "forest_night"
-    },
-    {
       "id": "s8_f12",
       "type": "fight",
       "clip": "fight_12.mp4",
@@ -1717,17 +1637,6 @@
       "ambience": "forest_night"
     },
     {
-      "id": "s8_p121",
-      "type": "static",
-      "panel": "panel_121.png",
-      "panel_file": "episodes/ep01/panels/panel_121.png",
-      "character_ref": "assets/characters/toby.png",
-      "bgm": "horror_action",
-      "duration": 1.0,
-      "short_id": "short_03",
-      "ambience": "forest_night"
-    },
-    {
       "id": "s8_f13",
       "type": "fight",
       "clip": "fight_13.mp4",
@@ -1737,21 +1646,9 @@
       "character_ref": null,
       "prompt": "Shadowy creature with glowing blue eyes rushes forward rapidly, 2D anime style, brisk natural speed, no morphing",
       "bgm": "horror_action",
-      "sfx": "creature_vocalization",
       "motion_prompt": "Shadowy creature with glowing blue eyes rushes forward rapidly, 2D anime style, brisk natural speed, no morphing",
       "short_id": "short_03",
       "trim_start": 0.0,
-      "ambience": "forest_night"
-    },
-    {
-      "id": "s8_p122",
-      "type": "static",
-      "panel": "panel_122.png",
-      "panel_file": "episodes/ep01/panels/panel_122.png",
-      "character_ref": "assets/characters/toby.png",
-      "bgm": "horror_action",
-      "duration": 1.0,
-      "short_id": "short_03",
       "ambience": "forest_night"
     },
     {
@@ -1796,10 +1693,10 @@
       "panel_file": "episodes/ep01/panels/panel_125.png",
       "duration": 4.0,
       "character_ref": "assets/characters/toby.png",
-      "prompt": "Shadowy figure with glowing blue eyes lunges toward fallen young man, 2D anime style, brisk natural speed, no morphing",
+      "prompt": "Solo young man in navy hoodie running and falling alone in dark forest, only ONE person, no extra people, no children, 2D anime style, no morphing",
       "bgm": "horror_action",
       "sfx": "ground_thud",
-      "motion_prompt": "Shadowy figure with glowing blue eyes lunges toward fallen young man, 2D anime style, brisk natural speed, no morphing",
+      "motion_prompt": "Solo young man in navy hoodie running and falling alone in dark forest, only ONE person, no extra people, no children, 2D anime style, no morphing",
       "short_id": "short_03",
       "trim_start": 0.0,
       "ambience": "forest_night"
@@ -1867,7 +1764,6 @@
       "character_ref": null,
       "bgm": "dramatic_cliffhanger",
       "duration": 2.2,
-      "sfx": "creature_vocalization",
       "short_id": "short_04",
       "ambience": "forest_night"
     },
@@ -1879,7 +1775,6 @@
       "character_ref": "assets/characters/toby.png",
       "bgm": "dramatic_cliffhanger",
       "duration": 1.8,
-      "sfx": "creature_vocalization",
       "short_id": "short_04",
       "ambience": "forest_night"
     },
@@ -2003,16 +1898,6 @@
       "bgm": "dramatic_cliffhanger",
       "motion_prompt": "Forest ranger holding tranquilizer rifle walks steadily forward in forest, 2D anime style, brisk natural speed, no morphing",
       "trim_start": 0.312,
-      "ambience": "forest_night"
-    },
-    {
-      "id": "s9_p141",
-      "type": "static",
-      "panel": "panel_141.png",
-      "panel_file": "episodes/ep01/panels/panel_141.png",
-      "character_ref": "assets/characters/roger.png",
-      "bgm": "dramatic_cliffhanger",
-      "duration": 1.2,
       "ambience": "forest_night"
     },
     {

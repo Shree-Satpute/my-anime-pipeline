@@ -945,31 +945,15 @@ def resolve_sfx_list(scene: dict[str, Any]) -> list[tuple[str, Path, float, floa
     return resolved
 
 
-def mix_scene_audio(
+def mix_scene_sfx(
     scene_mp4: Path,
     output_mp4: Path,
     scene: dict[str, Any],
-    bgm_state: dict[str, Any],
-    next_bgm_key: str | None,
-    amb_state: dict[str, Any] | None = None,
-    next_amb_key: str | None = None,
 ) -> Path:
-    """Mix 3 independent audio layers: dialogue + ambience/SFX + ducked scene BGM."""
-    if amb_state is None:
-        amb_state = {"key": None, "offset": 0.0}
-    has_dialogue = bool(_extract_dialogue_lines(scene))
-    amb_spec = resolve_ambience_spec(scene, has_dialogue=has_dialogue)
-    bgm_spec = resolve_bgm_spec(scene, has_dialogue=has_dialogue)
+    """Mix only one-shot SFX onto a scene MP4 (ambience and BGM are mixed continuously across the full timeline)."""
     sfx_list = resolve_sfx_list(scene)
     scene_id = scene["id"]
-
-    if amb_spec is None:
-        amb_state["key"] = None
-        amb_state["offset"] = 0.0
-    if bgm_spec is None:
-        bgm_state["key"] = None
-        bgm_state["offset"] = 0.0
-    if amb_spec is None and bgm_spec is None and not sfx_list:
+    if not sfx_list:
         return scene_mp4
 
     scene_dur = ffprobe_duration(scene_mp4)
@@ -978,72 +962,9 @@ def mix_scene_audio(
         f"[0:a]aresample={AUDIO_SAMPLE_RATE},aformat=sample_fmts=fltp:channel_layouts=stereo[base]"
     ]
     mix_labels: list[str] = ["[base]"]
-    input_idx = 1
-
-    if amb_spec is not None:
-        amb_key, amb_path, amb_vol = amb_spec
-        amb_total = ffprobe_duration(amb_path)
-        is_cont = amb_state.get("key") == amb_key
-        start_offset = float(amb_state.get("offset", 0.0)) % max(0.1, amb_total) if is_cont else 0.0
-        fade_out_needed = next_amb_key != amb_key
-
-        cmd.extend(["-stream_loop", "-1", "-ss", f"{start_offset:.3f}", "-i", str(amb_path)])
-        amb_filters = [
-            f"atrim=0:{scene_dur:.3f}",
-            "asetpts=PTS-STARTPTS",
-            f"aresample={AUDIO_SAMPLE_RATE}",
-            "aformat=sample_fmts=fltp:channel_layouts=stereo",
-            f"volume={amb_vol:.3f}",
-        ]
-        if not is_cont:
-            fade_in = min(AMB_FADE_IN_S, scene_dur * 0.4)
-            amb_filters.append(f"afade=t=in:st=0:d={fade_in:.3f}")
-        if fade_out_needed:
-            fade_out = min(AMB_FADE_OUT_S, scene_dur * 0.4)
-            fade_st = max(0.0, scene_dur - fade_out)
-            amb_filters.append(f"afade=t=out:st={fade_st:.3f}:d={fade_out:.3f}")
-        filter_parts.append(f"[{input_idx}:a]{','.join(amb_filters)}[amb]")
-        mix_labels.append("[amb]")
-        input_idx += 1
-
-        amb_state["key"] = amb_key
-        amb_state["offset"] = (start_offset + scene_dur) % max(0.1, amb_total) if not fade_out_needed else 0.0
-
-    if bgm_spec is not None:
-        bgm_key, bgm_path, bgm_vol = bgm_spec
-        bgm_total = ffprobe_duration(bgm_path)
-        is_continuing = bgm_state.get("key") == bgm_key
-        start_offset = float(bgm_state.get("offset", 0.0)) % max(0.1, bgm_total) if is_continuing else 0.0
-        fade_out_needed = next_bgm_key != bgm_key
-
-        cmd.extend(["-stream_loop", "-1", "-ss", f"{start_offset:.3f}", "-i", str(bgm_path)])
-        bgm_filters = [
-            f"atrim=0:{scene_dur:.3f}",
-            "asetpts=PTS-STARTPTS",
-            f"aresample={AUDIO_SAMPLE_RATE}",
-            "aformat=sample_fmts=fltp:channel_layouts=stereo",
-            f"volume={bgm_vol:.3f}",
-        ]
-        if not is_continuing:
-            fade_in = min(BGM_FADE_IN_S, scene_dur * 0.4)
-            bgm_filters.append(f"afade=t=in:st=0:d={fade_in:.3f}")
-        if fade_out_needed:
-            fade_out = min(BGM_FADE_OUT_S, scene_dur * 0.4)
-            fade_st = max(0.0, scene_dur - fade_out)
-            bgm_filters.append(f"afade=t=out:st={fade_st:.3f}:d={fade_out:.3f}")
-
-        filter_parts.append(f"[{input_idx}:a]{','.join(bgm_filters)}[bgm]")
-        mix_labels.append("[bgm]")
-        input_idx += 1
-
-        bgm_state["key"] = bgm_key
-        bgm_state["offset"] = (start_offset + scene_dur) % max(0.1, bgm_total) if not fade_out_needed else 0.0
-        print(
-            f"[{scene_id}] Mixing BGM '{bgm_key}' (vol={bgm_vol:.2f}, ducked={has_dialogue}, "
-            f"offset={start_offset:.2f}s)"
-        )
 
     for sfx_i, (sfx_name, sfx_path, sfx_vol, delay_s) in enumerate(sfx_list):
+        input_idx = sfx_i + 1
         cmd.extend(["-i", str(sfx_path)])
         delay_ms = round(delay_s * 1000)
         sfx_filters = [
@@ -1056,7 +977,6 @@ def mix_scene_audio(
         label = f"sfx{sfx_i}"
         filter_parts.append(f"[{input_idx}:a]{','.join(sfx_filters)}[{label}]")
         mix_labels.append(f"[{label}]")
-        input_idx += 1
         print(f"[{scene_id}] Mixing SFX '{sfx_name}' (vol={sfx_vol:.2f}, delay={delay_s:.2f}s)")
 
     filter_parts.append(
@@ -1092,8 +1012,152 @@ def mix_scene_audio(
     return output_mp4
 
 
+def _build_contiguous_spans(
+    entries: list[tuple[float, float, tuple[str, Path, float] | None]],
+) -> list[dict[str, Any]]:
+    """Group consecutive timeline entries with identical track key into unbroken continuous spans."""
+    spans: list[dict[str, Any]] = []
+    for start_s, end_s, spec in entries:
+        if spec is None or end_s <= start_s:
+            continue
+        key, path, vol = spec
+        if spans and spans[-1]["key"] == key and abs(spans[-1]["end"] - start_s) < 0.05:
+            spans[-1]["end"] = end_s
+            spans[-1]["segments"].append((start_s, end_s, vol))
+        else:
+            spans.append(
+                {
+                    "key": key,
+                    "path": path,
+                    "start": start_s,
+                    "end": end_s,
+                    "segments": [(start_s, end_s, vol)],
+                }
+            )
+    return spans
+
+
+def _build_ducking_expr(segments: list[tuple[float, float, float]], span_start: float) -> str:
+    """Build an FFmpeg eval=frame volume expression ducking cleanly per scene without restarting audio."""
+    if not segments:
+        return "0.11"
+    # Merge adjacent segments with nearly identical volume to keep expression compact
+    merged: list[tuple[float, float, float]] = []
+    for s, e, v in segments:
+        if merged and abs(merged[-1][2] - v) < 0.005:
+            merged[-1] = (merged[-1][0], e, merged[-1][2])
+        else:
+            merged.append((s, e, v))
+    if len(merged) == 1:
+        return f"{merged[0][2]:.3f}"
+    # Build nested if(between(t,rs,re),vol,...) falling back to last segment volume
+    expr = f"{merged[-1][2]:.3f}"
+    for s, e, v in reversed(merged[:-1]):
+        rs = max(0.0, s - span_start)
+        re = max(rs + 0.001, e - span_start)
+        expr = f"if(between(t,{rs:.3f},{re:.3f}),{v:.3f},{expr})"
+    return expr
+
+
+def mix_continuous_layers(
+    base_mp4: Path,
+    output_mp4: Path,
+    timeline: list[dict[str, Any]],
+    label: str = "episode",
+) -> Path:
+    """Mix continuous unbroken BGM and ambience spans across the entire timeline with zero restarts per cut."""
+    total_dur = ffprobe_duration(base_mp4)
+    bgm_entries: list[tuple[float, float, tuple[str, Path, float] | None]] = []
+    amb_entries: list[tuple[float, float, tuple[str, Path, float] | None]] = []
+    cursor = 0.0
+    for item in timeline:
+        dur = float(item["duration"])
+        bgm_entries.append((cursor, cursor + dur, item["bgm"]))
+        amb_entries.append((cursor, cursor + dur, item["amb"]))
+        cursor += dur
+
+    bgm_spans = _build_contiguous_spans(bgm_entries)
+    amb_spans = _build_contiguous_spans(amb_entries)
+    if not bgm_spans and not amb_spans:
+        return base_mp4
+
+    cmd: list[str] = ["ffmpeg", "-y", "-i", str(base_mp4.resolve())]
+    filter_parts: list[str] = [
+        f"[0:a]aresample={AUDIO_SAMPLE_RATE},aformat=sample_fmts=fltp:channel_layouts=stereo[base]"
+    ]
+    mix_labels: list[str] = ["[base]"]
+    input_idx = 1
+
+    for kind, spans, fi_max, fo_max in (
+        ("bgm", bgm_spans, BGM_FADE_IN_S, BGM_FADE_OUT_S),
+        ("amb", amb_spans, AMB_FADE_IN_S, AMB_FADE_OUT_S),
+    ):
+        for sp_i, sp in enumerate(spans):
+            span_start = float(sp["start"])
+            span_dur = max(0.1, float(sp["end"]) - span_start)
+            delay_ms = max(0, round(span_start * 1000))
+            fade_in = min(fi_max, span_dur * 0.35)
+            fade_out = min(fo_max, span_dur * 0.35)
+            fade_st = max(0.0, span_dur - fade_out)
+            vol_expr = _build_ducking_expr(sp["segments"], span_start)
+
+            # Loop once from 0:00 across the ENTIRE span so music never restarts at panel cuts!
+            cmd.extend(["-stream_loop", "-1", "-i", str(sp["path"])])
+            chain = [
+                f"atrim=0:{span_dur:.3f}",
+                "asetpts=PTS-STARTPTS",
+                f"aresample={AUDIO_SAMPLE_RATE}",
+                "aformat=sample_fmts=fltp:channel_layouts=stereo",
+                f"volume='{vol_expr}':eval=frame",
+                f"afade=t=in:st=0:d={fade_in:.3f}",
+                f"afade=t=out:st={fade_st:.3f}:d={fade_out:.3f}",
+            ]
+            if delay_ms > 0:
+                chain.append(f"adelay={delay_ms}|{delay_ms}")
+            tag = f"{kind}{sp_i}"
+            filter_parts.append(f"[{input_idx}:a]{','.join(chain)}[{tag}]")
+            mix_labels.append(f"[{tag}]")
+            input_idx += 1
+            print(
+                f"[{label}] Continuous {kind.upper()} '{sp['key']}' "
+                f"{span_start:.2f}s->{sp['end']:.2f}s ({span_dur:.2f}s, {len(sp['segments'])} scene(s))"
+            )
+
+    filter_parts.append(
+        f"{''.join(mix_labels)}amix=inputs={len(mix_labels)}:duration=first:normalize=0,"
+        f"alimiter=limit=0.95[aout]"
+    )
+    cmd.extend(
+        [
+            "-filter_complex",
+            ";".join(filter_parts),
+            "-map",
+            "0:v:0",
+            "-map",
+            "[aout]",
+            "-c:v",
+            "copy",
+            "-c:a",
+            "aac",
+            "-b:a",
+            AUDIO_BITRATE,
+            "-ar",
+            str(AUDIO_SAMPLE_RATE),
+            "-ac",
+            str(AUDIO_CHANNELS),
+            "-t",
+            f"{total_dur:.3f}",
+            "-movflags",
+            "+faststart",
+            str(output_mp4.resolve()),
+        ]
+    )
+    run_cmd(cmd)
+    return output_mp4
+
+
 def build_episode(storyboard_path: Path) -> None:
-    """Read storyboard.json and build the episode video plus flagged shorts with direct anime cuts."""
+    """Read storyboard.json and build the episode video plus flagged shorts with continuous 3-layer audio."""
     storyboard_path = storyboard_path.resolve()
     if not storyboard_path.is_file():
         raise FileNotFoundError(f"Storyboard not found: {storyboard_path}")
@@ -1118,9 +1182,8 @@ def build_episode(storyboard_path: Path) -> None:
     with tempfile.TemporaryDirectory(prefix=f"{episode_name}_build_") as tmp:
         work_dir = Path(tmp)
         rendered_scenes: list[Path] = []
-        bgm_state: dict[str, Any] = {"key": None, "offset": 0.0}
-        amb_state: dict[str, Any] = {"key": None, "offset": 0.0}
-        short_groups: dict[str, list[Path]] = {}
+        episode_timeline: list[dict[str, Any]] = []
+        short_groups: dict[str, list[dict[str, Any]]] = {}
 
         for idx, scene in enumerate(scenes, start=1):
             scene_id = str(scene.get("id") or f"scene_{idx}")
@@ -1139,51 +1202,46 @@ def build_episode(storyboard_path: Path) -> None:
             else:
                 raise ValueError(f"Unsupported scene type '{scene_type}' in scene '{scene_id}'.")
 
-            next_bgm_raw = scenes[idx].get("bgm") if idx < len(scenes) else None
-            next_bgm_key = (
-                str(next_bgm_raw).strip().lower()
-                if next_bgm_raw and str(next_bgm_raw).strip().lower() not in ("none", "null", "off")
-                else None
-            )
-            next_amb_raw = scenes[idx].get("ambience") if idx < len(scenes) else None
-            next_amb_key = (
-                str(next_amb_raw).strip().lower()
-                if next_amb_raw and str(next_amb_raw).strip().lower() not in ("none", "null", "off")
-                else None
-            )
-            mixed_scene_mp4 = work_dir / f"{idx:03d}_{scene_id}_mixed.mp4"
-            scene_mp4 = mix_scene_audio(
-                raw_scene_mp4,
-                mixed_scene_mp4,
-                scene,
-                bgm_state,
-                next_bgm_key,
-                amb_state,
-                next_amb_key,
-            )
+            sfx_scene_mp4 = work_dir / f"{idx:03d}_{scene_id}_sfx.mp4"
+            scene_mp4 = mix_scene_sfx(raw_scene_mp4, sfx_scene_mp4, scene)
+            scene_dur = ffprobe_duration(scene_mp4)
+            has_dialogue = bool(_extract_dialogue_lines(scene))
 
-            # Direct anime-style cuts only (no synthetic zoomin xfade transitions).
+            item = {
+                "path": scene_mp4,
+                "duration": scene_dur,
+                "bgm": resolve_bgm_spec(scene, has_dialogue=has_dialogue),
+                "amb": resolve_ambience_spec(scene, has_dialogue=has_dialogue),
+            }
             rendered_scenes.append(scene_mp4)
+            episode_timeline.append(item)
 
             if short_id:
-                short_groups.setdefault(short_id, []).append(scene_mp4)
+                short_groups.setdefault(short_id, []).append(item)
             elif scene.get("create_short", False):
                 short_mp4 = shorts_dir / f"{scene_id}_short.mp4"
-                export_vertical_short(scene_mp4, short_mp4, fps)
+                single_mix = work_dir / f"short_mix_{scene_id}.mp4"
+                src = mix_continuous_layers(scene_mp4, single_mix, [item], label=scene_id)
+                export_vertical_short(src, short_mp4, fps)
 
-        for sid, clips in short_groups.items():
+        for sid, items in short_groups.items():
             short_mp4 = shorts_dir / f"{sid}.mp4"
+            clips = [x["path"] for x in items]
             if len(clips) == 1:
-                short_source = clips[0]
+                short_base = clips[0]
             else:
-                short_source = work_dir / f"short_group_{sid}.mp4"
+                short_base = work_dir / f"short_base_{sid}.mp4"
                 print(
                     f"[Short:{sid}] Stitching {len(clips)} tagged scene(s) -> {short_mp4.name}"
                 )
-                concatenate_scenes(clips, work_dir, short_source, fps)
+                concatenate_scenes(clips, work_dir, short_base, fps)
+            short_mixed = work_dir / f"short_mixed_{sid}.mp4"
+            short_source = mix_continuous_layers(short_base, short_mixed, items, label=f"Short:{sid}")
             export_vertical_short(short_source, short_mp4, fps)
 
-        concatenate_scenes(rendered_scenes, work_dir, final_mp4, fps)
+        episode_base_mp4 = work_dir / f"base_{episode_name}.mp4"
+        concatenate_scenes(rendered_scenes, work_dir, episode_base_mp4, fps)
+        mix_continuous_layers(episode_base_mp4, final_mp4, episode_timeline, label=episode_name)
 
     print(f"Done! Final episode: {final_mp4}")
 

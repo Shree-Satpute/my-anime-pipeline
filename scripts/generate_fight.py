@@ -436,7 +436,7 @@ def try_hf_space_auto(space_id: str, job: dict[str, Any], hf_token: str) -> bool
         comp = str(p.get("component") or "").lower()
         default = p.get("parameter_default")
 
-        if "last_image" in low or "end_image" in low or "last_frame" in low:
+        if "last_image" in low or "end_image" in low or "last_frame" in low or "end_frame" in low:
             kwargs[name] = None
         elif (not img_assigned) and (
             comp == "image" or low in ("input_image", "image_path", "image", "first_frame", "img")
