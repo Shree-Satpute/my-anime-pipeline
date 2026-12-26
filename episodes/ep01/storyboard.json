@@ -146,10 +146,10 @@
       "panel_file": "episodes/ep01/panels/panel_011.png",
       "duration": 3.0,
       "character_ref": "assets/characters/roger.png",
-      "prompt": "Ranger fires a tranquilizer dart straight through forest leaves.",
+      "prompt": "Roger fires a tranquilizer dart forward through leaves, 2D anime style, smooth motion, no morphing",
       "bgm": "mystery",
       "sfx": "whoosh",
-      "motion_prompt": "Ranger fires a tranquilizer dart straight through forest leaves."
+      "motion_prompt": "Roger fires a tranquilizer dart forward through leaves, 2D anime style, smooth motion, no morphing"
     },
     {
       "id": "s1_p012",
@@ -189,10 +189,10 @@
       "panel_file": "episodes/ep01/panels/panel_013.png",
       "duration": 3.0,
       "character_ref": null,
-      "prompt": "Second tranquilizer dart hits poacher, making him stagger back.",
+      "prompt": "Startled poacher staggers backward gripping his shoulder, 2D anime style, smooth motion, no morphing",
       "bgm": "mystery",
       "sfx": "whoosh",
-      "motion_prompt": "Second tranquilizer dart hits poacher, making him stagger back."
+      "motion_prompt": "Startled poacher staggers backward gripping his shoulder, 2D anime style, smooth motion, no morphing"
     },
     {
       "id": "s1_p014",
@@ -271,10 +271,10 @@
       "panel_file": "episodes/ep01/panels/panel_019.png",
       "duration": 4.0,
       "character_ref": null,
-      "prompt": "Bright fiery light streaks rapidly across the night sky.",
+      "prompt": "Bright fiery light streaks rapidly across night sky, 2D anime style, smooth motion, no morphing",
       "bgm": "mystery",
       "sfx": "whoosh",
-      "motion_prompt": "Bright fiery light streaks rapidly across the night sky."
+      "motion_prompt": "Bright fiery light streaks rapidly across night sky, 2D anime style, smooth motion, no morphing"
     },
     {
       "id": "s2_p019",
@@ -311,10 +311,10 @@
       "panel_file": "episodes/ep01/panels/panel_022.png",
       "duration": 4.0,
       "character_ref": null,
-      "prompt": "Distant bright flash illuminates forest treeline as birds scatter.",
+      "prompt": "Distant flash illuminates trees as startled birds scatter, 2D anime style, smooth motion, no morphing",
       "bgm": "mystery",
       "sfx": "impact_boom",
-      "motion_prompt": "Distant bright flash illuminates forest treeline as birds scatter."
+      "motion_prompt": "Distant flash illuminates trees as startled birds scatter, 2D anime style, smooth motion, no morphing"
     },
     {
       "id": "s2_p022",
@@ -485,10 +485,10 @@
       "panel_file": "episodes/ep01/panels/panel_038.png",
       "duration": 3.0,
       "character_ref": null,
-      "prompt": "Explosion shockwave rattles tools on the wooden cabin workbench.",
+      "prompt": "Cabin trembles as Roger turns alarmed toward window, 2D anime style, smooth motion, no morphing",
       "bgm": "mystery",
       "sfx": "impact_boom",
-      "motion_prompt": "Explosion shockwave rattles tools on the wooden cabin workbench."
+      "motion_prompt": "Cabin trembles as Roger turns alarmed toward window, 2D anime style, smooth motion, no morphing"
     },
     {
       "id": "s3_p039",
@@ -723,10 +723,10 @@
       "panel_file": "episodes/ep01/panels/panel_058.png",
       "duration": 4.0,
       "character_ref": null,
-      "prompt": "Pale smoke drifts slowly across the forest impact crater.",
+      "prompt": "Pale smoke drifts slowly across the forest crater, 2D anime style, smooth motion, no morphing",
       "bgm": "mystery",
       "sfx": "alien_hum",
-      "motion_prompt": "Pale smoke drifts slowly across the forest impact crater."
+      "motion_prompt": "Pale smoke drifts slowly across the forest crater, 2D anime style, smooth motion, no morphing"
     },
     {
       "id": "s4_p059",
@@ -1278,9 +1278,9 @@
       "panel_file": "episodes/ep01/panels/panel_096.png",
       "duration": 4.0,
       "character_ref": "assets/characters/toby.png",
-      "prompt": "Boy walks deeper into dark forest with phone flashlight.",
+      "prompt": "Toby walks deeper into dark trees with flashlight, 2D anime style, smooth motion, no morphing",
       "bgm": "mystery",
-      "motion_prompt": "Boy walks deeper into dark forest with phone flashlight."
+      "motion_prompt": "Toby walks deeper into dark trees with flashlight, 2D anime style, smooth motion, no morphing"
     },
     {
       "id": "s7_p097",
@@ -1547,10 +1547,10 @@
       "panel_file": "episodes/ep01/panels/panel_117.png",
       "duration": 4.0,
       "character_ref": null,
-      "prompt": "Shadow creature lunges out from between dark forest trees.",
+      "prompt": "Toby backs away trembling, flashlight shaking nervously, 2D anime style, smooth motion, no morphing",
       "bgm": "action_ost",
       "sfx": "whoosh",
-      "motion_prompt": "Shadow creature lunges out from between dark forest trees."
+      "motion_prompt": "Toby backs away trembling, flashlight shaking nervously, 2D anime style, smooth motion, no morphing"
     },
     {
       "id": "s8_p117",
@@ -1570,10 +1570,10 @@
       "panel_file": "episodes/ep01/panels/panel_118.png",
       "duration": 4.0,
       "character_ref": "assets/characters/toby.png",
-      "prompt": "Boy spins around and sprints through dark pine forest.",
+      "prompt": "Shadowy creature lunges behind fleeing Toby in darkness, 2D anime style, smooth motion, no morphing",
       "bgm": "action_ost",
       "sfx": "whoosh",
-      "motion_prompt": "Boy spins around and sprints through dark pine forest."
+      "motion_prompt": "Shadowy creature lunges behind fleeing Toby in darkness, 2D anime style, smooth motion, no morphing"
     },
     {
       "id": "s8_p118",
@@ -1592,10 +1592,10 @@
       "panel_file": "episodes/ep01/panels/panel_119.png",
       "duration": 4.0,
       "character_ref": null,
-      "prompt": "Shadow creature sprints swiftly through dark trees after boy.",
+      "prompt": "Toby sprints frantically forward, flashlight beam shaking wildly, 2D anime style, smooth motion, no morphing",
       "bgm": "action_ost",
       "sfx": "whoosh",
-      "motion_prompt": "Shadow creature sprints swiftly through dark trees after boy."
+      "motion_prompt": "Toby sprints frantically forward, flashlight beam shaking wildly, 2D anime style, smooth motion, no morphing"
     },
     {
       "id": "s8_p119",
@@ -1614,10 +1614,10 @@
       "panel_file": "episodes/ep01/panels/panel_120.png",
       "duration": 4.0,
       "character_ref": "assets/characters/toby.png",
-      "prompt": "Boy dodges sharply around a mossy fallen tree trunk.",
+      "prompt": "Toby flees fast as creature chases closely behind, 2D anime style, smooth motion, no morphing",
       "bgm": "action_ost",
       "sfx": "whoosh",
-      "motion_prompt": "Boy dodges sharply around a mossy fallen tree trunk."
+      "motion_prompt": "Toby flees fast as creature chases closely behind, 2D anime style, smooth motion, no morphing"
     },
     {
       "id": "s8_p120",
@@ -1636,9 +1636,9 @@
       "panel_file": "episodes/ep01/panels/panel_121.png",
       "duration": 4.0,
       "character_ref": "assets/characters/toby.png",
-      "prompt": "Boy dashes through a narrow gap between pine trees.",
+      "prompt": "Toby sprints hard through narrow dark forest trees, 2D anime style, smooth motion, no morphing",
       "bgm": "action_ost",
-      "motion_prompt": "Boy dashes through a narrow gap between pine trees."
+      "motion_prompt": "Toby sprints hard through narrow dark forest trees, 2D anime style, smooth motion, no morphing"
     },
     {
       "id": "s8_p121",
@@ -1657,10 +1657,10 @@
       "panel_file": "episodes/ep01/panels/panel_122.png",
       "duration": 4.0,
       "character_ref": null,
-      "prompt": "Shadow creature charges faster through dark whipping forest branches.",
+      "prompt": "Toby runs glancing back as glowing-eyed creature pursues, 2D anime style, smooth motion, no morphing",
       "bgm": "action_ost",
       "sfx": "whoosh",
-      "motion_prompt": "Shadow creature charges faster through dark whipping forest branches."
+      "motion_prompt": "Toby runs glancing back as glowing-eyed creature pursues, 2D anime style, smooth motion, no morphing"
     },
     {
       "id": "s8_p122",
@@ -1689,11 +1689,11 @@
       "panel_file": "episodes/ep01/panels/panel_123.png",
       "duration": 4.0,
       "character_ref": "assets/characters/toby.png",
-      "prompt": "Boy runs furiously down the trail glancing nervously back.",
+      "prompt": "Toby races down trail shining shaking flashlight, 2D anime style, smooth motion, no morphing",
       "bgm": "action_ost",
       "sfx": "whoosh",
       "short_id": "short_01",
-      "motion_prompt": "Boy runs furiously down the trail glancing nervously back."
+      "motion_prompt": "Toby races down trail shining shaking flashlight, 2D anime style, smooth motion, no morphing"
     },
     {
       "id": "s8_p124",
@@ -1731,11 +1731,11 @@
       "panel_file": "episodes/ep01/panels/panel_125.png",
       "duration": 4.0,
       "character_ref": "assets/characters/toby.png",
-      "prompt": "Boy trips over fallen branch and drops his phone.",
+      "prompt": "Toby slides backward on leaves across forest floor, 2D anime style, smooth motion, no morphing",
       "bgm": "action_ost",
       "sfx": "impact_boom",
       "short_id": "short_01",
-      "motion_prompt": "Boy trips over fallen branch and drops his phone."
+      "motion_prompt": "Toby slides backward on leaves across forest floor, 2D anime style, smooth motion, no morphing"
     },
     {
       "id": "s8_p126",
@@ -1837,11 +1837,11 @@
       "panel_file": "episodes/ep01/panels/panel_134.png",
       "duration": 3.0,
       "character_ref": null,
-      "prompt": "A tranquilizer dart flies straight across the dark forest.",
+      "prompt": "Camera pans quickly as dart streaks toward creature, 2D anime style, smooth motion, no morphing",
       "bgm": null,
       "sfx": "whoosh",
       "short_id": "short_02",
-      "motion_prompt": "A tranquilizer dart flies straight across the dark forest."
+      "motion_prompt": "Camera pans quickly as dart streaks toward creature, 2D anime style, smooth motion, no morphing"
     },
     {
       "id": "s9_p135",
@@ -1882,11 +1882,11 @@
       "panel_file": "episodes/ep01/panels/panel_137.png",
       "duration": 4.0,
       "character_ref": null,
-      "prompt": "Hit creature staggers backward and falls onto forest leaves.",
+      "prompt": "Staggering creature loses balance and falls onto leaves, 2D anime style, smooth motion, no morphing",
       "bgm": "mystery",
       "sfx": "impact_boom",
       "short_id": "short_02",
-      "motion_prompt": "Hit creature staggers backward and falls onto forest leaves."
+      "motion_prompt": "Staggering creature loses balance and falls onto leaves, 2D anime style, smooth motion, no morphing"
     },
     {
       "id": "s9_p138",
@@ -1935,9 +1935,9 @@
       "panel_file": "episodes/ep01/panels/panel_141.png",
       "duration": 4.0,
       "character_ref": "assets/characters/roger.png",
-      "prompt": "Ranger walks cautiously across leaves toward the fallen creature.",
+      "prompt": "Roger steps cautiously forward across damp forest leaves, 2D anime style, smooth motion, no morphing",
       "bgm": "mystery",
-      "motion_prompt": "Ranger walks cautiously across leaves toward the fallen creature."
+      "motion_prompt": "Roger steps cautiously forward across damp forest leaves, 2D anime style, smooth motion, no morphing"
     },
     {
       "id": "s9_p141",
