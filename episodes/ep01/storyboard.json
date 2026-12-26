@@ -50,7 +50,7 @@
       "panel": "panel_004.png",
       "panel_file": "episodes/ep01/panels/panel_004.png",
       "character_ref": null,
-      "bgm": "mystery",
+      "bgm": null,
       "duration": 2.2
     },
     {
@@ -59,7 +59,7 @@
       "panel": "panel_005.png",
       "panel_file": "episodes/ep01/panels/panel_005.png",
       "character_ref": null,
-      "bgm": "mystery",
+      "bgm": null,
       "duration": 2.2
     },
     {
@@ -68,7 +68,7 @@
       "panel": "panel_006.png",
       "panel_file": "episodes/ep01/panels/panel_006.png",
       "character_ref": null,
-      "bgm": "mystery",
+      "bgm": null,
       "duration": 2.2
     },
     {
@@ -77,7 +77,7 @@
       "panel": "panel_007.png",
       "panel_file": "episodes/ep01/panels/panel_007.png",
       "character_ref": null,
-      "bgm": "mystery",
+      "bgm": null,
       "dialogue_lines": [
         {
           "speaker": "Poacher 1",
@@ -103,7 +103,7 @@
       "panel": "panel_008.png",
       "panel_file": "episodes/ep01/panels/panel_008.png",
       "character_ref": null,
-      "bgm": "mystery",
+      "bgm": null,
       "dialogue_lines": [
         {
           "speaker": "Poacher 1",
@@ -119,7 +119,7 @@
       "panel": "panel_009.png",
       "panel_file": "episodes/ep01/panels/panel_009.png",
       "character_ref": "assets/characters/roger.png",
-      "bgm": "mystery",
+      "bgm": null,
       "duration": 2.2,
       "short_id": "short_01"
     },
@@ -129,7 +129,7 @@
       "panel": "panel_010.png",
       "panel_file": "episodes/ep01/panels/panel_010.png",
       "character_ref": "assets/characters/roger.png",
-      "bgm": "mystery",
+      "bgm": null,
       "duration": 2.2,
       "short_id": "short_01"
     },
@@ -139,7 +139,7 @@
       "panel": "panel_011.png",
       "panel_file": "episodes/ep01/panels/panel_011.png",
       "character_ref": "assets/characters/roger.png",
-      "bgm": "mystery",
+      "bgm": null,
       "duration": 1.6,
       "short_id": "short_01"
     },
@@ -152,7 +152,7 @@
       "duration": 3.0,
       "character_ref": "assets/characters/roger.png",
       "prompt": "Roger fires a tranquilizer dart forward through leaves, 2D anime style, smooth motion, no morphing",
-      "bgm": "mystery",
+      "bgm": null,
       "sfx": "whoosh",
       "motion_prompt": "Roger fires a tranquilizer dart forward through leaves, 2D anime style, smooth motion, no morphing",
       "short_id": "short_01"
@@ -163,7 +163,7 @@
       "panel": "panel_012.png",
       "panel_file": "episodes/ep01/panels/panel_012.png",
       "character_ref": null,
-      "bgm": "mystery",
+      "bgm": null,
       "duration": 2.2,
       "sfx": "impact_boom",
       "short_id": "short_01"
@@ -174,7 +174,7 @@
       "panel": "panel_013.png",
       "panel_file": "episodes/ep01/panels/panel_013.png",
       "character_ref": null,
-      "bgm": "mystery",
+      "bgm": null,
       "dialogue_lines": [
         {
           "speaker": "Poacher 2",
@@ -198,7 +198,7 @@
       "duration": 3.0,
       "character_ref": null,
       "prompt": "Startled poacher staggers backward gripping his shoulder, 2D anime style, smooth motion, no morphing",
-      "bgm": "mystery",
+      "bgm": null,
       "sfx": "whoosh",
       "motion_prompt": "Startled poacher staggers backward gripping his shoulder, 2D anime style, smooth motion, no morphing",
       "short_id": "short_01"
@@ -209,7 +209,7 @@
       "panel": "panel_014.png",
       "panel_file": "episodes/ep01/panels/panel_014.png",
       "character_ref": null,
-      "bgm": "mystery",
+      "bgm": null,
       "dialogue_lines": [
         {
           "speaker": "Poacher 1",
@@ -235,7 +235,7 @@
       "panel": "panel_015.png",
       "panel_file": "episodes/ep01/panels/panel_015.png",
       "character_ref": "assets/characters/roger.png",
-      "bgm": "emotional",
+      "bgm": null,
       "duration": 2.2,
       "short_id": "short_01"
     },
@@ -245,7 +245,7 @@
       "panel": "panel_016.png",
       "panel_file": "episodes/ep01/panels/panel_016.png",
       "character_ref": "assets/characters/roger.png",
-      "bgm": "emotional",
+      "bgm": null,
       "dialogue_lines": [
         {
           "speaker": "Roger",
@@ -272,7 +272,7 @@
       "panel": "panel_018.png",
       "panel_file": "episodes/ep01/panels/panel_018.png",
       "character_ref": null,
-      "bgm": "mystery",
+      "bgm": null,
       "duration": 2.2,
       "short_id": "short_02"
     },
@@ -285,7 +285,7 @@
       "duration": 4.0,
       "character_ref": null,
       "prompt": "Bright fiery light streaks rapidly across night sky, 2D anime style, smooth motion, no morphing",
-      "bgm": "mystery",
+      "bgm": null,
       "sfx": "whoosh",
       "motion_prompt": "Bright fiery light streaks rapidly across night sky, 2D anime style, smooth motion, no morphing",
       "short_id": "short_02"
@@ -296,7 +296,7 @@
       "panel": "panel_019.png",
       "panel_file": "episodes/ep01/panels/panel_019.png",
       "character_ref": null,
-      "bgm": "mystery",
+      "bgm": null,
       "duration": 2.2
     },
     {
@@ -305,7 +305,7 @@
       "panel": "panel_020.png",
       "panel_file": "episodes/ep01/panels/panel_020.png",
       "character_ref": null,
-      "bgm": "mystery",
+      "bgm": null,
       "duration": 2.2,
       "short_id": "short_02"
     },
@@ -315,7 +315,7 @@
       "panel": "panel_021.png",
       "panel_file": "episodes/ep01/panels/panel_021.png",
       "character_ref": null,
-      "bgm": "mystery",
+      "bgm": null,
       "duration": 2.2
     },
     {
@@ -327,7 +327,7 @@
       "duration": 4.0,
       "character_ref": null,
       "prompt": "Distant flash illuminates trees as startled birds scatter, 2D anime style, smooth motion, no morphing",
-      "bgm": "mystery",
+      "bgm": null,
       "sfx": "impact_boom",
       "motion_prompt": "Distant flash illuminates trees as startled birds scatter, 2D anime style, smooth motion, no morphing",
       "short_id": "short_02"
@@ -338,7 +338,7 @@
       "panel": "panel_022.png",
       "panel_file": "episodes/ep01/panels/panel_022.png",
       "character_ref": null,
-      "bgm": "mystery",
+      "bgm": null,
       "duration": 2.2,
       "sfx": "impact_boom",
       "short_id": "short_02"
@@ -349,7 +349,7 @@
       "panel": "panel_023.png",
       "panel_file": "episodes/ep01/panels/panel_023.png",
       "character_ref": null,
-      "bgm": "mystery",
+      "bgm": null,
       "duration": 2.2,
       "sfx": "impact_boom",
       "short_id": "short_02"
@@ -360,7 +360,7 @@
       "panel": "panel_024.png",
       "panel_file": "episodes/ep01/panels/panel_024.png",
       "character_ref": null,
-      "bgm": "mystery",
+      "bgm": null,
       "duration": 2.2
     },
     {
@@ -369,7 +369,7 @@
       "panel": "panel_025.png",
       "panel_file": "episodes/ep01/panels/panel_025.png",
       "character_ref": null,
-      "bgm": "emotional",
+      "bgm": null,
       "duration": 2.2
     },
     {
@@ -378,7 +378,7 @@
       "panel": "panel_026.png",
       "panel_file": "episodes/ep01/panels/panel_026.png",
       "character_ref": null,
-      "bgm": "emotional",
+      "bgm": null,
       "duration": 2.2
     },
     {
@@ -387,7 +387,7 @@
       "panel": "panel_027.png",
       "panel_file": "episodes/ep01/panels/panel_027.png",
       "character_ref": null,
-      "bgm": "emotional",
+      "bgm": null,
       "duration": 2.2
     },
     {
@@ -396,7 +396,7 @@
       "panel": "panel_028.png",
       "panel_file": "episodes/ep01/panels/panel_028.png",
       "character_ref": null,
-      "bgm": "mystery",
+      "bgm": null,
       "duration": 2.2
     },
     {
@@ -432,7 +432,7 @@
       "panel": "panel_032.png",
       "panel_file": "episodes/ep01/panels/panel_032.png",
       "character_ref": null,
-      "bgm": "emotional",
+      "bgm": null,
       "duration": 2.2
     },
     {
@@ -504,7 +504,7 @@
       "duration": 3.0,
       "character_ref": null,
       "prompt": "Cabin trembles as Roger turns alarmed toward window, 2D anime style, smooth motion, no morphing",
-      "bgm": "mystery",
+      "bgm": null,
       "sfx": "impact_boom",
       "motion_prompt": "Cabin trembles as Roger turns alarmed toward window, 2D anime style, smooth motion, no morphing"
     },
@@ -514,7 +514,7 @@
       "panel": "panel_039.png",
       "panel_file": "episodes/ep01/panels/panel_039.png",
       "character_ref": "assets/characters/roger.png",
-      "bgm": "mystery",
+      "bgm": null,
       "duration": 2.2
     },
     {
@@ -523,7 +523,7 @@
       "panel": "panel_040.png",
       "panel_file": "episodes/ep01/panels/panel_040.png",
       "character_ref": "assets/characters/roger.png",
-      "bgm": "mystery",
+      "bgm": null,
       "dialogue_lines": [
         {
           "speaker": "Roger",
@@ -540,7 +540,7 @@
       "panel": "panel_041.png",
       "panel_file": "episodes/ep01/panels/panel_041.png",
       "character_ref": "assets/characters/roger.png",
-      "bgm": "mystery",
+      "bgm": null,
       "dialogue_lines": [
         {
           "speaker": "Roger",
@@ -557,7 +557,7 @@
       "panel": "panel_042.png",
       "panel_file": "episodes/ep01/panels/panel_042.png",
       "character_ref": "assets/characters/roger.png",
-      "bgm": "mystery",
+      "bgm": null,
       "duration": 2.2
     },
     {
@@ -566,7 +566,7 @@
       "panel": "panel_043.png",
       "panel_file": "episodes/ep01/panels/panel_043.png",
       "character_ref": "assets/characters/roger.png",
-      "bgm": "mystery",
+      "bgm": null,
       "duration": 2.2
     },
     {
@@ -575,7 +575,7 @@
       "panel": "panel_044.png",
       "panel_file": "episodes/ep01/panels/panel_044.png",
       "character_ref": "assets/characters/roger.png",
-      "bgm": "emotional",
+      "bgm": null,
       "dialogue_lines": [
         {
           "speaker": "Roger",
@@ -592,7 +592,7 @@
       "panel": "panel_045.png",
       "panel_file": "episodes/ep01/panels/panel_045.png",
       "character_ref": "assets/characters/roger.png",
-      "bgm": "mystery",
+      "bgm": null,
       "duration": 2.2
     },
     {
@@ -601,7 +601,7 @@
       "panel": "panel_046.png",
       "panel_file": "episodes/ep01/panels/panel_046.png",
       "character_ref": "assets/characters/roger.png",
-      "bgm": "mystery",
+      "bgm": null,
       "duration": 2.2
     },
     {
@@ -610,7 +610,7 @@
       "panel": "panel_047.png",
       "panel_file": "episodes/ep01/panels/panel_047.png",
       "character_ref": "assets/characters/roger.png",
-      "bgm": "mystery",
+      "bgm": null,
       "duration": 2.2
     },
     {
@@ -619,7 +619,7 @@
       "panel": "panel_048.png",
       "panel_file": "episodes/ep01/panels/panel_048.png",
       "character_ref": "assets/characters/roger.png",
-      "bgm": "mystery",
+      "bgm": null,
       "duration": 2.2
     },
     {
@@ -628,7 +628,7 @@
       "panel": "panel_049.png",
       "panel_file": "episodes/ep01/panels/panel_049.png",
       "character_ref": "assets/characters/roger.png",
-      "bgm": "mystery",
+      "bgm": null,
       "duration": 2.2
     },
     {
@@ -637,7 +637,7 @@
       "panel": "panel_050.png",
       "panel_file": "episodes/ep01/panels/panel_050.png",
       "character_ref": "assets/characters/roger.png",
-      "bgm": "mystery",
+      "bgm": null,
       "dialogue_lines": [
         {
           "speaker": "Roger",
@@ -652,7 +652,7 @@
       "panel": "panel_051.png",
       "panel_file": "episodes/ep01/panels/panel_051.png",
       "character_ref": "assets/characters/roger.png",
-      "bgm": "mystery",
+      "bgm": null,
       "duration": 2.2
     },
     {
@@ -661,7 +661,7 @@
       "panel": "panel_052.png",
       "panel_file": "episodes/ep01/panels/panel_052.png",
       "character_ref": "assets/characters/roger.png",
-      "bgm": "mystery",
+      "bgm": null,
       "dialogue_lines": [
         {
           "speaker": "Roger",
@@ -683,7 +683,7 @@
       "panel": "panel_053.png",
       "panel_file": "episodes/ep01/panels/panel_053.png",
       "character_ref": "assets/characters/roger.png",
-      "bgm": "mystery",
+      "bgm": null,
       "duration": 2.2
     },
     {
@@ -692,7 +692,7 @@
       "panel": "panel_054.png",
       "panel_file": "episodes/ep01/panels/panel_054.png",
       "character_ref": "assets/characters/roger.png",
-      "bgm": "mystery",
+      "bgm": null,
       "duration": 2.2
     },
     {
@@ -701,7 +701,7 @@
       "panel": "panel_055.png",
       "panel_file": "episodes/ep01/panels/panel_055.png",
       "character_ref": "assets/characters/roger.png",
-      "bgm": "mystery",
+      "bgm": null,
       "duration": 2.2
     },
     {
@@ -710,7 +710,7 @@
       "panel": "panel_056.png",
       "panel_file": "episodes/ep01/panels/panel_056.png",
       "character_ref": "assets/characters/roger.png",
-      "bgm": "mystery",
+      "bgm": null,
       "duration": 2.2,
       "sfx": "alien_hum"
     },
@@ -720,7 +720,7 @@
       "panel": "panel_057.png",
       "panel_file": "episodes/ep01/panels/panel_057.png",
       "character_ref": "assets/characters/roger.png",
-      "bgm": "mystery",
+      "bgm": null,
       "duration": 2.2
     },
     {
@@ -729,7 +729,7 @@
       "panel": "panel_058.png",
       "panel_file": "episodes/ep01/panels/panel_058.png",
       "character_ref": "assets/characters/roger.png",
-      "bgm": "mystery",
+      "bgm": null,
       "duration": 2.2,
       "sfx": "alien_hum",
       "short_id": "short_02"
@@ -743,7 +743,7 @@
       "duration": 4.0,
       "character_ref": null,
       "prompt": "Pale smoke drifts slowly across the forest crater, 2D anime style, smooth motion, no morphing",
-      "bgm": "mystery",
+      "bgm": null,
       "sfx": "alien_hum",
       "motion_prompt": "Pale smoke drifts slowly across the forest crater, 2D anime style, smooth motion, no morphing",
       "short_id": "short_02"
@@ -754,7 +754,7 @@
       "panel": "panel_059.png",
       "panel_file": "episodes/ep01/panels/panel_059.png",
       "character_ref": "assets/characters/roger.png",
-      "bgm": "mystery",
+      "bgm": null,
       "duration": 2.2,
       "sfx": "impact_boom",
       "short_id": "short_02"
@@ -765,7 +765,7 @@
       "panel": "panel_060.png",
       "panel_file": "episodes/ep01/panels/panel_060.png",
       "character_ref": "assets/characters/roger.png",
-      "bgm": "mystery",
+      "bgm": null,
       "duration": 2.2,
       "sfx": "alien_hum",
       "short_id": "short_02"
@@ -776,7 +776,7 @@
       "panel": "panel_061.png",
       "panel_file": "episodes/ep01/panels/panel_061.png",
       "character_ref": "assets/characters/roger.png",
-      "bgm": "mystery",
+      "bgm": null,
       "dialogue_lines": [
         {
           "speaker": "Roger",
@@ -805,7 +805,7 @@
       "panel": "panel_063.png",
       "panel_file": "episodes/ep01/panels/panel_063.png",
       "character_ref": "assets/characters/roger.png",
-      "bgm": "mystery",
+      "bgm": null,
       "dialogue_lines": [
         {
           "speaker": "Roger",
@@ -830,7 +830,7 @@
       "panel": "panel_064.png",
       "panel_file": "episodes/ep01/panels/panel_064.png",
       "character_ref": "assets/characters/roger.png",
-      "bgm": "mystery",
+      "bgm": null,
       "dialogue_lines": [
         {
           "speaker": "Roger",
@@ -1179,7 +1179,7 @@
       "panel": "panel_087.png",
       "panel_file": "episodes/ep01/panels/panel_087.png",
       "character_ref": "assets/characters/toby.png",
-      "bgm": "mystery",
+      "bgm": null,
       "dialogue_lines": [
         {
           "speaker": "Toby",
@@ -1199,7 +1199,7 @@
       "panel": "panel_088.png",
       "panel_file": "episodes/ep01/panels/panel_088.png",
       "character_ref": "assets/characters/toby.png",
-      "bgm": "mystery",
+      "bgm": null,
       "duration": 2.2
     },
     {
@@ -1292,7 +1292,7 @@
       "panel": "panel_096.png",
       "panel_file": "episodes/ep01/panels/panel_096.png",
       "character_ref": "assets/characters/toby.png",
-      "bgm": "mystery",
+      "bgm": null,
       "duration": 2.2
     },
     {
@@ -1304,7 +1304,7 @@
       "duration": 4.0,
       "character_ref": "assets/characters/toby.png",
       "prompt": "Toby walks deeper into dark trees with flashlight, 2D anime style, smooth motion, no morphing",
-      "bgm": "mystery",
+      "bgm": null,
       "motion_prompt": "Toby walks deeper into dark trees with flashlight, 2D anime style, smooth motion, no morphing"
     },
     {
@@ -1313,7 +1313,7 @@
       "panel": "panel_097.png",
       "panel_file": "episodes/ep01/panels/panel_097.png",
       "character_ref": "assets/characters/toby.png",
-      "bgm": "mystery",
+      "bgm": null,
       "dialogue_lines": [
         {
           "speaker": "Toby",
@@ -1330,7 +1330,7 @@
       "panel": "panel_098.png",
       "panel_file": "episodes/ep01/panels/panel_098.png",
       "character_ref": "assets/characters/toby.png",
-      "bgm": "mystery",
+      "bgm": null,
       "dialogue_lines": [
         {
           "speaker": "Toby",
@@ -1348,7 +1348,7 @@
       "panel": "panel_099.png",
       "panel_file": "episodes/ep01/panels/panel_099.png",
       "character_ref": "assets/characters/toby.png",
-      "bgm": "mystery",
+      "bgm": null,
       "dialogue_lines": [
         {
           "speaker": "Toby",
@@ -1365,7 +1365,7 @@
       "panel": "panel_100.png",
       "panel_file": "episodes/ep01/panels/panel_100.png",
       "character_ref": "assets/characters/toby.png",
-      "bgm": "mystery",
+      "bgm": null,
       "dialogue_lines": [
         {
           "speaker": "Toby",
@@ -1382,7 +1382,7 @@
       "panel": "panel_101.png",
       "panel_file": "episodes/ep01/panels/panel_101.png",
       "character_ref": "assets/characters/toby.png",
-      "bgm": "mystery",
+      "bgm": null,
       "duration": 2.2
     },
     {
@@ -1391,7 +1391,7 @@
       "panel": "panel_102.png",
       "panel_file": "episodes/ep01/panels/panel_102.png",
       "character_ref": "assets/characters/toby.png",
-      "bgm": "mystery",
+      "bgm": null,
       "duration": 2.2,
       "sfx": "alien_hum"
     },
@@ -1401,7 +1401,7 @@
       "panel": "panel_103.png",
       "panel_file": "episodes/ep01/panels/panel_103.png",
       "character_ref": "assets/characters/toby.png",
-      "bgm": "mystery",
+      "bgm": null,
       "dialogue_lines": [
         {
           "speaker": "Toby",
@@ -1417,7 +1417,7 @@
       "panel": "panel_104.png",
       "panel_file": "episodes/ep01/panels/panel_104.png",
       "character_ref": "assets/characters/toby.png",
-      "bgm": "mystery",
+      "bgm": null,
       "duration": 2.2
     },
     {
@@ -1426,7 +1426,7 @@
       "panel": "panel_105.png",
       "panel_file": "episodes/ep01/panels/panel_105.png",
       "character_ref": "assets/characters/toby.png",
-      "bgm": "mystery",
+      "bgm": null,
       "duration": 2.2
     },
     {
@@ -1435,7 +1435,7 @@
       "panel": "panel_106.png",
       "panel_file": "episodes/ep01/panels/panel_106.png",
       "character_ref": "assets/characters/toby.png",
-      "bgm": "mystery",
+      "bgm": null,
       "dialogue_lines": [
         {
           "speaker": "Toby",
@@ -1452,7 +1452,7 @@
       "panel": "panel_107.png",
       "panel_file": "episodes/ep01/panels/panel_107.png",
       "character_ref": "assets/characters/toby.png",
-      "bgm": "mystery",
+      "bgm": null,
       "duration": 2.2,
       "sfx": "whoosh"
     },
@@ -1479,7 +1479,7 @@
       "panel": "panel_109.png",
       "panel_file": "episodes/ep01/panels/panel_109.png",
       "character_ref": "assets/characters/toby.png",
-      "bgm": "mystery",
+      "bgm": null,
       "duration": 2.2,
       "sfx": "whoosh"
     },
@@ -1525,7 +1525,7 @@
       "panel": "panel_113.png",
       "panel_file": "episodes/ep01/panels/panel_113.png",
       "character_ref": "assets/characters/toby.png",
-      "bgm": "mystery",
+      "bgm": null,
       "duration": 2.2
     },
     {
@@ -1534,7 +1534,7 @@
       "panel": "panel_114.png",
       "panel_file": "episodes/ep01/panels/panel_114.png",
       "character_ref": null,
-      "bgm": "mystery",
+      "bgm": null,
       "duration": 2.2,
       "sfx": "alien_hum",
       "short_id": "short_03"
@@ -1545,7 +1545,7 @@
       "panel": "panel_115.png",
       "panel_file": "episodes/ep01/panels/panel_115.png",
       "character_ref": null,
-      "bgm": "mystery",
+      "bgm": null,
       "duration": 2.2,
       "short_id": "short_03"
     },
@@ -1555,7 +1555,7 @@
       "panel": "panel_116.png",
       "panel_file": "episodes/ep01/panels/panel_116.png",
       "character_ref": "assets/characters/toby.png",
-      "bgm": "mystery",
+      "bgm": null,
       "dialogue_lines": [
         {
           "speaker": "Toby",
@@ -1576,7 +1576,7 @@
       "duration": 4.0,
       "character_ref": null,
       "prompt": "Toby backs away trembling, flashlight shaking nervously, 2D anime style, smooth motion, no morphing",
-      "bgm": "action_ost",
+      "bgm": null,
       "sfx": "whoosh",
       "motion_prompt": "Toby backs away trembling, flashlight shaking nervously, 2D anime style, smooth motion, no morphing"
     },
@@ -1586,7 +1586,7 @@
       "panel": "panel_117.png",
       "panel_file": "episodes/ep01/panels/panel_117.png",
       "character_ref": "assets/characters/toby.png",
-      "bgm": "action_ost",
+      "bgm": null,
       "duration": 2.2,
       "sfx": "impact_boom",
       "short_id": "short_03"
@@ -1600,7 +1600,7 @@
       "duration": 4.0,
       "character_ref": "assets/characters/toby.png",
       "prompt": "Shadowy creature lunges behind fleeing Toby in darkness, 2D anime style, smooth motion, no morphing",
-      "bgm": "action_ost",
+      "bgm": null,
       "sfx": "whoosh",
       "motion_prompt": "Shadowy creature lunges behind fleeing Toby in darkness, 2D anime style, smooth motion, no morphing",
       "short_id": "short_03"
@@ -1611,7 +1611,7 @@
       "panel": "panel_118.png",
       "panel_file": "episodes/ep01/panels/panel_118.png",
       "character_ref": "assets/characters/toby.png",
-      "bgm": "action_ost",
+      "bgm": null,
       "duration": 1.2
     },
     {
@@ -1623,7 +1623,7 @@
       "duration": 4.0,
       "character_ref": null,
       "prompt": "Toby sprints frantically forward, flashlight beam shaking wildly, 2D anime style, smooth motion, no morphing",
-      "bgm": "action_ost",
+      "bgm": null,
       "sfx": "whoosh",
       "motion_prompt": "Toby sprints frantically forward, flashlight beam shaking wildly, 2D anime style, smooth motion, no morphing"
     },
@@ -1633,7 +1633,7 @@
       "panel": "panel_119.png",
       "panel_file": "episodes/ep01/panels/panel_119.png",
       "character_ref": "assets/characters/toby.png",
-      "bgm": "action_ost",
+      "bgm": null,
       "duration": 1.2,
       "short_id": "short_03"
     },
@@ -1646,7 +1646,7 @@
       "duration": 4.0,
       "character_ref": "assets/characters/toby.png",
       "prompt": "Toby flees fast as creature chases closely behind, 2D anime style, smooth motion, no morphing",
-      "bgm": "action_ost",
+      "bgm": null,
       "sfx": "whoosh",
       "motion_prompt": "Toby flees fast as creature chases closely behind, 2D anime style, smooth motion, no morphing",
       "short_id": "short_03"
@@ -1657,7 +1657,7 @@
       "panel": "panel_120.png",
       "panel_file": "episodes/ep01/panels/panel_120.png",
       "character_ref": "assets/characters/toby.png",
-      "bgm": "action_ost",
+      "bgm": null,
       "duration": 1.2,
       "short_id": "short_03"
     },
@@ -1670,7 +1670,7 @@
       "duration": 4.0,
       "character_ref": "assets/characters/toby.png",
       "prompt": "Toby sprints hard through narrow dark forest trees, 2D anime style, smooth motion, no morphing",
-      "bgm": "action_ost",
+      "bgm": null,
       "motion_prompt": "Toby sprints hard through narrow dark forest trees, 2D anime style, smooth motion, no morphing"
     },
     {
@@ -1679,7 +1679,7 @@
       "panel": "panel_121.png",
       "panel_file": "episodes/ep01/panels/panel_121.png",
       "character_ref": "assets/characters/toby.png",
-      "bgm": "action_ost",
+      "bgm": null,
       "duration": 1.2,
       "short_id": "short_03"
     },
@@ -1692,7 +1692,7 @@
       "duration": 4.0,
       "character_ref": null,
       "prompt": "Toby runs glancing back as glowing-eyed creature pursues, 2D anime style, smooth motion, no morphing",
-      "bgm": "action_ost",
+      "bgm": null,
       "sfx": "whoosh",
       "motion_prompt": "Toby runs glancing back as glowing-eyed creature pursues, 2D anime style, smooth motion, no morphing",
       "short_id": "short_03"
@@ -1703,7 +1703,7 @@
       "panel": "panel_122.png",
       "panel_file": "episodes/ep01/panels/panel_122.png",
       "character_ref": "assets/characters/toby.png",
-      "bgm": "action_ost",
+      "bgm": null,
       "duration": 1.2,
       "short_id": "short_03"
     },
@@ -1713,7 +1713,7 @@
       "panel": "panel_123.png",
       "panel_file": "episodes/ep01/panels/panel_123.png",
       "character_ref": "assets/characters/toby.png",
-      "bgm": "action_ost",
+      "bgm": null,
       "duration": 1.0
     },
     {
@@ -1725,7 +1725,7 @@
       "duration": 4.0,
       "character_ref": "assets/characters/toby.png",
       "prompt": "Toby races down trail shining shaking flashlight, 2D anime style, smooth motion, no morphing",
-      "bgm": "action_ost",
+      "bgm": null,
       "sfx": "whoosh",
       "motion_prompt": "Toby races down trail shining shaking flashlight, 2D anime style, smooth motion, no morphing"
     },
@@ -1735,7 +1735,7 @@
       "panel": "panel_124.png",
       "panel_file": "episodes/ep01/panels/panel_124.png",
       "character_ref": "assets/characters/toby.png",
-      "bgm": "action_ost",
+      "bgm": null,
       "dialogue_lines": [
         {
           "speaker": "Toby",
@@ -1753,7 +1753,7 @@
       "panel": "panel_125.png",
       "panel_file": "episodes/ep01/panels/panel_125.png",
       "character_ref": "assets/characters/toby.png",
-      "bgm": "action_ost",
+      "bgm": null,
       "duration": 0.8,
       "short_id": "short_03"
     },
@@ -1766,7 +1766,7 @@
       "duration": 4.0,
       "character_ref": "assets/characters/toby.png",
       "prompt": "Toby slides backward on leaves across forest floor, 2D anime style, smooth motion, no morphing",
-      "bgm": "action_ost",
+      "bgm": null,
       "sfx": "impact_boom",
       "motion_prompt": "Toby slides backward on leaves across forest floor, 2D anime style, smooth motion, no morphing",
       "short_id": "short_03"
@@ -1777,7 +1777,7 @@
       "panel": "panel_126.png",
       "panel_file": "episodes/ep01/panels/panel_126.png",
       "character_ref": "assets/characters/toby.png",
-      "bgm": "action_ost",
+      "bgm": null,
       "duration": 2.0,
       "short_id": "short_03"
     },
@@ -1787,7 +1787,7 @@
       "panel": "panel_127.png",
       "panel_file": "episodes/ep01/panels/panel_127.png",
       "character_ref": "assets/characters/toby.png",
-      "bgm": "action_ost",
+      "bgm": null,
       "duration": 1.8,
       "sfx": "impact_boom",
       "short_id": "short_03"
@@ -1798,7 +1798,7 @@
       "panel": "panel_128.png",
       "panel_file": "episodes/ep01/panels/panel_128.png",
       "character_ref": "assets/characters/toby.png",
-      "bgm": "action_ost",
+      "bgm": null,
       "duration": 2.2,
       "sfx": "alien_hum"
     },
@@ -1906,7 +1906,7 @@
       "panel": "panel_137.png",
       "panel_file": "episodes/ep01/panels/panel_137.png",
       "character_ref": null,
-      "bgm": "mystery",
+      "bgm": null,
       "duration": 0.8,
       "short_id": "short_04"
     },
@@ -1919,7 +1919,7 @@
       "duration": 4.0,
       "character_ref": null,
       "prompt": "Staggering creature loses balance and falls onto leaves, 2D anime style, smooth motion, no morphing",
-      "bgm": "mystery",
+      "bgm": null,
       "sfx": "impact_boom",
       "motion_prompt": "Staggering creature loses balance and falls onto leaves, 2D anime style, smooth motion, no morphing",
       "short_id": "short_04"
@@ -1930,7 +1930,7 @@
       "panel": "panel_138.png",
       "panel_file": "episodes/ep01/panels/panel_138.png",
       "character_ref": "assets/characters/toby.png",
-      "bgm": "mystery",
+      "bgm": null,
       "duration": 1.6,
       "short_id": "short_04"
     },
@@ -1940,7 +1940,7 @@
       "panel": "panel_139.png",
       "panel_file": "episodes/ep01/panels/panel_139.png",
       "character_ref": "assets/characters/roger.png",
-      "bgm": "mystery",
+      "bgm": null,
       "duration": 2.0,
       "sfx": "impact_boom",
       "short_id": "short_04"
@@ -1951,7 +1951,7 @@
       "panel": "panel_140.png",
       "panel_file": "episodes/ep01/panels/panel_140.png",
       "character_ref": "assets/characters/roger.png",
-      "bgm": "mystery",
+      "bgm": null,
       "dialogue_lines": [
         {
           "speaker": "Roger",
@@ -1972,7 +1972,7 @@
       "duration": 4.0,
       "character_ref": "assets/characters/roger.png",
       "prompt": "Roger steps cautiously forward across damp forest leaves, 2D anime style, smooth motion, no morphing",
-      "bgm": "mystery",
+      "bgm": null,
       "motion_prompt": "Roger steps cautiously forward across damp forest leaves, 2D anime style, smooth motion, no morphing"
     },
     {
@@ -1981,7 +1981,7 @@
       "panel": "panel_141.png",
       "panel_file": "episodes/ep01/panels/panel_141.png",
       "character_ref": "assets/characters/roger.png",
-      "bgm": "mystery",
+      "bgm": null,
       "duration": 2.2
     },
     {
@@ -1990,7 +1990,7 @@
       "panel": "panel_142.png",
       "panel_file": "episodes/ep01/panels/panel_142.png",
       "character_ref": "assets/characters/roger.png",
-      "bgm": "emotional",
+      "bgm": null,
       "dialogue_lines": [
         {
           "speaker": "Roger",
@@ -2007,7 +2007,7 @@
       "panel": "panel_143.png",
       "panel_file": "episodes/ep01/panels/panel_143.png",
       "character_ref": "assets/characters/roger.png",
-      "bgm": "emotional",
+      "bgm": null,
       "dialogue_lines": [
         {
           "speaker": "Roger",
@@ -2024,7 +2024,7 @@
       "panel": "panel_144.png",
       "panel_file": "episodes/ep01/panels/panel_144.png",
       "character_ref": "assets/characters/roger.png",
-      "bgm": "mystery",
+      "bgm": null,
       "dialogue_lines": [
         {
           "speaker": "Roger",
@@ -2041,7 +2041,7 @@
       "panel": "panel_145.png",
       "panel_file": "episodes/ep01/panels/panel_145.png",
       "character_ref": null,
-      "bgm": "mystery",
+      "bgm": null,
       "prompt": "SS FRAME STUDIOS — TO BE CONTINUED",
       "duration": 3.5,
       "is_end_card": true
