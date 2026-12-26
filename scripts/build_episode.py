@@ -5,7 +5,9 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import hashlib
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -112,6 +114,29 @@ def has_audio_stream(media_path: Path) -> bool:
 
 DEFAULT_SILENT_DURATION = 2.2
 LINE_PAUSE_S = 0.16
+TTS_MAX_ATTEMPTS = 6
+TTS_FALLBACK_AFTER_ATTEMPT = 4
+TTS_FALLBACK_VOICE = "en-US-GuyNeural"
+TTS_ALT_FALLBACK_VOICE = "en-US-ChristopherNeural"
+TTS_CACHE_DIR = Path(tempfile.gettempdir()) / "my_anime_pipeline_tts_cache"
+
+
+def _tts_cache_path(text: str, voice: str, rate: str, pitch: str) -> Path:
+    """Return deterministic cache path keyed by text+voice+rate+pitch SHA-256 hash."""
+    key = f"{voice}\x1f{rate}\x1f{pitch}\x1f{text}".encode("utf-8")
+    digest = hashlib.sha256(key).hexdigest()
+    return TTS_CACHE_DIR / f"{digest}.mp3"
+
+
+def _save_gtts_fallback(text: str, output_mp3: Path) -> bool:
+    """Best-effort gTTS fallback if Microsoft edge-tts drops all retry attempts."""
+    try:
+        from gtts import gTTS
+    except ImportError:
+        return False
+    tts = gTTS(text=text, lang="en")
+    tts.save(str(output_mp3))
+    return output_mp3.is_file() and output_mp3.stat().st_size > 0
 
 
 async def _synthesize_tts_async(
@@ -121,8 +146,82 @@ async def _synthesize_tts_async(
     rate: str = "+0%",
     pitch: str = "+0Hz",
 ) -> None:
-    communicate = edge_tts.Communicate(text=text, voice=voice, rate=rate, pitch=pitch)
-    await communicate.save(str(output_mp3))
+    """Synthesize speech with caching, 6-attempt retry/backoff, and fallback voice/gTTS."""
+    output_mp3.parent.mkdir(parents=True, exist_ok=True)
+    TTS_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    cache_file = _tts_cache_path(text=text, voice=voice, rate=rate, pitch=pitch)
+
+    if cache_file.is_file() and cache_file.stat().st_size > 0:
+        shutil.copy2(cache_file, output_mp3)
+        print(f"  [TTS Cache HIT] {voice} ({len(text)} chars)", flush=True)
+        return
+
+    last_exc: Exception | None = None
+    fallback_voice = (
+        TTS_FALLBACK_VOICE if voice != TTS_FALLBACK_VOICE else TTS_ALT_FALLBACK_VOICE
+    )
+
+    for attempt in range(1, TTS_MAX_ATTEMPTS + 1):
+        if attempt <= TTS_FALLBACK_AFTER_ATTEMPT:
+            cur_voice, cur_rate, cur_pitch = voice, rate, pitch
+        else:
+            cur_voice, cur_rate, cur_pitch = fallback_voice, "+0%", "+0Hz"
+            print(
+                f"  [TTS Fallback] Switching to {cur_voice} (attempt {attempt}/{TTS_MAX_ATTEMPTS})",
+                flush=True,
+            )
+
+        try:
+            if output_mp3.exists():
+                output_mp3.unlink()
+            communicate = edge_tts.Communicate(
+                text=text,
+                voice=cur_voice,
+                rate=cur_rate,
+                pitch=cur_pitch,
+            )
+            await communicate.save(str(output_mp3))
+            if not output_mp3.is_file() or output_mp3.stat().st_size == 0:
+                raise RuntimeError("edge-tts wrote an empty MP3 file")
+            # Atomically populate temp cache for instant reuse on retries/repeats.
+            tmp_cache = cache_file.with_suffix(".tmp")
+            shutil.copy2(output_mp3, tmp_cache)
+            tmp_cache.replace(cache_file)
+            return
+        except Exception as exc:
+            last_exc = exc
+            if output_mp3.exists():
+                try:
+                    output_mp3.unlink()
+                except OSError:
+                    pass
+            wait_s = 2 * attempt  # 2s, 4s, 6s, 8s, 10s
+            print(
+                f"  [TTS Retry {attempt}/{TTS_MAX_ATTEMPTS}] {cur_voice} failed "
+                f"({type(exc).__name__}: {exc})",
+                flush=True,
+            )
+            if attempt < TTS_MAX_ATTEMPTS:
+                print(f"  [TTS] Waiting {wait_s}s before retry...", flush=True)
+                await asyncio.sleep(wait_s)
+
+    # Final fallback: try gTTS if available so a transient Microsoft outage never aborts rendering.
+    print("  [TTS Fallback] All edge-tts attempts failed; trying gTTS fallback...", flush=True)
+    try:
+        if _save_gtts_fallback(text=text, output_mp3=output_mp3):
+            tmp_cache = cache_file.with_suffix(".tmp")
+            shutil.copy2(output_mp3, tmp_cache)
+            tmp_cache.replace(cache_file)
+            print("  [TTS Fallback] gTTS synthesis succeeded.", flush=True)
+            return
+        print("  [TTS Fallback] gTTS is not installed.", flush=True)
+    except Exception as gtts_exc:
+        print(f"  [TTS Fallback] gTTS failed: {type(gtts_exc).__name__}: {gtts_exc}", flush=True)
+
+    raise RuntimeError(
+        f"Failed to synthesize TTS after {TTS_MAX_ATTEMPTS} edge-tts attempts "
+        f"(including fallback voice '{fallback_voice}'): {last_exc}"
+    ) from last_exc
 
 
 def generate_tts(
