@@ -972,28 +972,7 @@ def build_episode(storyboard_path: Path) -> None:
         prev_mp4: Path | None = None
         prev_short_id: str | None = None
         bgm_state: dict[str, Any] = {"key": None, "offset": 0.0}
-        current_short_id: str | None = None
-        current_short_clips: list[Path] = []
-
-        def flush_short_group() -> None:
-            nonlocal current_short_id, current_short_clips
-            if not current_short_id or not current_short_clips:
-                current_short_id = None
-                current_short_clips = []
-                return
-            short_mp4 = shorts_dir / f"{current_short_id}.mp4"
-            if len(current_short_clips) == 1:
-                short_source = current_short_clips[0]
-            else:
-                short_source = work_dir / f"short_group_{current_short_id}.mp4"
-                print(
-                    f"[Short:{current_short_id}] Stitching {len(current_short_clips)} consecutive "
-                    f"scenes -> {short_mp4.name}"
-                )
-                concatenate_scenes(current_short_clips, work_dir, short_source, fps)
-            export_vertical_short(short_source, short_mp4, fps)
-            current_short_id = None
-            current_short_clips = []
+        short_groups: dict[str, list[Path]] = {}
 
         for idx, scene in enumerate(scenes, start=1):
             scene_id = str(scene.get("id") or f"scene_{idx}")
@@ -1030,16 +1009,12 @@ def build_episode(storyboard_path: Path) -> None:
             else:
                 rendered_scenes.append(scene_mp4)
 
-            if short_id != current_short_id:
-                flush_short_group()
-                if short_id:
-                    current_short_id = short_id
-
             if short_id:
-                if merged_with_prev and prev_short_id == short_id and current_short_clips:
-                    current_short_clips[-1] = rendered_scenes[-1]
+                group = short_groups.setdefault(short_id, [])
+                if merged_with_prev and prev_short_id == short_id and group:
+                    group[-1] = rendered_scenes[-1]
                 else:
-                    current_short_clips.append(scene_mp4)
+                    group.append(scene_mp4)
             elif scene.get("create_short", False):
                 short_mp4 = shorts_dir / f"{scene_id}_short.mp4"
                 export_vertical_short(scene_mp4, short_mp4, fps)
@@ -1048,7 +1023,18 @@ def build_episode(storyboard_path: Path) -> None:
             prev_mp4 = scene_mp4
             prev_short_id = short_id
 
-        flush_short_group()
+        for sid, clips in short_groups.items():
+            short_mp4 = shorts_dir / f"{sid}.mp4"
+            if len(clips) == 1:
+                short_source = clips[0]
+            else:
+                short_source = work_dir / f"short_group_{sid}.mp4"
+                print(
+                    f"[Short:{sid}] Stitching {len(clips)} tagged scene(s) -> {short_mp4.name}"
+                )
+                concatenate_scenes(clips, work_dir, short_source, fps)
+            export_vertical_short(short_source, short_mp4, fps)
+
         concatenate_scenes(rendered_scenes, work_dir, final_mp4, fps)
 
     print(f"Done! Final episode: {final_mp4}")

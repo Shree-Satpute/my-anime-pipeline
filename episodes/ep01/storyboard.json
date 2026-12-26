@@ -94,7 +94,8 @@
           "voice": "en-US-GuyNeural",
           "text": "Keep your voice down. You'll scare it away."
         }
-      ]
+      ],
+      "short_id": "short_01"
     },
     {
       "id": "s1_p008",
@@ -109,7 +110,8 @@
           "voice": "en-US-GuyNeural",
           "text": "Wait! It's moving!"
         }
-      ]
+      ],
+      "short_id": "short_01"
     },
     {
       "id": "s1_p009",
@@ -118,7 +120,8 @@
       "panel_file": "episodes/ep01/panels/panel_009.png",
       "character_ref": "assets/characters/roger.png",
       "bgm": "mystery",
-      "duration": 2.2
+      "duration": 2.2,
+      "short_id": "short_01"
     },
     {
       "id": "s1_p010",
@@ -127,7 +130,8 @@
       "panel_file": "episodes/ep01/panels/panel_010.png",
       "character_ref": "assets/characters/roger.png",
       "bgm": "mystery",
-      "duration": 2.2
+      "duration": 2.2,
+      "short_id": "short_01"
     },
     {
       "id": "s1_p011",
@@ -136,7 +140,8 @@
       "panel_file": "episodes/ep01/panels/panel_011.png",
       "character_ref": "assets/characters/roger.png",
       "bgm": "mystery",
-      "duration": 1.6
+      "duration": 1.6,
+      "short_id": "short_01"
     },
     {
       "id": "s1_f01",
@@ -149,7 +154,8 @@
       "prompt": "Roger fires a tranquilizer dart forward through leaves, 2D anime style, smooth motion, no morphing",
       "bgm": "mystery",
       "sfx": "whoosh",
-      "motion_prompt": "Roger fires a tranquilizer dart forward through leaves, 2D anime style, smooth motion, no morphing"
+      "motion_prompt": "Roger fires a tranquilizer dart forward through leaves, 2D anime style, smooth motion, no morphing",
+      "short_id": "short_01"
     },
     {
       "id": "s1_p012",
@@ -159,7 +165,8 @@
       "character_ref": null,
       "bgm": "mystery",
       "duration": 2.2,
-      "sfx": "impact_boom"
+      "sfx": "impact_boom",
+      "short_id": "short_01"
     },
     {
       "id": "s1_p013",
@@ -179,7 +186,8 @@
           "voice": "en-US-GuyNeural",
           "text": "Someone's here!"
         }
-      ]
+      ],
+      "short_id": "short_01"
     },
     {
       "id": "s1_f02",
@@ -192,7 +200,8 @@
       "prompt": "Startled poacher staggers backward gripping his shoulder, 2D anime style, smooth motion, no morphing",
       "bgm": "mystery",
       "sfx": "whoosh",
-      "motion_prompt": "Startled poacher staggers backward gripping his shoulder, 2D anime style, smooth motion, no morphing"
+      "motion_prompt": "Startled poacher staggers backward gripping his shoulder, 2D anime style, smooth motion, no morphing",
+      "short_id": "short_01"
     },
     {
       "id": "s1_p014",
@@ -217,7 +226,8 @@
           "voice": "en-US-GuyNeural",
           "text": "I said move!"
         }
-      ]
+      ],
+      "short_id": "short_01"
     },
     {
       "id": "s1_p015",
@@ -226,7 +236,8 @@
       "panel_file": "episodes/ep01/panels/panel_015.png",
       "character_ref": "assets/characters/roger.png",
       "bgm": "emotional",
-      "duration": 2.2
+      "duration": 2.2,
+      "short_id": "short_01"
     },
     {
       "id": "s1_p016",
@@ -243,7 +254,8 @@
           "rate": "-3%",
           "pitch": "-2Hz"
         }
-      ]
+      ],
+      "short_id": "short_01"
     },
     {
       "id": "s2_p017",
@@ -261,7 +273,8 @@
       "panel_file": "episodes/ep01/panels/panel_018.png",
       "character_ref": null,
       "bgm": "mystery",
-      "duration": 2.2
+      "duration": 2.2,
+      "short_id": "short_02"
     },
     {
       "id": "s2_f03",
@@ -274,7 +287,8 @@
       "prompt": "Bright fiery light streaks rapidly across night sky, 2D anime style, smooth motion, no morphing",
       "bgm": "mystery",
       "sfx": "whoosh",
-      "motion_prompt": "Bright fiery light streaks rapidly across night sky, 2D anime style, smooth motion, no morphing"
+      "motion_prompt": "Bright fiery light streaks rapidly across night sky, 2D anime style, smooth motion, no morphing",
+      "short_id": "short_02"
     },
     {
       "id": "s2_p019",
@@ -292,7 +306,8 @@
       "panel_file": "episodes/ep01/panels/panel_020.png",
       "character_ref": null,
       "bgm": "mystery",
-      "duration": 2.2
+      "duration": 2.2,
+      "short_id": "short_02"
     },
     {
       "id": "s2_p021",
@@ -314,7 +329,8 @@
       "prompt": "Distant flash illuminates trees as startled birds scatter, 2D anime style, smooth motion, no morphing",
       "bgm": "mystery",
       "sfx": "impact_boom",
-      "motion_prompt": "Distant flash illuminates trees as startled birds scatter, 2D anime style, smooth motion, no morphing"
+      "motion_prompt": "Distant flash illuminates trees as startled birds scatter, 2D anime style, smooth motion, no morphing",
+      "short_id": "short_02"
     },
     {
       "id": "s2_p022",
@@ -324,7 +340,8 @@
       "character_ref": null,
       "bgm": "mystery",
       "duration": 2.2,
-      "sfx": "impact_boom"
+      "sfx": "impact_boom",
+      "short_id": "short_02"
     },
     {
       "id": "s2_p023",
@@ -334,7 +351,8 @@
       "character_ref": null,
       "bgm": "mystery",
       "duration": 2.2,
-      "sfx": "impact_boom"
+      "sfx": "impact_boom",
+      "short_id": "short_02"
     },
     {
       "id": "s2_p024",
@@ -713,7 +731,8 @@
       "character_ref": "assets/characters/roger.png",
       "bgm": "mystery",
       "duration": 2.2,
-      "sfx": "alien_hum"
+      "sfx": "alien_hum",
+      "short_id": "short_02"
     },
     {
       "id": "s4_f06",
@@ -726,7 +745,8 @@
       "prompt": "Pale smoke drifts slowly across the forest crater, 2D anime style, smooth motion, no morphing",
       "bgm": "mystery",
       "sfx": "alien_hum",
-      "motion_prompt": "Pale smoke drifts slowly across the forest crater, 2D anime style, smooth motion, no morphing"
+      "motion_prompt": "Pale smoke drifts slowly across the forest crater, 2D anime style, smooth motion, no morphing",
+      "short_id": "short_02"
     },
     {
       "id": "s4_p059",
@@ -736,7 +756,8 @@
       "character_ref": "assets/characters/roger.png",
       "bgm": "mystery",
       "duration": 2.2,
-      "sfx": "impact_boom"
+      "sfx": "impact_boom",
+      "short_id": "short_02"
     },
     {
       "id": "s4_p060",
@@ -746,7 +767,8 @@
       "character_ref": "assets/characters/roger.png",
       "bgm": "mystery",
       "duration": 2.2,
-      "sfx": "alien_hum"
+      "sfx": "alien_hum",
+      "short_id": "short_02"
     },
     {
       "id": "s4_p061",
@@ -763,7 +785,8 @@
           "rate": "-3%",
           "pitch": "-1Hz"
         }
-      ]
+      ],
+      "short_id": "short_02"
     },
     {
       "id": "s4_p062",
@@ -773,7 +796,8 @@
       "character_ref": null,
       "bgm": null,
       "duration": 2.2,
-      "sfx": "alien_hum"
+      "sfx": "alien_hum",
+      "short_id": "short_02"
     },
     {
       "id": "s4_p063",
@@ -797,7 +821,8 @@
           "rate": "-4%",
           "pitch": "-2Hz"
         }
-      ]
+      ],
+      "short_id": "short_02"
     },
     {
       "id": "s4_p064",
@@ -1511,7 +1536,8 @@
       "character_ref": null,
       "bgm": "mystery",
       "duration": 2.2,
-      "sfx": "alien_hum"
+      "sfx": "alien_hum",
+      "short_id": "short_03"
     },
     {
       "id": "s8_p115",
@@ -1520,7 +1546,8 @@
       "panel_file": "episodes/ep01/panels/panel_115.png",
       "character_ref": null,
       "bgm": "mystery",
-      "duration": 2.2
+      "duration": 2.2,
+      "short_id": "short_03"
     },
     {
       "id": "s8_p116",
@@ -1537,7 +1564,8 @@
           "rate": "+8%",
           "pitch": "+3Hz"
         }
-      ]
+      ],
+      "short_id": "short_03"
     },
     {
       "id": "s8_f08",
@@ -1560,7 +1588,8 @@
       "character_ref": "assets/characters/toby.png",
       "bgm": "action_ost",
       "duration": 2.2,
-      "sfx": "impact_boom"
+      "sfx": "impact_boom",
+      "short_id": "short_03"
     },
     {
       "id": "s8_f09",
@@ -1573,7 +1602,8 @@
       "prompt": "Shadowy creature lunges behind fleeing Toby in darkness, 2D anime style, smooth motion, no morphing",
       "bgm": "action_ost",
       "sfx": "whoosh",
-      "motion_prompt": "Shadowy creature lunges behind fleeing Toby in darkness, 2D anime style, smooth motion, no morphing"
+      "motion_prompt": "Shadowy creature lunges behind fleeing Toby in darkness, 2D anime style, smooth motion, no morphing",
+      "short_id": "short_03"
     },
     {
       "id": "s8_p118",
@@ -1582,7 +1612,7 @@
       "panel_file": "episodes/ep01/panels/panel_118.png",
       "character_ref": "assets/characters/toby.png",
       "bgm": "action_ost",
-      "duration": 2.2
+      "duration": 1.2
     },
     {
       "id": "s8_f10",
@@ -1604,7 +1634,8 @@
       "panel_file": "episodes/ep01/panels/panel_119.png",
       "character_ref": "assets/characters/toby.png",
       "bgm": "action_ost",
-      "duration": 2.2
+      "duration": 1.2,
+      "short_id": "short_03"
     },
     {
       "id": "s8_f11",
@@ -1617,7 +1648,8 @@
       "prompt": "Toby flees fast as creature chases closely behind, 2D anime style, smooth motion, no morphing",
       "bgm": "action_ost",
       "sfx": "whoosh",
-      "motion_prompt": "Toby flees fast as creature chases closely behind, 2D anime style, smooth motion, no morphing"
+      "motion_prompt": "Toby flees fast as creature chases closely behind, 2D anime style, smooth motion, no morphing",
+      "short_id": "short_03"
     },
     {
       "id": "s8_p120",
@@ -1626,7 +1658,8 @@
       "panel_file": "episodes/ep01/panels/panel_120.png",
       "character_ref": "assets/characters/toby.png",
       "bgm": "action_ost",
-      "duration": 2.2
+      "duration": 1.2,
+      "short_id": "short_03"
     },
     {
       "id": "s8_f12",
@@ -1647,7 +1680,8 @@
       "panel_file": "episodes/ep01/panels/panel_121.png",
       "character_ref": "assets/characters/toby.png",
       "bgm": "action_ost",
-      "duration": 2.2
+      "duration": 1.2,
+      "short_id": "short_03"
     },
     {
       "id": "s8_f13",
@@ -1660,7 +1694,8 @@
       "prompt": "Toby runs glancing back as glowing-eyed creature pursues, 2D anime style, smooth motion, no morphing",
       "bgm": "action_ost",
       "sfx": "whoosh",
-      "motion_prompt": "Toby runs glancing back as glowing-eyed creature pursues, 2D anime style, smooth motion, no morphing"
+      "motion_prompt": "Toby runs glancing back as glowing-eyed creature pursues, 2D anime style, smooth motion, no morphing",
+      "short_id": "short_03"
     },
     {
       "id": "s8_p122",
@@ -1669,7 +1704,8 @@
       "panel_file": "episodes/ep01/panels/panel_122.png",
       "character_ref": "assets/characters/toby.png",
       "bgm": "action_ost",
-      "duration": 2.2
+      "duration": 1.2,
+      "short_id": "short_03"
     },
     {
       "id": "s8_p123",
@@ -1678,8 +1714,7 @@
       "panel_file": "episodes/ep01/panels/panel_123.png",
       "character_ref": "assets/characters/toby.png",
       "bgm": "action_ost",
-      "duration": 1.0,
-      "short_id": "short_01"
+      "duration": 1.0
     },
     {
       "id": "s8_f14",
@@ -1692,7 +1727,6 @@
       "prompt": "Toby races down trail shining shaking flashlight, 2D anime style, smooth motion, no morphing",
       "bgm": "action_ost",
       "sfx": "whoosh",
-      "short_id": "short_01",
       "motion_prompt": "Toby races down trail shining shaking flashlight, 2D anime style, smooth motion, no morphing"
     },
     {
@@ -1711,7 +1745,7 @@
           "pitch": "+6Hz"
         }
       ],
-      "short_id": "short_01"
+      "short_id": "short_03"
     },
     {
       "id": "s8_p125",
@@ -1721,7 +1755,7 @@
       "character_ref": "assets/characters/toby.png",
       "bgm": "action_ost",
       "duration": 0.8,
-      "short_id": "short_01"
+      "short_id": "short_03"
     },
     {
       "id": "s8_f15",
@@ -1734,8 +1768,8 @@
       "prompt": "Toby slides backward on leaves across forest floor, 2D anime style, smooth motion, no morphing",
       "bgm": "action_ost",
       "sfx": "impact_boom",
-      "short_id": "short_01",
-      "motion_prompt": "Toby slides backward on leaves across forest floor, 2D anime style, smooth motion, no morphing"
+      "motion_prompt": "Toby slides backward on leaves across forest floor, 2D anime style, smooth motion, no morphing",
+      "short_id": "short_03"
     },
     {
       "id": "s8_p126",
@@ -1745,7 +1779,7 @@
       "character_ref": "assets/characters/toby.png",
       "bgm": "action_ost",
       "duration": 2.0,
-      "short_id": "short_01"
+      "short_id": "short_03"
     },
     {
       "id": "s8_p127",
@@ -1756,7 +1790,7 @@
       "bgm": "action_ost",
       "duration": 1.8,
       "sfx": "impact_boom",
-      "short_id": "short_01"
+      "short_id": "short_03"
     },
     {
       "id": "s8_p128",
@@ -1766,8 +1800,7 @@
       "character_ref": "assets/characters/toby.png",
       "bgm": "action_ost",
       "duration": 2.2,
-      "sfx": "alien_hum",
-      "short_id": "short_01"
+      "sfx": "alien_hum"
     },
     {
       "id": "s9_p129",
@@ -1777,7 +1810,8 @@
       "character_ref": "assets/characters/toby.png",
       "bgm": null,
       "duration": 2.2,
-      "sfx": "alien_hum"
+      "sfx": "alien_hum",
+      "short_id": "short_04"
     },
     {
       "id": "s9_p130",
@@ -1786,7 +1820,8 @@
       "panel_file": "episodes/ep01/panels/panel_130.png",
       "character_ref": "assets/characters/toby.png",
       "bgm": null,
-      "duration": 2.2
+      "duration": 2.2,
+      "short_id": "short_04"
     },
     {
       "id": "s9_p131",
@@ -1796,7 +1831,8 @@
       "character_ref": null,
       "bgm": null,
       "duration": 2.2,
-      "sfx": "alien_hum"
+      "sfx": "alien_hum",
+      "short_id": "short_04"
     },
     {
       "id": "s9_p132",
@@ -1807,7 +1843,7 @@
       "bgm": null,
       "duration": 1.8,
       "sfx": "alien_hum",
-      "short_id": "short_02"
+      "short_id": "short_04"
     },
     {
       "id": "s9_p133",
@@ -1817,7 +1853,7 @@
       "character_ref": "assets/characters/toby.png",
       "bgm": null,
       "duration": 1.6,
-      "short_id": "short_02"
+      "short_id": "short_04"
     },
     {
       "id": "s9_p134",
@@ -1827,7 +1863,7 @@
       "character_ref": null,
       "bgm": null,
       "duration": 0.8,
-      "short_id": "short_02"
+      "short_id": "short_04"
     },
     {
       "id": "s9_f16",
@@ -1840,8 +1876,8 @@
       "prompt": "Camera pans quickly as dart streaks toward creature, 2D anime style, smooth motion, no morphing",
       "bgm": null,
       "sfx": "whoosh",
-      "short_id": "short_02",
-      "motion_prompt": "Camera pans quickly as dart streaks toward creature, 2D anime style, smooth motion, no morphing"
+      "motion_prompt": "Camera pans quickly as dart streaks toward creature, 2D anime style, smooth motion, no morphing",
+      "short_id": "short_04"
     },
     {
       "id": "s9_p135",
@@ -1852,7 +1888,7 @@
       "bgm": null,
       "duration": 2.2,
       "sfx": "impact_boom",
-      "short_id": "short_02"
+      "short_id": "short_04"
     },
     {
       "id": "s9_p136",
@@ -1862,7 +1898,7 @@
       "character_ref": "assets/characters/toby.png",
       "bgm": null,
       "duration": 1.4,
-      "short_id": "short_02"
+      "short_id": "short_04"
     },
     {
       "id": "s9_p137",
@@ -1872,7 +1908,7 @@
       "character_ref": null,
       "bgm": "mystery",
       "duration": 0.8,
-      "short_id": "short_02"
+      "short_id": "short_04"
     },
     {
       "id": "s9_f17",
@@ -1885,8 +1921,8 @@
       "prompt": "Staggering creature loses balance and falls onto leaves, 2D anime style, smooth motion, no morphing",
       "bgm": "mystery",
       "sfx": "impact_boom",
-      "short_id": "short_02",
-      "motion_prompt": "Staggering creature loses balance and falls onto leaves, 2D anime style, smooth motion, no morphing"
+      "motion_prompt": "Staggering creature loses balance and falls onto leaves, 2D anime style, smooth motion, no morphing",
+      "short_id": "short_04"
     },
     {
       "id": "s9_p138",
@@ -1896,7 +1932,7 @@
       "character_ref": "assets/characters/toby.png",
       "bgm": "mystery",
       "duration": 1.6,
-      "short_id": "short_02"
+      "short_id": "short_04"
     },
     {
       "id": "s9_p139",
@@ -1907,7 +1943,7 @@
       "bgm": "mystery",
       "duration": 2.0,
       "sfx": "impact_boom",
-      "short_id": "short_02"
+      "short_id": "short_04"
     },
     {
       "id": "s9_p140",
@@ -1925,7 +1961,7 @@
           "pitch": "-4Hz"
         }
       ],
-      "short_id": "short_02"
+      "short_id": "short_04"
     },
     {
       "id": "s9_f18",
