@@ -26,6 +26,8 @@ DIALOGUE_TAIL_PADDING = 0.2
 ZOOM_TRIGGER_DURATION = 0.6
 ZOOM_TRIGGER_TARGET = 1.25
 FIGHT_TRIM_START = 0.15
+FIGHT_SPEED_PTS_FACTOR = 0.74
+FIGHT_AUDIO_TEMPO = 1.0 / FIGHT_SPEED_PTS_FACTOR
 ZOOM_FIGHT_XFADE_DURATION = 0.2
 
 SHORT_WIDTH = 1080
@@ -535,7 +537,7 @@ def render_fight_scene(
     height: int,
     fps: int,
 ) -> None:
-    """Normalize an animated fight clip MP4, trimming leading static frames."""
+    """Normalize an animated fight clip MP4 at ~1.35x natural anime speed, trimming leading static frames."""
     scene_id = scene["id"]
     clip_name = scene["clip"]
     clip_path = (episode_dir / "fights" / clip_name).resolve()
@@ -545,17 +547,19 @@ def render_fight_scene(
     raw_duration = ffprobe_duration(clip_path)
     requested_trim = float(scene.get("trim_start", FIGHT_TRIM_START))
     effective_trim = requested_trim if (requested_trim > 0 and raw_duration > requested_trim + 0.5) else 0.0
+    scaled_duration = max(0.2, (raw_duration - effective_trim) * FIGHT_SPEED_PTS_FACTOR)
     clip_duration = (
-        float(scene["duration"])
+        min(scaled_duration, float(scene["duration"]))
         if scene.get("duration")
-        else max(0.2, raw_duration - effective_trim)
+        else scaled_duration
     )
     clip_has_audio = has_audio_stream(clip_path)
 
     vf = (
         f"scale={width}:{height}:flags=lanczos:force_original_aspect_ratio=decrease,"
         f"pad={width}:{height}:(ow-iw)/2:(oh-ih)/2:black,"
-        f"fps={fps},setsar=1,format=yuv420p,setpts=PTS-STARTPTS"
+        f"setpts=PTS-STARTPTS,setpts={FIGHT_SPEED_PTS_FACTOR}*PTS,"
+        f"fps={fps},setsar=1,format=yuv420p"
     )
 
     cmd = ["ffmpeg", "-y"]
@@ -564,7 +568,16 @@ def render_fight_scene(
     cmd.extend(["-i", str(clip_path)])
 
     if clip_has_audio:
-        cmd.extend(["-map", "0:v:0", "-map", "0:a:0", "-af", "asetpts=PTS-STARTPTS"])
+        cmd.extend(
+            [
+                "-map",
+                "0:v:0",
+                "-map",
+                "0:a:0",
+                "-af",
+                f"asetpts=PTS-STARTPTS,atempo={FIGHT_AUDIO_TEMPO:.4f}",
+            ]
+        )
     else:
         cmd.extend(
             [
@@ -613,7 +626,8 @@ def render_fight_scene(
 
     print(
         f"[{scene_id}] Rendering fight clip '{clip_name}' "
-        f"(trim_start={effective_trim:.2f}s, dur={clip_duration:.2f}s, audio={clip_has_audio})"
+        f"(trim_start={effective_trim:.2f}s, speed={FIGHT_AUDIO_TEMPO:.2f}x, "
+        f"dur={clip_duration:.2f}s, audio={clip_has_audio})"
     )
     run_cmd(cmd)
 
