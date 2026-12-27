@@ -7,6 +7,7 @@ import argparse
 import asyncio
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -149,19 +150,58 @@ def has_audio_stream(media_path: Path) -> bool:
 
 
 DEFAULT_SILENT_DURATION = 2.2
-LINE_PAUSE_S = 0.16
+LINE_PAUSE_S = 0.25
 TTS_MAX_ATTEMPTS = 6
 TTS_FALLBACK_AFTER_ATTEMPT = 4
 TTS_FALLBACK_VOICE = "en-US-GuyNeural"
 TTS_ALT_FALLBACK_VOICE = "en-US-ChristopherNeural"
 TTS_CACHE_DIR = Path(tempfile.gettempdir()) / "my_anime_pipeline_tts_cache"
+STAGE_DIR_RE = re.compile(r"\s*\([^)]*\)\s*")
 
 
-def _tts_cache_path(text: str, voice: str, rate: str, pitch: str) -> Path:
-    """Return deterministic cache path keyed by text+voice+rate+pitch SHA-256 hash."""
-    key = f"{voice}\x1f{rate}\x1f{pitch}\x1f{text}".encode("utf-8")
+def _strip_stage_directions(text: str) -> str:
+    """Remove parenthetical stage directions like '(into walkie-talkie)' from spoken TTS text."""
+    cleaned = STAGE_DIR_RE.sub(" ", text).strip()
+    return re.sub(r"\s{2,}", " ", cleaned) or text.strip()
+
+
+def _tts_cache_path(
+    text: str,
+    voice: str,
+    rate: str,
+    pitch: str,
+    volume: str = "+0%",
+    audio_filter: str = "",
+) -> Path:
+    """Return deterministic cache path keyed by text+voice+rate+pitch+volume+filter SHA-256 hash."""
+    key = f"{voice}\x1f{rate}\x1f{pitch}\x1f{volume}\x1f{audio_filter}\x1f{text}".encode("utf-8")
     digest = hashlib.sha256(key).hexdigest()
     return TTS_CACHE_DIR / f"{digest}.mp3"
+
+
+def _apply_audio_filter_to_mp3(output_mp3: Path, audio_filter: str) -> None:
+    """Apply optional FFmpeg audio filter (e.g. distant muffled echo) in place."""
+    if audio_filter == "distant_echo":
+        af = "highpass=f=220,lowpass=f=1350,aecho=0.8:0.7:180|340:0.42|0.25,volume=0.85"
+    else:
+        af = audio_filter
+    tmp_mp3 = output_mp3.with_suffix(".filt.mp3")
+    run_cmd(
+        [
+            "ffmpeg",
+            "-y",
+            "-i",
+            str(output_mp3),
+            "-af",
+            af,
+            "-c:a",
+            "libmp3lame",
+            "-b:a",
+            AUDIO_BITRATE,
+            str(tmp_mp3),
+        ]
+    )
+    tmp_mp3.replace(output_mp3)
 
 
 def _save_gtts_fallback(text: str, output_mp3: Path) -> bool:
@@ -181,15 +221,25 @@ async def _synthesize_tts_async(
     output_mp3: Path,
     rate: str = "+0%",
     pitch: str = "+0Hz",
+    volume: str = "+0%",
+    audio_filter: str = "",
 ) -> None:
-    """Synthesize speech with caching, 6-attempt retry/backoff, and fallback voice/gTTS."""
+    """Synthesize speech with caching, prosody modulation, 6-attempt retry/backoff, and fallback voice/gTTS."""
     output_mp3.parent.mkdir(parents=True, exist_ok=True)
     TTS_CACHE_DIR.mkdir(parents=True, exist_ok=True)
-    cache_file = _tts_cache_path(text=text, voice=voice, rate=rate, pitch=pitch)
+    spoken_text = _strip_stage_directions(text)
+    cache_file = _tts_cache_path(
+        text=spoken_text,
+        voice=voice,
+        rate=rate,
+        pitch=pitch,
+        volume=volume,
+        audio_filter=audio_filter,
+    )
 
     if cache_file.is_file() and cache_file.stat().st_size > 0:
         shutil.copy2(cache_file, output_mp3)
-        print(f"  [TTS Cache HIT] {voice} ({len(text)} chars)", flush=True)
+        print(f"  [TTS Cache HIT] {voice} ({len(spoken_text)} chars)", flush=True)
         return
 
     last_exc: Exception | None = None
@@ -199,9 +249,9 @@ async def _synthesize_tts_async(
 
     for attempt in range(1, TTS_MAX_ATTEMPTS + 1):
         if attempt <= TTS_FALLBACK_AFTER_ATTEMPT:
-            cur_voice, cur_rate, cur_pitch = voice, rate, pitch
+            cur_voice, cur_rate, cur_pitch, cur_vol = voice, rate, pitch, volume
         else:
-            cur_voice, cur_rate, cur_pitch = fallback_voice, "+0%", "+0Hz"
+            cur_voice, cur_rate, cur_pitch, cur_vol = fallback_voice, "+0%", "+0Hz", "+0%"
             print(
                 f"  [TTS Fallback] Switching to {cur_voice} (attempt {attempt}/{TTS_MAX_ATTEMPTS})",
                 flush=True,
@@ -211,14 +261,17 @@ async def _synthesize_tts_async(
             if output_mp3.exists():
                 output_mp3.unlink()
             communicate = edge_tts.Communicate(
-                text=text,
+                text=spoken_text,
                 voice=cur_voice,
                 rate=cur_rate,
                 pitch=cur_pitch,
+                volume=cur_vol,
             )
             await communicate.save(str(output_mp3))
             if not output_mp3.is_file() or output_mp3.stat().st_size == 0:
                 raise RuntimeError("edge-tts wrote an empty MP3 file")
+            if audio_filter:
+                _apply_audio_filter_to_mp3(output_mp3, audio_filter)
             # Atomically populate temp cache for instant reuse on retries/repeats.
             tmp_cache = cache_file.with_suffix(".tmp")
             shutil.copy2(output_mp3, tmp_cache)
@@ -244,7 +297,9 @@ async def _synthesize_tts_async(
     # Final fallback: try gTTS if available so a transient Microsoft outage never aborts rendering.
     print("  [TTS Fallback] All edge-tts attempts failed; trying gTTS fallback...", flush=True)
     try:
-        if _save_gtts_fallback(text=text, output_mp3=output_mp3):
+        if _save_gtts_fallback(text=spoken_text, output_mp3=output_mp3):
+            if audio_filter:
+                _apply_audio_filter_to_mp3(output_mp3, audio_filter)
             tmp_cache = cache_file.with_suffix(".tmp")
             shutil.copy2(output_mp3, tmp_cache)
             tmp_cache.replace(cache_file)
@@ -266,11 +321,21 @@ def generate_tts(
     output_mp3: Path,
     rate: str = "+0%",
     pitch: str = "+0Hz",
+    volume: str = "+0%",
+    audio_filter: str = "",
 ) -> float:
-    """Generate an MP3 voiceover with edge-tts (supports rate/pitch) and return duration."""
+    """Generate an MP3 voiceover with edge-tts (rate/pitch/volume + optional filter) and return duration."""
     output_mp3.parent.mkdir(parents=True, exist_ok=True)
     asyncio.run(
-        _synthesize_tts_async(text=text, voice=voice, output_mp3=output_mp3, rate=rate, pitch=pitch)
+        _synthesize_tts_async(
+            text=text,
+            voice=voice,
+            output_mp3=output_mp3,
+            rate=rate,
+            pitch=pitch,
+            volume=volume,
+            audio_filter=audio_filter,
+        )
     )
     return ffprobe_duration(output_mp3)
 
@@ -349,7 +414,7 @@ def write_dialogue_ass(
 
 
 def _extract_dialogue_lines(scene: dict[str, Any]) -> list[dict[str, str]]:
-    """Return normalized list of dialogue line dicts (empty list for silent panels)."""
+    """Return normalized list of dialogue line dicts (supports voice_rate/voice_pitch/voice_volume & audio_filter)."""
     raw_lines = scene.get("dialogue_lines")
     if isinstance(raw_lines, list) and raw_lines:
         lines: list[dict[str, str]] = []
@@ -357,26 +422,32 @@ def _extract_dialogue_lines(scene: dict[str, Any]) -> list[dict[str, str]]:
             text = str(item.get("text") or item.get("dialogue") or "").strip()
             if not text:
                 continue
+            af = str(item.get("audio_filter") or ("distant_echo" if item.get("distant") else "")).strip()
             lines.append(
                 {
                     "speaker": str(item.get("speaker") or "").strip(),
                     "voice": str(item.get("voice") or DEFAULT_VOICE).strip(),
                     "text": text,
-                    "rate": str(item.get("rate") or "+0%").strip(),
-                    "pitch": str(item.get("pitch") or "+0Hz").strip(),
+                    "rate": str(item.get("voice_rate") or item.get("rate") or "+0%").strip(),
+                    "pitch": str(item.get("voice_pitch") or item.get("pitch") or "+0Hz").strip(),
+                    "volume": str(item.get("voice_volume") or item.get("volume") or "+0%").strip(),
+                    "audio_filter": af,
                 }
             )
         return lines
 
     single_text = str(scene.get("dialogue", "")).strip()
     if single_text:
+        af = str(scene.get("audio_filter") or ("distant_echo" if scene.get("distant") else "")).strip()
         return [
             {
                 "speaker": str(scene.get("speaker") or "").strip(),
                 "voice": str(scene.get("voice") or DEFAULT_VOICE).strip(),
                 "text": single_text,
-                "rate": str(scene.get("rate") or "+0%").strip(),
-                "pitch": str(scene.get("pitch") or "+0Hz").strip(),
+                "rate": str(scene.get("voice_rate") or scene.get("rate") or "+0%").strip(),
+                "pitch": str(scene.get("voice_pitch") or scene.get("pitch") or "+0Hz").strip(),
+                "volume": str(scene.get("voice_volume") or scene.get("volume") or "+0%").strip(),
+                "audio_filter": af,
             }
         ]
     return []
@@ -396,13 +467,19 @@ def synthesize_scene_lines(
     if len(lines) == 1:
         line = lines[0]
         audio_mp3 = audio_dir / f"{scene_id}.mp3"
-        print(f"[{scene_id}] TTS ({line['voice']}, rate={line['rate']}, pitch={line['pitch']})")
+        print(
+            f"[{scene_id}] TTS ({line['voice']}, rate={line['rate']}, "
+            f"pitch={line['pitch']}, vol={line['volume']}"
+            f"{', filter=' + line['audio_filter'] if line['audio_filter'] else ''})"
+        )
         dur = generate_tts(
             text=line["text"],
             voice=line["voice"],
             output_mp3=audio_mp3,
             rate=line["rate"],
             pitch=line["pitch"],
+            volume=line["volume"],
+            audio_filter=line["audio_filter"],
         )
         events.append((0.0, dur + DIALOGUE_TAIL_PADDING, line["speaker"] or None, line["text"]))
         return audio_mp3, events, dur
@@ -411,13 +488,19 @@ def synthesize_scene_lines(
     cursor = 0.0
     for i, line in enumerate(lines, start=1):
         part_mp3 = audio_dir / f"{scene_id}_line{i}.mp3"
-        print(f"[{scene_id}:{i}] TTS ({line['voice']}, rate={line['rate']}, pitch={line['pitch']})")
+        print(
+            f"[{scene_id}:{i}] TTS ({line['voice']}, rate={line['rate']}, "
+            f"pitch={line['pitch']}, vol={line['volume']}"
+            f"{', filter=' + line['audio_filter'] if line['audio_filter'] else ''})"
+        )
         dur = generate_tts(
             text=line["text"],
             voice=line["voice"],
             output_mp3=part_mp3,
             rate=line["rate"],
             pitch=line["pitch"],
+            volume=line["volume"],
+            audio_filter=line["audio_filter"],
         )
         part_paths.append(part_mp3)
         end_s = cursor + dur
