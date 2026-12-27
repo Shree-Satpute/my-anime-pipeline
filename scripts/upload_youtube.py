@@ -141,6 +141,17 @@ def parse_args() -> argparse.Namespace:
         default="ep01",
         help="Episode folder name under episodes/ (default: ep01)",
     )
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument(
+        "--only-episode",
+        action="store_true",
+        help="Upload ONLY final_<episode>.mp4 (skip Shorts).",
+    )
+    group.add_argument(
+        "--only-shorts",
+        action="store_true",
+        help="Upload ONLY episodes/<episode>/shorts/short_*.mp4 (skip main episode).",
+    )
     return parser.parse_args()
 
 
@@ -151,51 +162,64 @@ def main() -> int:
     final_mp4 = episode_dir / f"final_{episode_name}.mp4"
     shorts_dir = episode_dir / "shorts"
 
+    do_episode = not args.only_shorts
+    do_shorts = not args.only_episode
+
     episode_title, scenes = load_episode_metadata(episode_dir, episode_name)
     if not scenes:
         print(f"No scenes defined for {episode_name}; skipping YouTube upload.", flush=True)
         return 0
 
-    if not final_mp4.is_file():
+    if do_episode and not final_mp4.is_file():
         raise FileNotFoundError(f"Final episode video not found: {final_mp4}")
+
+    short_files = sorted(shorts_dir.glob("short_*.mp4")) if (do_shorts and shorts_dir.is_dir()) else []
+    if not short_files and do_shorts and shorts_dir.is_dir():
+        short_files = sorted(shorts_dir.glob("*.mp4"))
+
+    if not do_episode and not short_files:
+        print(f"No short MP4 files found in {shorts_dir}; skipping YouTube upload.", flush=True)
+        return 0
 
     youtube = get_youtube_client()
 
-    upload_video(
-        youtube=youtube,
-        video_path=final_mp4,
-        title=episode_title,
-        description=(
-            f"Automated manga-to-anime episode ({episode_name}) by SS Frame Studios.\n\n"
-            "Created with AI-assisted imagery, motion, and voice synthesis."
-        ),
-        tags=["anime", "manga", "SS Frame Studios", episode_name],
-        privacy_status="unlisted",
-    )
-
-    short_files = sorted(shorts_dir.glob("*.mp4")) if shorts_dir.is_dir() else []
-    if not short_files:
-        print(f"No short MP4 files found in {shorts_dir}.", flush=True)
-        return 0
-
-    for short_mp4 in short_files:
-        stem_label = short_mp4.stem.replace("_short", "").replace("_", " ").title()
-        short_title = f"{episode_title} - {stem_label} #Shorts"
-        if len(short_title) > 100:
-            short_title = f"{short_title[:92].rstrip()} #Shorts"
+    if do_episode:
         upload_video(
             youtube=youtube,
-            video_path=short_mp4,
-            title=short_title,
+            video_path=final_mp4,
+            title=episode_title,
             description=(
-                f"Clip from {episode_title} by SS Frame Studios. #Shorts #Anime\n\n"
+                f"Automated manga-to-anime episode ({episode_name}) by SS Frame Studios.\n\n"
                 "Created with AI-assisted imagery, motion, and voice synthesis."
             ),
-            tags=["Shorts", "anime", "manga", "SS Frame Studios", episode_name],
+            tags=["anime", "manga", "SS Frame Studios", episode_name],
             privacy_status="unlisted",
         )
 
-    print(f"Done! Uploaded final episode and {len(short_files)} Short(s).", flush=True)
+    if do_shorts:
+        if not short_files:
+            print(f"No short MP4 files found in {shorts_dir}.", flush=True)
+        for short_mp4 in short_files:
+            stem_label = short_mp4.stem.replace("_short", "").replace("_", " ").title()
+            short_title = f"{episode_title} - {stem_label} #Shorts"
+            if len(short_title) > 100:
+                short_title = f"{short_title[:92].rstrip()} #Shorts"
+            upload_video(
+                youtube=youtube,
+                video_path=short_mp4,
+                title=short_title,
+                description=(
+                    f"Clip from {episode_title} by SS Frame Studios. #Shorts #Anime\n\n"
+                    "Created with AI-assisted imagery, motion, and voice synthesis."
+                ),
+                tags=["Shorts", "anime", "manga", "SS Frame Studios", episode_name],
+                privacy_status="unlisted",
+            )
+
+    print(
+        f"Done! Uploaded main_episode={do_episode}, shorts={len(short_files) if do_shorts else 0}.",
+        flush=True,
+    )
     return 0
 
 
