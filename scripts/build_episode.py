@@ -458,6 +458,7 @@ def synthesize_scene_lines(
     lines: list[dict[str, str]],
     episode_dir: Path,
     work_dir: Path,
+    line_pause_override: float | None = None,
 ) -> tuple[Path, list[tuple[float, float, str | None, str]], float]:
     """Synthesize 1+ dialogue lines into a single scene MP3 and return timed ASS events."""
     audio_dir = (episode_dir / "audio").resolve()
@@ -485,6 +486,7 @@ def synthesize_scene_lines(
         return audio_mp3, events, dur
 
     part_paths: list[Path] = []
+    pause_s = float(line_pause_override) if line_pause_override is not None else LINE_PAUSE_S
     cursor = 0.0
     for i, line in enumerate(lines, start=1):
         part_mp3 = audio_dir / f"{scene_id}_line{i}.mp3"
@@ -505,7 +507,7 @@ def synthesize_scene_lines(
         part_paths.append(part_mp3)
         end_s = cursor + dur
         events.append((cursor, end_s + (0.08 if i < len(lines) else DIALOGUE_TAIL_PADDING), line["speaker"] or None, line["text"]))
-        cursor = end_s + (LINE_PAUSE_S if i < len(lines) else 0.0)
+        cursor = end_s + (pause_s if i < len(lines) else 0.0)
 
     combined_mp3 = audio_dir / f"{scene_id}.mp3"
     cmd = ["ffmpeg", "-y"]
@@ -513,11 +515,11 @@ def synthesize_scene_lines(
     concat_labels: list[str] = []
     for i, part in enumerate(part_paths):
         cmd.extend(["-i", str(part)])
-        delay_ms = round(LINE_PAUSE_S * 1000) if i < len(part_paths) - 1 else 0
+        delay_ms = round(pause_s * 1000) if i < len(part_paths) - 1 else 0
         if delay_ms > 0:
             filter_parts.append(
                 f"[{i}:a]aresample={AUDIO_SAMPLE_RATE},aformat=sample_fmts=fltp:channel_layouts=stereo,"
-                f"apad=pad_dur={LINE_PAUSE_S:.3f}[p{i}]"
+                f"apad=pad_dur={pause_s:.3f}[p{i}]"
             )
         else:
             filter_parts.append(
@@ -607,7 +609,10 @@ def render_dialogue_scene(
         )
 
     if lines:
-        audio_mp3, events, tts_duration = synthesize_scene_lines(scene_id, lines, episode_dir, work_dir)
+        line_pause_opt = float(scene["line_pause"]) if scene.get("line_pause") is not None else None
+        audio_mp3, events, tts_duration = synthesize_scene_lines(
+            scene_id, lines, episode_dir, work_dir, line_pause_override=line_pause_opt
+        )
         scene_duration = max(float(scene.get("min_duration", 0.0)), tts_duration + DIALOGUE_TAIL_PADDING)
         ass_filename = f"{scene_id}.ass"
         write_timed_dialogue_ass(work_dir / ass_filename, events, width, height)
@@ -682,9 +687,55 @@ def render_zoom_trigger_scene(
     render_dialogue_scene(cut_scene, episode_dir, work_dir, output_mp4, width, height, fps)
 
 
+def detect_video_crop_filter(
+    clip_path: Path,
+    work_dir: Path,
+    scene_id: str,
+    seek_s: float = 0.0,
+) -> str:
+    """Detect baked-in black letterbox/pillarbox bars in a video clip and return an FFmpeg crop= filter."""
+    probe_png = work_dir / f"vprobe_{scene_id}.png"
+    cmd = ["ffmpeg", "-y"]
+    if seek_s > 0:
+        cmd.extend(["-ss", f"{seek_s:.3f}"])
+    cmd.extend(["-i", str(clip_path), "-frames:v", "1", str(probe_png)])
+    try:
+        run_cmd(cmd)
+        if not probe_png.is_file():
+            return ""
+        with Image.open(probe_png) as im:
+            arr = np.asarray(im.convert("RGB"))
+        h, w = arr.shape[:2]
+        mask_rows = np.mean(np.max(arr, axis=2) > 14, axis=1) > 0.05
+        mask_cols = np.mean(np.max(arr, axis=2) > 14, axis=0) > 0.05
+        ys = np.where(mask_rows)[0]
+        xs = np.where(mask_cols)[0]
+        if len(ys) < 40 or len(xs) < 40:
+            return ""
+        top, bot = int(ys[0]), h - 1 - int(ys[-1])
+        left, right = int(xs[0]), w - 1 - int(xs[-1])
+        if max(top, bot, left, right) < 8:
+            return ""
+        inset = 2
+        x0 = min(w - 2, int(xs[0]) + (inset if left >= 8 else 0))
+        y0 = min(h - 2, int(ys[0]) + (inset if top >= 8 else 0))
+        cw = max(2, int(xs[-1]) + 1 - (inset if right >= 8 else 0) - x0)
+        ch = max(2, int(ys[-1]) + 1 - (inset if bot >= 8 else 0) - y0)
+        return f"crop={cw}:{ch}:{x0}:{y0},"
+    except Exception:
+        return ""
+    finally:
+        if probe_png.exists():
+            try:
+                probe_png.unlink()
+            except OSError:
+                pass
+
+
 def render_fight_scene(
     scene: dict[str, Any],
     episode_dir: Path,
+    work_dir: Path,
     output_mp4: Path,
     width: int,
     height: int,
@@ -711,7 +762,15 @@ def render_fight_scene(
     )
     clip_has_audio = has_audio_stream(clip_path)
 
+    explicit_crop = str(scene.get("crop") or "").strip()
+    crop_prefix = (
+        f"crop={explicit_crop},"
+        if explicit_crop
+        else detect_video_crop_filter(clip_path, work_dir, scene_id, seek_s=effective_trim)
+    )
+
     vf = (
+        f"{crop_prefix}"
         f"scale={width}:{height}:flags=lanczos:force_original_aspect_ratio=increase,"
         f"crop={width}:{height},"
         f"setpts=PTS-STARTPTS,setpts={FIGHT_SPEED_PTS_FACTOR}*PTS,"
@@ -1281,7 +1340,7 @@ def build_episode(storyboard_path: Path) -> None:
             elif scene_type == "zoom_trigger":
                 render_zoom_trigger_scene(scene, episode_dir, work_dir, raw_scene_mp4, width, height, fps)
             elif scene_type == "fight":
-                render_fight_scene(scene, episode_dir, raw_scene_mp4, width, height, fps)
+                render_fight_scene(scene, episode_dir, work_dir, raw_scene_mp4, width, height, fps)
             else:
                 raise ValueError(f"Unsupported scene type '{scene_type}' in scene '{scene_id}'.")
 
