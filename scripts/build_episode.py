@@ -732,6 +732,146 @@ def detect_video_crop_filter(
                 pass
 
 
+def _resolve_scene_clip_path(scene: dict[str, Any], episode_dir: Path) -> tuple[Path | None, bool]:
+    """Resolve pre-generated clip path -> (path, is_full_motion_clip_file).
+
+    Priority:
+      1. scene['clip_file'] -> episodes/<ep>/clips/<name> (or repo-relative path)
+      2. scene['fight_file'] / scene['clip'] -> episodes/<ep>/fights/<name> (or clips/)
+    """
+    raw_cf = scene.get("clip_file")
+    if raw_cf:
+        ref = str(raw_cf).strip()
+        for cand in (episode_dir / "clips" / ref, episode_dir / ref, REPO_ROOT / ref, Path(ref)):
+            if cand.is_file():
+                return cand.resolve(), True
+
+    raw_legacy = scene.get("fight_file") or scene.get("clip")
+    if raw_legacy:
+        ref = str(raw_legacy).strip()
+        for cand in (episode_dir / "fights" / ref, episode_dir / "clips" / ref, REPO_ROOT / ref, Path(ref)):
+            if cand.is_file():
+                return cand.resolve(), False
+
+    return None, False
+
+
+def render_clip_with_optional_dialogue(
+    scene: dict[str, Any],
+    clip_path: Path,
+    episode_dir: Path,
+    work_dir: Path,
+    output_mp4: Path,
+    width: int,
+    height: int,
+    fps: int,
+    is_action: bool,
+) -> None:
+    """Render a full-motion clip_file cleanly (exact audio-matched duration on dialogue, 1.35x on action)."""
+    scene_id = scene["id"]
+    lines = _extract_dialogue_lines(scene)
+    raw_duration = ffprobe_duration(clip_path)
+    requested_trim = max(0.0, float(scene.get("trim_start", 0.0)))
+    effective_trim = requested_trim if requested_trim < max(0.0, raw_duration - 0.25) else 0.0
+
+    explicit_crop = str(scene.get("crop") or "").strip()
+    crop_prefix = (
+        f"crop={explicit_crop},"
+        if explicit_crop
+        else detect_video_crop_filter(clip_path, work_dir, scene_id, seek_s=effective_trim)
+    )
+    framing = (
+        f"{crop_prefix}"
+        f"scale={width}:{height}:flags=lanczos:force_original_aspect_ratio=increase,"
+        f"crop={width}:{height}"
+    )
+
+    if lines:
+        # Dialogue clip_file: exact audio-matched duration at natural 1.0x speed + bottom-center subtitles.
+        line_pause_opt = float(scene["line_pause"]) if scene.get("line_pause") is not None else None
+        audio_mp3, events, tts_duration = synthesize_scene_lines(
+            scene_id, lines, episode_dir, work_dir, line_pause_override=line_pause_opt
+        )
+        scene_duration = max(float(scene.get("min_duration", 0.0)), tts_duration + DIALOGUE_TAIL_PADDING)
+        ass_filename = f"{scene_id}.ass"
+        write_timed_dialogue_ass(work_dir / ass_filename, events, width, height)
+        vf = f"{framing},fps={fps},ass={ass_filename},setsar=1,format=yuv420p,setpts=PTS-STARTPTS"
+
+        cmd = ["ffmpeg", "-y", "-stream_loop", "-1"]
+        if effective_trim > 0:
+            cmd.extend(["-ss", f"{effective_trim:.3f}"])
+        cmd.extend(
+            [
+                "-i", str(clip_path),
+                "-i", str(audio_mp3),
+                "-map", "0:v:0",
+                "-map", "1:a:0",
+                "-vf", vf,
+                "-af", "apad,asetpts=PTS-STARTPTS",
+                "-t", f"{scene_duration:.3f}",
+                "-r", str(fps),
+                "-c:v", "libx264", "-crf", "18", "-preset", "slow", "-pix_fmt", "yuv420p",
+                "-c:a", "aac", "-b:a", AUDIO_BITRATE,
+                "-ar", str(AUDIO_SAMPLE_RATE), "-ac", str(AUDIO_CHANNELS),
+                "-movflags", "+faststart",
+                str(output_mp4.resolve()),
+            ]
+        )
+        print(f"[{scene_id}] Rendering dialogue clip_file '{clip_path.name}' ({scene_duration:.2f}s, 1.0x)")
+        run_cmd(cmd, cwd=work_dir)
+        return
+
+    # Silent / action clip_file: 1.35x natural anime speed on action, 1.0x on calm/environment clips.
+    speed_factor = FIGHT_SPEED_PTS_FACTOR if is_action else 1.0
+    raw_end = float(scene["trim_end"]) if scene.get("trim_end") is not None else raw_duration
+    effective_end = min(raw_duration, max(effective_trim + 0.25, raw_end))
+    active_raw_dur = max(0.2, effective_end - effective_trim)
+    scaled_duration = max(0.2, active_raw_dur * speed_factor)
+    clip_duration = min(scaled_duration, float(scene["duration"])) if scene.get("duration") else scaled_duration
+    clip_has_audio = has_audio_stream(clip_path)
+
+    vf = (
+        f"{framing},"
+        f"setpts=PTS-STARTPTS,setpts={speed_factor}*PTS,"
+        f"fps={fps},setsar=1,format=yuv420p"
+    )
+    cmd = ["ffmpeg", "-y"]
+    if effective_trim > 0:
+        cmd.extend(["-ss", f"{effective_trim:.3f}"])
+    if effective_end < raw_duration - 0.01:
+        cmd.extend(["-to", f"{effective_end:.3f}"])
+    cmd.extend(["-i", str(clip_path)])
+
+    if clip_has_audio:
+        af = f"asetpts=PTS-STARTPTS,atempo={1.0 / speed_factor:.4f}" if is_action else "asetpts=PTS-STARTPTS"
+        cmd.extend(["-map", "0:v:0", "-map", "0:a:0", "-af", af])
+    else:
+        cmd.extend(
+            [
+                "-f", "lavfi", "-i", f"anullsrc=channel_layout=stereo:sample_rate={AUDIO_SAMPLE_RATE}",
+                "-map", "0:v:0", "-map", "1:a:0", "-af", "asetpts=PTS-STARTPTS",
+            ]
+        )
+
+    cmd.extend(
+        [
+            "-vf", vf,
+            "-t", f"{clip_duration:.3f}",
+            "-r", str(fps),
+            "-c:v", "libx264", "-crf", "18", "-preset", "slow", "-pix_fmt", "yuv420p",
+            "-c:a", "aac", "-b:a", AUDIO_BITRATE,
+            "-ar", str(AUDIO_SAMPLE_RATE), "-ac", str(AUDIO_CHANNELS),
+            "-movflags", "+faststart",
+            str(output_mp4.resolve()),
+        ]
+    )
+    print(
+        f"[{scene_id}] Rendering clip_file '{clip_path.name}' "
+        f"(speed={1.0 / speed_factor:.2f}x, dur={clip_duration:.2f}s, action={is_action})"
+    )
+    run_cmd(cmd, cwd=work_dir)
+
+
 def render_fight_scene(
     scene: dict[str, Any],
     episode_dir: Path,
@@ -1335,7 +1475,13 @@ def build_episode(storyboard_path: Path) -> None:
             short_id = str(raw_short_id).strip() if raw_short_id else None
             raw_scene_mp4 = work_dir / f"{idx:03d}_{scene_id}.mp4"
 
-            if scene_type in ("dialogue", "static"):
+            clip_override, is_clip_file = _resolve_scene_clip_path(scene, episode_dir)
+            if is_clip_file and clip_override is not None:
+                is_action = scene_type in ("fight", "action", "chase") or bool(scene.get("is_action", False))
+                render_clip_with_optional_dialogue(
+                    scene, clip_override, episode_dir, work_dir, raw_scene_mp4, width, height, fps, is_action=is_action
+                )
+            elif scene_type in ("dialogue", "static"):
                 render_dialogue_scene(scene, episode_dir, work_dir, raw_scene_mp4, width, height, fps)
             elif scene_type == "zoom_trigger":
                 render_zoom_trigger_scene(scene, episode_dir, work_dir, raw_scene_mp4, width, height, fps)
