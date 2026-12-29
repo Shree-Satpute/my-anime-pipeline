@@ -8,13 +8,13 @@
   },
   "fps": 30,
   "voices": {
-    "Roger": "en-US-ChristopherNeural",
-    "Friend 1": "en-US-AndrewNeural",
-    "Friend 2": "en-US-BrianNeural",
-    "Toby": "en-US-SteffanNeural",
-    "Poacher 1": "en-US-GuyNeural",
-    "Poacher 2": "en-US-EricNeural",
-    "Poacher 3": "en-US-GuyNeural"
+    "Roger": "am_onyx",
+    "Toby": "am_puck",
+    "Friend 1": "am_michael",
+    "Friend 2": "bm_george",
+    "Poacher 1": "am_eric",
+    "Poacher 2": "bm_daniel",
+    "Poacher 3": "am_eric"
   },
   "scenes": [
     {
@@ -111,14 +111,11 @@
       "dialogue_lines": [
         {
           "speaker": "Poacher 1",
-          "voice": "en-US-GuyNeural",
+          "voice": "am_eric",
           "text": "There. That's the one we've been following.",
-          "voice_rate": "-6%",
-          "voice_pitch": "-3Hz",
           "voice_volume": "-15%",
-          "rate": "-6%",
-          "pitch": "-3Hz",
-          "volume": "-15%"
+          "volume": "-15%",
+          "speed": 0.95
         }
       ],
       "short_id": "short_01",
@@ -137,36 +134,27 @@
       "dialogue_lines": [
         {
           "speaker": "Poacher 2",
-          "voice": "en-US-EricNeural",
+          "voice": "bm_daniel",
           "text": "Finally. Let's get this over with.",
-          "voice_rate": "-6%",
-          "voice_pitch": "-3Hz",
           "voice_volume": "-15%",
-          "rate": "-6%",
-          "pitch": "-3Hz",
-          "volume": "-15%"
+          "volume": "-15%",
+          "speed": 0.95
         },
         {
           "speaker": "Poacher 3",
-          "voice": "en-US-GuyNeural",
+          "voice": "am_eric",
           "text": "Keep your voice down. You'll scare it away.",
-          "voice_rate": "-6%",
-          "voice_pitch": "-3Hz",
           "voice_volume": "-15%",
-          "rate": "-6%",
-          "pitch": "-3Hz",
-          "volume": "-15%"
+          "volume": "-15%",
+          "speed": 0.95
         },
         {
           "speaker": "Poacher 1",
-          "voice": "en-US-GuyNeural",
+          "voice": "am_eric",
           "text": "Wait! It's moving!",
-          "voice_rate": "+15%",
-          "voice_pitch": "+5Hz",
           "voice_volume": "+10%",
-          "rate": "+15%",
-          "pitch": "+5Hz",
-          "volume": "+10%"
+          "volume": "+10%",
+          "speed": 1.15
         }
       ],
       "short_id": "short_01",
@@ -250,25 +238,19 @@
       "dialogue_lines": [
         {
           "speaker": "Poacher 2",
-          "voice": "en-US-EricNeural",
+          "voice": "bm_daniel",
           "text": "What the hell?!",
-          "voice_rate": "+15%",
-          "voice_pitch": "+5Hz",
           "voice_volume": "+10%",
-          "rate": "+15%",
-          "pitch": "+5Hz",
-          "volume": "+10%"
+          "volume": "+10%",
+          "speed": 1.15
         },
         {
           "speaker": "Poacher 3",
-          "voice": "en-US-GuyNeural",
+          "voice": "am_eric",
           "text": "Someone's here!",
-          "voice_rate": "+15%",
-          "voice_pitch": "+5Hz",
           "voice_volume": "+10%",
-          "rate": "+15%",
-          "pitch": "+5Hz",
-          "volume": "+10%"
+          "volume": "+10%",
+          "speed": 1.15
         }
       ],
       "short_id": "short_01",
@@ -308,36 +290,27 @@
       "dialogue_lines": [
         {
           "speaker": "Poacher 1",
-          "voice": "en-US-GuyNeural",
+          "voice": "am_eric",
           "text": "Forget it! We're leaving!",
-          "voice_rate": "+15%",
-          "voice_pitch": "+5Hz",
           "voice_volume": "+10%",
-          "rate": "+15%",
-          "pitch": "+5Hz",
-          "volume": "+10%"
+          "volume": "+10%",
+          "speed": 1.15
         },
         {
           "speaker": "Poacher 2",
-          "voice": "en-US-EricNeural",
+          "voice": "bm_daniel",
           "text": "But who fired those?",
-          "voice_rate": "+15%",
-          "voice_pitch": "+5Hz",
           "voice_volume": "+10%",
-          "rate": "+15%",
-          "pitch": "+5Hz",
-          "volume": "+10%"
+          "volume": "+10%",
+          "speed": 1.15
         },
         {
           "speaker": "Poacher 1",
-          "voice": "en-US-GuyNeural",
+          "voice": "am_eric",
           "text": "I said move!",
-          "voice_rate": "+15%",
-          "voice_pitch": "+5Hz",
           "voice_volume": "+10%",
-          "rate": "+15%",
-          "pitch": "+5Hz",
-          "volume": "+10%"
+          "volume": "+10%",
+          "speed": 1.15
         }
       ],
       "short_id": "short_01",
@@ -372,14 +345,11 @@
       "dialogue_lines": [
         {
           "speaker": "Roger",
-          "voice": "en-US-ChristopherNeural",
+          "voice": "am_onyx",
           "text": "At least someone's going home safe tonight.",
-          "rate": "-6%",
-          "pitch": "-4Hz",
-          "voice_rate": "-6%",
-          "voice_pitch": "-4Hz",
           "voice_volume": "+0%",
-          "volume": "+0%"
+          "volume": "+0%",
+          "speed": 0.92
         }
       ],
       "short_id": "short_01",
@@ -661,14 +631,11 @@
       "dialogue_lines": [
         {
           "speaker": "Roger",
-          "voice": "en-US-ChristopherNeural",
+          "voice": "am_onyx",
           "text": "There. That should do it.",
-          "voice_rate": "-6%",
-          "voice_pitch": "-4Hz",
           "voice_volume": "+0%",
-          "rate": "-6%",
-          "pitch": "-4Hz",
-          "volume": "+0%"
+          "volume": "+0%",
+          "speed": 0.92
         }
       ],
       "ambience": "cabin_room",
@@ -732,14 +699,11 @@
       "dialogue_lines": [
         {
           "speaker": "Roger",
-          "voice": "en-US-ChristopherNeural",
+          "voice": "am_onyx",
           "text": "What was that?",
-          "rate": "+4%",
-          "pitch": "-2Hz",
-          "voice_rate": "+4%",
-          "voice_pitch": "-2Hz",
           "voice_volume": "+5%",
-          "volume": "+5%"
+          "volume": "+5%",
+          "speed": 1.05
         }
       ],
       "ambience": "cabin_room",
@@ -757,14 +721,11 @@
       "dialogue_lines": [
         {
           "speaker": "Roger",
-          "voice": "en-US-ChristopherNeural",
+          "voice": "am_onyx",
           "text": "You've got to be kidding me...",
-          "rate": "-6%",
-          "pitch": "-4Hz",
-          "voice_rate": "-6%",
-          "voice_pitch": "-4Hz",
           "voice_volume": "+0%",
-          "volume": "+0%"
+          "volume": "+0%",
+          "speed": 0.92
         }
       ],
       "ambience": "cabin_room",
@@ -810,14 +771,11 @@
       "dialogue_lines": [
         {
           "speaker": "Roger",
-          "voice": "en-US-ChristopherNeural",
+          "voice": "am_onyx",
           "text": "I'll be back.",
-          "rate": "-6%",
-          "pitch": "-4Hz",
-          "voice_rate": "-6%",
-          "voice_pitch": "-4Hz",
           "voice_volume": "+0%",
-          "volume": "+0%"
+          "volume": "+0%",
+          "speed": 0.85
         }
       ],
       "ambience": "cabin_room",
@@ -906,14 +864,11 @@
       "dialogue_lines": [
         {
           "speaker": "Roger",
-          "voice": "en-US-ChristopherNeural",
+          "voice": "am_onyx",
           "text": "Ranger station, this is Roger. I've got an unidentified impact somewhere in the northern forest.",
-          "voice_rate": "-6%",
-          "voice_pitch": "-4Hz",
           "voice_volume": "+0%",
-          "rate": "-6%",
-          "pitch": "-4Hz",
-          "volume": "+0%"
+          "volume": "+0%",
+          "speed": 0.92
         }
       ],
       "ambience": "crash_wind",
@@ -946,25 +901,19 @@
       "dialogue_lines": [
         {
           "speaker": "Roger",
-          "voice": "en-US-ChristopherNeural",
+          "voice": "am_onyx",
           "text": "Ranger station, do you copy?",
-          "voice_rate": "-6%",
-          "voice_pitch": "-4Hz",
           "voice_volume": "+0%",
-          "rate": "-6%",
-          "pitch": "-4Hz",
-          "volume": "+0%"
+          "volume": "+0%",
+          "speed": 0.92
         },
         {
           "speaker": "Roger",
-          "voice": "en-US-ChristopherNeural",
+          "voice": "am_onyx",
           "text": "Nothing... Great.",
-          "rate": "-6%",
-          "pitch": "-4Hz",
-          "voice_rate": "-6%",
-          "voice_pitch": "-4Hz",
           "voice_volume": "+0%",
-          "volume": "+0%"
+          "volume": "+0%",
+          "speed": 0.92
         }
       ],
       "ambience": "crash_wind",
@@ -1101,14 +1050,11 @@
       "dialogue_lines": [
         {
           "speaker": "Roger",
-          "voice": "en-US-ChristopherNeural",
+          "voice": "am_onyx",
           "text": "Hello? Anyone in there?",
-          "rate": "-6%",
-          "pitch": "-4Hz",
-          "voice_rate": "-6%",
-          "voice_pitch": "-4Hz",
           "voice_volume": "+0%",
-          "volume": "+0%"
+          "volume": "+0%",
+          "speed": 0.92
         }
       ],
       "short_id": "short_02",
@@ -1143,25 +1089,19 @@
       "dialogue_lines": [
         {
           "speaker": "Roger",
-          "voice": "en-US-ChristopherNeural",
+          "voice": "am_onyx",
           "text": "That's strange...",
-          "rate": "-6%",
-          "pitch": "-4Hz",
-          "voice_rate": "-6%",
-          "voice_pitch": "-4Hz",
           "voice_volume": "+0%",
-          "volume": "+0%"
+          "volume": "+0%",
+          "speed": 0.92
         },
         {
           "speaker": "Roger",
-          "voice": "en-US-ChristopherNeural",
+          "voice": "am_onyx",
           "text": "Something came down here... but where is everyone?",
-          "rate": "-6%",
-          "pitch": "-4Hz",
-          "voice_rate": "-6%",
-          "voice_pitch": "-4Hz",
           "voice_volume": "+0%",
-          "volume": "+0%"
+          "volume": "+0%",
+          "speed": 0.85
         }
       ],
       "short_id": "short_02",
@@ -1181,15 +1121,12 @@
       "dialogue_lines": [
         {
           "speaker": "Toby (distant)",
-          "voice": "en-US-SteffanNeural",
+          "voice": "am_puck",
           "text": "HELP! SOMEBODY HELP!",
           "audio_filter": "distant_echo",
-          "voice_rate": "+16%",
-          "voice_pitch": "+8Hz",
           "voice_volume": "+15%",
-          "rate": "+16%",
-          "pitch": "+8Hz",
-          "volume": "+15%"
+          "volume": "+15%",
+          "speed": 1.18
         }
       ],
       "clip_file": "clip_064.mp4",
@@ -1206,14 +1143,11 @@
       "dialogue_lines": [
         {
           "speaker": "Roger",
-          "voice": "en-US-ChristopherNeural",
+          "voice": "am_onyx",
           "text": "I don't like this.",
-          "rate": "+4%",
-          "pitch": "-2Hz",
-          "voice_rate": "+4%",
-          "voice_pitch": "-2Hz",
           "voice_volume": "+5%",
-          "volume": "+5%"
+          "volume": "+5%",
+          "speed": 1.05
         }
       ],
       "ambience": "crash_wind",
@@ -1273,36 +1207,27 @@
       "dialogue_lines": [
         {
           "speaker": "Friend 1",
-          "voice": "en-US-AndrewNeural",
+          "voice": "am_michael",
           "text": "I'm telling you, you should've seen his face!",
-          "voice_rate": "+8%",
-          "voice_pitch": "+3Hz",
           "voice_volume": "+0%",
-          "rate": "+8%",
-          "pitch": "+3Hz",
-          "volume": "+0%"
+          "volume": "+0%",
+          "speed": 1.06
         },
         {
           "speaker": "Friend 2",
-          "voice": "en-US-BrianNeural",
+          "voice": "bm_george",
           "text": "You should've recorded it!",
-          "voice_rate": "+8%",
-          "voice_pitch": "+3Hz",
           "voice_volume": "+0%",
-          "rate": "+8%",
-          "pitch": "+3Hz",
-          "volume": "+0%"
+          "volume": "+0%",
+          "speed": 1.04
         },
         {
           "speaker": "Toby",
-          "voice": "en-US-SteffanNeural",
+          "voice": "am_puck",
           "text": "Both of you are idiots.",
-          "voice_rate": "+4%",
-          "voice_pitch": "+2Hz",
           "voice_volume": "+0%",
-          "rate": "+4%",
-          "pitch": "+2Hz",
-          "volume": "+0%"
+          "volume": "+0%",
+          "speed": 1.02
         }
       ],
       "ambience": "village_day",
@@ -1321,69 +1246,51 @@
       "dialogue_lines": [
         {
           "speaker": "Friend 1",
-          "voice": "en-US-AndrewNeural",
+          "voice": "am_michael",
           "text": "Speaking of idiots... remember when we went near the forest last month?",
-          "voice_rate": "+8%",
-          "voice_pitch": "+3Hz",
           "voice_volume": "+0%",
-          "rate": "+8%",
-          "pitch": "+3Hz",
-          "volume": "+0%"
+          "volume": "+0%",
+          "speed": 1.06
         },
         {
           "speaker": "Toby",
-          "voice": "en-US-SteffanNeural",
+          "voice": "am_puck",
           "text": "Don't remind me.",
-          "voice_rate": "+4%",
-          "voice_pitch": "+2Hz",
           "voice_volume": "+0%",
-          "rate": "+4%",
-          "pitch": "+2Hz",
-          "volume": "+0%"
+          "volume": "+0%",
+          "speed": 1.02
         },
         {
           "speaker": "Friend 2",
-          "voice": "en-US-BrianNeural",
+          "voice": "bm_george",
           "text": "Why? Were you scared again?",
-          "voice_rate": "+8%",
-          "voice_pitch": "+3Hz",
           "voice_volume": "+0%",
-          "rate": "+8%",
-          "pitch": "+3Hz",
-          "volume": "+0%"
+          "volume": "+0%",
+          "speed": 1.04
         },
         {
           "speaker": "Toby",
-          "voice": "en-US-SteffanNeural",
+          "voice": "am_puck",
           "text": "I wasn't scared!",
-          "voice_rate": "+4%",
-          "voice_pitch": "+2Hz",
           "voice_volume": "+0%",
-          "rate": "+4%",
-          "pitch": "+2Hz",
-          "volume": "+0%"
+          "volume": "+0%",
+          "speed": 1.02
         },
         {
           "speaker": "Friend 1",
-          "voice": "en-US-AndrewNeural",
+          "voice": "am_michael",
           "text": "Really? Then what was that running?",
-          "voice_rate": "+8%",
-          "voice_pitch": "+3Hz",
           "voice_volume": "+0%",
-          "rate": "+8%",
-          "pitch": "+3Hz",
-          "volume": "+0%"
+          "volume": "+0%",
+          "speed": 1.06
         },
         {
           "speaker": "Friend 2",
-          "voice": "en-US-BrianNeural",
+          "voice": "bm_george",
           "text": "I thought you were trying to break a world record.",
-          "voice_rate": "+8%",
-          "voice_pitch": "+3Hz",
           "voice_volume": "+0%",
-          "rate": "+8%",
-          "pitch": "+3Hz",
-          "volume": "+0%"
+          "volume": "+0%",
+          "speed": 1.04
         }
       ],
       "ambience": "village_day",
@@ -1402,36 +1309,27 @@
       "dialogue_lines": [
         {
           "speaker": "Toby",
-          "voice": "en-US-SteffanNeural",
+          "voice": "am_puck",
           "text": "There was something moving in the bushes!",
-          "voice_rate": "+4%",
-          "voice_pitch": "+2Hz",
           "voice_volume": "+0%",
-          "rate": "+4%",
-          "pitch": "+2Hz",
-          "volume": "+0%"
+          "volume": "+0%",
+          "speed": 1.02
         },
         {
           "speaker": "Friend 1",
-          "voice": "en-US-AndrewNeural",
+          "voice": "am_michael",
           "text": "Yeah. Probably a rabbit.",
-          "voice_rate": "+8%",
-          "voice_pitch": "+3Hz",
           "voice_volume": "+0%",
-          "rate": "+8%",
-          "pitch": "+3Hz",
-          "volume": "+0%"
+          "volume": "+0%",
+          "speed": 1.06
         },
         {
           "speaker": "Toby",
-          "voice": "en-US-SteffanNeural",
+          "voice": "am_puck",
           "text": "A very suspicious rabbit.",
-          "voice_rate": "+4%",
-          "voice_pitch": "+2Hz",
           "voice_volume": "+0%",
-          "rate": "+4%",
-          "pitch": "+2Hz",
-          "volume": "+0%"
+          "volume": "+0%",
+          "speed": 1.02
         }
       ],
       "ambience": "village_day",
@@ -1450,14 +1348,11 @@
       "dialogue_lines": [
         {
           "speaker": "Toby",
-          "voice": "en-US-SteffanNeural",
+          "voice": "am_puck",
           "text": "Can we talk about something else?",
-          "voice_rate": "+4%",
-          "voice_pitch": "+2Hz",
           "voice_volume": "+0%",
-          "rate": "+4%",
-          "pitch": "+2Hz",
-          "volume": "+0%"
+          "volume": "+0%",
+          "speed": 1.02
         }
       ],
       "ambience": "village_day",
@@ -1490,47 +1385,35 @@
       "dialogue_lines": [
         {
           "speaker": "Friend 2",
-          "voice": "en-US-BrianNeural",
+          "voice": "bm_george",
           "text": "Actually, I heard something interesting.",
-          "voice_rate": "+8%",
-          "voice_pitch": "+3Hz",
           "voice_volume": "+0%",
-          "rate": "+8%",
-          "pitch": "+3Hz",
-          "volume": "+0%"
+          "volume": "+0%",
+          "speed": 1.04
         },
         {
           "speaker": "Toby",
-          "voice": "en-US-SteffanNeural",
+          "voice": "am_puck",
           "text": "What now?",
-          "voice_rate": "+4%",
-          "voice_pitch": "+2Hz",
           "voice_volume": "+0%",
-          "rate": "+4%",
-          "pitch": "+2Hz",
-          "volume": "+0%"
+          "volume": "+0%",
+          "speed": 1.02
         },
         {
           "speaker": "Friend 2",
-          "voice": "en-US-BrianNeural",
+          "voice": "bm_george",
           "text": "There's an old spot near the centre of the forest. People say nobody goes there after dark.",
-          "voice_rate": "+8%",
-          "voice_pitch": "+3Hz",
           "voice_volume": "+0%",
-          "rate": "+8%",
-          "pitch": "+3Hz",
-          "volume": "+0%"
+          "volume": "+0%",
+          "speed": 1.04
         },
         {
           "speaker": "Friend 1",
-          "voice": "en-US-AndrewNeural",
+          "voice": "am_michael",
           "text": "Sounds like the perfect place for someone to prove he's brave.",
-          "voice_rate": "+8%",
-          "voice_pitch": "+3Hz",
           "voice_volume": "+0%",
-          "rate": "+8%",
-          "pitch": "+3Hz",
-          "volume": "+0%"
+          "volume": "+0%",
+          "speed": 1.06
         }
       ],
       "ambience": "village_day",
@@ -1549,36 +1432,27 @@
       "dialogue_lines": [
         {
           "speaker": "Toby",
-          "voice": "en-US-SteffanNeural",
+          "voice": "am_puck",
           "text": "Don't even think about it.",
-          "voice_rate": "+4%",
-          "voice_pitch": "+2Hz",
           "voice_volume": "+0%",
-          "rate": "+4%",
-          "pitch": "+2Hz",
-          "volume": "+0%"
+          "volume": "+0%",
+          "speed": 1.02
         },
         {
           "speaker": "Friend 1",
-          "voice": "en-US-AndrewNeural",
+          "voice": "am_michael",
           "text": "What's wrong? Scared?",
-          "voice_rate": "+8%",
-          "voice_pitch": "+3Hz",
           "voice_volume": "+0%",
-          "rate": "+8%",
-          "pitch": "+3Hz",
-          "volume": "+0%"
+          "volume": "+0%",
+          "speed": 1.06
         },
         {
           "speaker": "Toby",
-          "voice": "en-US-SteffanNeural",
+          "voice": "am_puck",
           "text": "I just don't see why I'd waste my evening going into the forest.",
-          "voice_rate": "+4%",
-          "voice_pitch": "+2Hz",
           "voice_volume": "+0%",
-          "rate": "+4%",
-          "pitch": "+2Hz",
-          "volume": "+0%"
+          "volume": "+0%",
+          "speed": 1.02
         }
       ],
       "ambience": "village_day",
@@ -1597,36 +1471,27 @@
       "dialogue_lines": [
         {
           "speaker": "Friend 2",
-          "voice": "en-US-BrianNeural",
+          "voice": "bm_george",
           "text": "Take a picture of the place and come back. That's all.",
-          "voice_rate": "+8%",
-          "voice_pitch": "+3Hz",
           "voice_volume": "+0%",
-          "rate": "+8%",
-          "pitch": "+3Hz",
-          "volume": "+0%"
+          "volume": "+0%",
+          "speed": 1.04
         },
         {
           "speaker": "Toby",
-          "voice": "en-US-SteffanNeural",
+          "voice": "am_puck",
           "text": "Why don't you go?",
-          "voice_rate": "+4%",
-          "voice_pitch": "+2Hz",
           "voice_volume": "+0%",
-          "rate": "+4%",
-          "pitch": "+2Hz",
-          "volume": "+0%"
+          "volume": "+0%",
+          "speed": 1.02
         },
         {
           "speaker": "Friend 1",
-          "voice": "en-US-AndrewNeural",
+          "voice": "am_michael",
           "text": "Because we're not the ones who need to prove anything.",
-          "voice_rate": "+8%",
-          "voice_pitch": "+3Hz",
           "voice_volume": "+0%",
-          "rate": "+8%",
-          "pitch": "+3Hz",
-          "volume": "+0%"
+          "volume": "+0%",
+          "speed": 1.06
         }
       ],
       "ambience": "village_day",
@@ -1645,14 +1510,11 @@
       "dialogue_lines": [
         {
           "speaker": "Toby",
-          "voice": "en-US-SteffanNeural",
+          "voice": "am_puck",
           "text": "Fine! I'll go. Happy?",
-          "voice_rate": "+4%",
-          "voice_pitch": "+2Hz",
           "voice_volume": "+0%",
-          "rate": "+4%",
-          "pitch": "+2Hz",
-          "volume": "+0%"
+          "volume": "+0%",
+          "speed": 1.02
         }
       ],
       "ambience": "village_day",
@@ -1671,14 +1533,11 @@
       "dialogue_lines": [
         {
           "speaker": "Friend 2",
-          "voice": "en-US-BrianNeural",
+          "voice": "bm_george",
           "text": "Wait, seriously?",
-          "voice_rate": "+8%",
-          "voice_pitch": "+3Hz",
           "voice_volume": "+0%",
-          "rate": "+8%",
-          "pitch": "+3Hz",
-          "volume": "+0%"
+          "volume": "+0%",
+          "speed": 1.04
         }
       ],
       "ambience": "village_day",
@@ -1697,25 +1556,19 @@
       "dialogue_lines": [
         {
           "speaker": "Toby",
-          "voice": "en-US-SteffanNeural",
+          "voice": "am_puck",
           "text": "I'll take the picture and come back. Then both of you can finally shut up.",
-          "voice_rate": "+4%",
-          "voice_pitch": "+2Hz",
           "voice_volume": "+0%",
-          "rate": "+4%",
-          "pitch": "+2Hz",
-          "volume": "+0%"
+          "volume": "+0%",
+          "speed": 1.02
         },
         {
           "speaker": "Friend 1",
-          "voice": "en-US-AndrewNeural",
+          "voice": "am_michael",
           "text": "Now that's the spirit!",
-          "voice_rate": "+8%",
-          "voice_pitch": "+3Hz",
           "voice_volume": "+0%",
-          "rate": "+8%",
-          "pitch": "+3Hz",
-          "volume": "+0%"
+          "volume": "+0%",
+          "speed": 1.06
         }
       ],
       "ambience": "village_day",
@@ -1790,47 +1643,35 @@
       "dialogue_lines": [
         {
           "speaker": "Friend 1",
-          "voice": "en-US-AndrewNeural",
+          "voice": "am_michael",
           "text": "Don't forget the picture!",
-          "voice_rate": "+8%",
-          "voice_pitch": "+3Hz",
           "voice_volume": "+0%",
-          "rate": "+8%",
-          "pitch": "+3Hz",
-          "volume": "+0%"
+          "volume": "+0%",
+          "speed": 1.06
         },
         {
           "speaker": "Toby",
-          "voice": "en-US-SteffanNeural",
+          "voice": "am_puck",
           "text": "Yeah, yeah.",
-          "voice_rate": "-4%",
-          "voice_pitch": "+1Hz",
           "voice_volume": "+0%",
-          "rate": "-4%",
-          "pitch": "+1Hz",
-          "volume": "+0%"
+          "volume": "+0%",
+          "speed": 1.02
         },
         {
           "speaker": "Friend 2",
-          "voice": "en-US-BrianNeural",
+          "voice": "bm_george",
           "text": "And try not to run this time!",
-          "voice_rate": "+8%",
-          "voice_pitch": "+3Hz",
           "voice_volume": "+0%",
-          "rate": "+8%",
-          "pitch": "+3Hz",
-          "volume": "+0%"
+          "volume": "+0%",
+          "speed": 1.04
         },
         {
           "speaker": "Toby",
-          "voice": "en-US-SteffanNeural",
+          "voice": "am_puck",
           "text": "Just wait until I get back.",
-          "voice_rate": "-4%",
-          "voice_pitch": "+1Hz",
           "voice_volume": "+0%",
-          "rate": "-4%",
-          "pitch": "+1Hz",
-          "volume": "+0%"
+          "volume": "+0%",
+          "speed": 1.02
         }
       ],
       "ambience": "forest_night",
@@ -1907,14 +1748,11 @@
       "dialogue_lines": [
         {
           "speaker": "Toby",
-          "voice": "en-US-SteffanNeural",
+          "voice": "am_puck",
           "text": "Great. Dark forest, creepy trees... exactly how I wanted to spend my evening.",
-          "rate": "-4%",
-          "pitch": "+1Hz",
-          "voice_rate": "-4%",
-          "voice_pitch": "+1Hz",
           "voice_volume": "+0%",
-          "volume": "+0%"
+          "volume": "+0%",
+          "speed": 1.02
         }
       ],
       "ambience": "forest_night",
@@ -1932,14 +1770,11 @@
       "dialogue_lines": [
         {
           "speaker": "Toby",
-          "voice": "en-US-SteffanNeural",
+          "voice": "am_puck",
           "text": "Hello?",
-          "rate": "-4%",
-          "pitch": "+1Hz",
-          "voice_rate": "-4%",
-          "voice_pitch": "+1Hz",
           "voice_volume": "+0%",
-          "volume": "+0%"
+          "volume": "+0%",
+          "speed": 1.02
         }
       ],
       "sfx": "branch_snap",
@@ -1958,14 +1793,11 @@
       "dialogue_lines": [
         {
           "speaker": "Toby",
-          "voice": "en-US-SteffanNeural",
+          "voice": "am_puck",
           "text": "It's probably just an animal.",
-          "rate": "-4%",
-          "pitch": "+1Hz",
-          "voice_rate": "-4%",
-          "voice_pitch": "+1Hz",
           "voice_volume": "+0%",
-          "volume": "+0%"
+          "volume": "+0%",
+          "speed": 1.02
         }
       ],
       "ambience": "forest_night",
@@ -1983,14 +1815,11 @@
       "dialogue_lines": [
         {
           "speaker": "Toby",
-          "voice": "en-US-SteffanNeural",
+          "voice": "am_puck",
           "text": "Just take the picture and leave. Easy.",
-          "rate": "-4%",
-          "pitch": "+1Hz",
-          "voice_rate": "-4%",
-          "voice_pitch": "+1Hz",
           "voice_volume": "+0%",
-          "volume": "+0%"
+          "volume": "+0%",
+          "speed": 1.02
         }
       ],
       "ambience": "forest_night",
@@ -2036,14 +1865,11 @@
       "dialogue_lines": [
         {
           "speaker": "Toby",
-          "voice": "en-US-SteffanNeural",
+          "voice": "am_puck",
           "text": "What is that?",
-          "rate": "-4%",
-          "voice_rate": "-4%",
-          "voice_pitch": "+1Hz",
           "voice_volume": "+0%",
-          "pitch": "+1Hz",
-          "volume": "+0%"
+          "volume": "+0%",
+          "speed": 1.02
         }
       ],
       "ambience": "forest_night",
@@ -2089,14 +1915,11 @@
       "dialogue_lines": [
         {
           "speaker": "Toby",
-          "voice": "en-US-SteffanNeural",
+          "voice": "am_puck",
           "text": "Hello? Is someone there?",
-          "rate": "-4%",
-          "pitch": "+1Hz",
-          "voice_rate": "-4%",
-          "voice_pitch": "+1Hz",
           "voice_volume": "+0%",
-          "volume": "+0%"
+          "volume": "+0%",
+          "speed": 1.02
         }
       ],
       "ambience": "forest_night",
@@ -2129,14 +1952,11 @@
       "dialogue_lines": [
         {
           "speaker": "Toby",
-          "voice": "en-US-SteffanNeural",
+          "voice": "am_puck",
           "text": "Okay... that's enough.",
-          "rate": "-4%",
-          "pitch": "+1Hz",
-          "voice_rate": "-4%",
-          "voice_pitch": "+1Hz",
           "voice_volume": "+0%",
-          "volume": "+0%"
+          "volume": "+0%",
+          "speed": 1.02
         }
       ],
       "ambience": "forest_night",
@@ -2182,14 +2002,11 @@
       "dialogue_lines": [
         {
           "speaker": "Toby",
-          "voice": "en-US-SteffanNeural",
+          "voice": "am_puck",
           "text": "Who's there?!",
-          "rate": "+16%",
-          "pitch": "+8Hz",
-          "voice_rate": "+16%",
-          "voice_pitch": "+8Hz",
           "voice_volume": "+15%",
-          "volume": "+15%"
+          "volume": "+15%",
+          "speed": 1.18
         }
       ],
       "ambience": "forest_night",
@@ -2266,14 +2083,11 @@
       "dialogue_lines": [
         {
           "speaker": "Toby",
-          "voice": "en-US-SteffanNeural",
+          "voice": "am_puck",
           "text": "No... no, no, no...",
-          "rate": "+16%",
-          "pitch": "+8Hz",
-          "voice_rate": "+16%",
-          "voice_pitch": "+8Hz",
           "voice_volume": "+15%",
-          "volume": "+15%"
+          "volume": "+15%",
+          "speed": 1.18
         }
       ],
       "short_id": "short_03",
@@ -2409,14 +2223,11 @@
       "dialogue_lines": [
         {
           "speaker": "Toby",
-          "voice": "en-US-SteffanNeural",
+          "voice": "am_puck",
           "text": "HELP! SOMEBODY HELP!",
-          "rate": "+18%",
-          "pitch": "+8Hz",
-          "voice_rate": "+18%",
-          "voice_pitch": "+8Hz",
           "voice_volume": "+15%",
-          "volume": "+15%"
+          "volume": "+15%",
+          "speed": 1.18
         }
       ],
       "short_id": "short_03",
@@ -2671,14 +2482,11 @@
       "dialogue_lines": [
         {
           "speaker": "Roger",
-          "voice": "en-US-ChristopherNeural",
+          "voice": "am_onyx",
           "text": "No one trespasses in my forest.",
-          "rate": "-12%",
-          "pitch": "-5Hz",
-          "voice_rate": "-12%",
-          "voice_pitch": "-5Hz",
           "voice_volume": "+15%",
-          "volume": "+15%"
+          "volume": "+15%",
+          "speed": 0.85
         }
       ],
       "short_id": "short_04",
@@ -2713,14 +2521,11 @@
       "dialogue_lines": [
         {
           "speaker": "Roger",
-          "voice": "en-US-ChristopherNeural",
+          "voice": "am_onyx",
           "text": "Hey! Can you hear me?",
-          "rate": "+4%",
-          "pitch": "-2Hz",
-          "voice_rate": "+4%",
-          "voice_pitch": "-2Hz",
           "voice_volume": "+5%",
-          "volume": "+5%"
+          "volume": "+5%",
+          "speed": 1.05
         }
       ],
       "ambience": "forest_night",
@@ -2738,14 +2543,11 @@
       "dialogue_lines": [
         {
           "speaker": "Roger",
-          "voice": "en-US-ChristopherNeural",
+          "voice": "am_onyx",
           "text": "Stay with me. You're going to be alright.",
-          "rate": "-6%",
-          "pitch": "-4Hz",
-          "voice_rate": "-6%",
-          "voice_pitch": "-4Hz",
           "voice_volume": "+0%",
-          "volume": "+0%"
+          "volume": "+0%",
+          "speed": 0.92
         }
       ],
       "ambience": "forest_night",
@@ -2763,14 +2565,11 @@
       "dialogue_lines": [
         {
           "speaker": "Roger",
-          "voice": "en-US-ChristopherNeural",
+          "voice": "am_onyx",
           "text": "What the hell is going on here?",
-          "rate": "-6%",
-          "pitch": "-4Hz",
-          "voice_rate": "-6%",
-          "voice_pitch": "-4Hz",
           "voice_volume": "+0%",
-          "volume": "+0%"
+          "volume": "+0%",
+          "speed": 0.85
         }
       ],
       "ambience": "forest_night",

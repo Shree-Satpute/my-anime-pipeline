@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""Automated manga-to-anime episode builder using edge-tts and ffmpeg."""
+"""Automated manga-to-anime episode builder using Kokoro-82M and ffmpeg."""
 
 from __future__ import annotations
 
 import argparse
-import asyncio
 import hashlib
 import json
 import re
@@ -16,15 +15,15 @@ import textwrap
 from pathlib import Path
 from typing import Any
 
-import edge_tts
 import numpy as np
 from PIL import Image
 
 DEFAULT_WIDTH = 1280
 DEFAULT_HEIGHT = 720
 DEFAULT_FPS = 30
-DEFAULT_VOICE = "en-US-ChristopherNeural"
+DEFAULT_VOICE = "am_onyx"
 AUDIO_SAMPLE_RATE = 44100
+KOKORO_SAMPLE_RATE = 24000
 AUDIO_CHANNELS = 2
 AUDIO_BITRATE = "192k"
 DIALOGUE_TAIL_PADDING = 0.2
@@ -151,193 +150,184 @@ def has_audio_stream(media_path: Path) -> bool:
 
 DEFAULT_SILENT_DURATION = 2.2
 LINE_PAUSE_S = 0.25
-TTS_MAX_ATTEMPTS = 6
-TTS_FALLBACK_AFTER_ATTEMPT = 4
-TTS_FALLBACK_VOICE = "en-US-GuyNeural"
-TTS_ALT_FALLBACK_VOICE = "en-US-ChristopherNeural"
-TTS_CACHE_DIR = Path(tempfile.gettempdir()) / "my_anime_pipeline_tts_cache"
+TTS_CACHE_DIR = Path(tempfile.gettempdir()) / "my_anime_pipeline_kokoro_cache"
 STAGE_DIR_RE = re.compile(r"\s*\([^)]*\)\s*")
 
+LEGACY_VOICE_MAP: dict[str, str] = {
+    "en-US-ChristopherNeural": "am_onyx",
+    "en-US-SteffanNeural": "am_puck",
+    "en-US-AndrewNeural": "am_michael",
+    "en-US-BrianNeural": "bm_george",
+    "en-US-GuyNeural": "am_eric",
+    "en-US-EricNeural": "bm_daniel",
+}
+_KOKORO_PIPELINES: dict[str, Any] = {}
 
-def _strip_stage_directions(text: str) -> str:
-    """Remove parenthetical stage directions like '(into walkie-talkie)' from spoken TTS text."""
+
+def _resolve_kokoro_voice(raw_voice: str) -> str:
+    """Resolve a Kokoro voice name (mapping any legacy edge-tts voice ID cleanly)."""
+    v = (raw_voice or DEFAULT_VOICE).strip()
+    return LEGACY_VOICE_MAP.get(v, v)
+
+
+def _get_kokoro_pipeline(voice: str) -> Any:
+    """Lazy-load and cache a Kokoro KPipeline keyed by voice language prefix ('a' US, 'b' UK)."""
+    lang_code = "b" if voice.startswith("b") else "a"
+    if lang_code not in _KOKORO_PIPELINES:
+        from kokoro import KPipeline
+
+        print(f"  [Kokoro] Loading KPipeline(lang_code='{lang_code}')...", flush=True)
+        _KOKORO_PIPELINES[lang_code] = KPipeline(lang_code=lang_code)
+    return _KOKORO_PIPELINES[lang_code]
+
+
+def _prepare_kokoro_text(text: str) -> str:
+    """Strip stage directions and convert ellipses/dashes into natural dramatic micro-pauses."""
     cleaned = STAGE_DIR_RE.sub(" ", text).strip()
-    return re.sub(r"\s{2,}", " ", cleaned) or text.strip()
+    cleaned = cleaned.replace("…", ", ")
+    cleaned = re.sub(r"\.{3,}", ", ", cleaned)
+    cleaned = re.sub(r"\s*[—–]\s*|--+", ", ", cleaned)
+    cleaned = re.sub(r"\s*,\s*,+", ", ", cleaned)
+    cleaned = re.sub(r"\s{2,}", " ", cleaned).strip()
+    return cleaned or text.strip()
+
+
+def _parse_volume_factor(volume: str) -> float:
+    """Convert '+15%' / '-15%' / '1.15' into a linear FFmpeg volume multiplier."""
+    raw = str(volume or "+0%").strip()
+    if not raw or raw in ("+0%", "0%", "0"):
+        return 1.0
+    if raw.endswith("%"):
+        try:
+            pct = float(raw[:-1])
+            return max(0.25, min(2.0, 1.0 + pct / 100.0))
+        except ValueError:
+            return 1.0
+    try:
+        return max(0.25, min(2.0, float(raw)))
+    except ValueError:
+        return 1.0
 
 
 def _tts_cache_path(
     text: str,
     voice: str,
-    rate: str,
-    pitch: str,
+    speed: float,
     volume: str = "+0%",
     audio_filter: str = "",
 ) -> Path:
-    """Return deterministic cache path keyed by text+voice+rate+pitch+volume+filter SHA-256 hash."""
-    key = f"{voice}\x1f{rate}\x1f{pitch}\x1f{volume}\x1f{audio_filter}\x1f{text}".encode("utf-8")
+    """Return deterministic cache path keyed by Kokoro text+voice+speed+volume+filter SHA-256 hash."""
+    key = f"kokoro\x1f{voice}\x1f{speed:.3f}\x1f{volume}\x1f{audio_filter}\x1f{text}".encode("utf-8")
     digest = hashlib.sha256(key).hexdigest()
     return TTS_CACHE_DIR / f"{digest}.mp3"
 
 
-def _apply_audio_filter_to_mp3(output_mp3: Path, audio_filter: str) -> None:
-    """Apply optional FFmpeg audio filter (e.g. distant muffled echo) in place."""
+def _encode_wav_to_mp3(
+    wav_path: Path,
+    output_mp3: Path,
+    volume: str = "+0%",
+    audio_filter: str = "",
+) -> None:
+    """Encode synthesized WAV to stereo 44.1 kHz MP3 with optional volume gain and distant_echo filter."""
+    filters: list[str] = []
     if audio_filter == "distant_echo":
-        af = "highpass=f=220,lowpass=f=1350,aecho=0.8:0.7:180|340:0.42|0.25,volume=0.85"
-    else:
-        af = audio_filter
-    tmp_mp3 = output_mp3.with_suffix(".filt.mp3")
-    run_cmd(
+        filters.append("highpass=f=220,lowpass=f=1350,aecho=0.8:0.7:180|340:0.42|0.25,volume=0.85")
+    elif audio_filter:
+        filters.append(audio_filter)
+    vol_factor = _parse_volume_factor(volume)
+    if abs(vol_factor - 1.0) > 0.005:
+        filters.append(f"volume={vol_factor:.3f}")
+    cmd = ["ffmpeg", "-y", "-i", str(wav_path)]
+    if filters:
+        cmd.extend(["-af", ",".join(filters)])
+    cmd.extend(
         [
-            "ffmpeg",
-            "-y",
-            "-i",
+            "-ar", str(AUDIO_SAMPLE_RATE),
+            "-ac", str(AUDIO_CHANNELS),
+            "-c:a", "libmp3lame",
+            "-b:a", AUDIO_BITRATE,
             str(output_mp3),
-            "-af",
-            af,
-            "-c:a",
-            "libmp3lame",
-            "-b:a",
-            AUDIO_BITRATE,
-            str(tmp_mp3),
         ]
     )
-    tmp_mp3.replace(output_mp3)
+    run_cmd(cmd)
 
 
-def _save_gtts_fallback(text: str, output_mp3: Path) -> bool:
-    """Best-effort gTTS fallback if Microsoft edge-tts drops all retry attempts."""
+def _save_gtts_fallback(text: str, output_mp3: Path, volume: str = "+0%", audio_filter: str = "") -> bool:
+    """Last-resort emergency gTTS fallback if Kokoro-82M fails or is unavailable."""
     try:
         from gtts import gTTS
     except ImportError:
         return False
-    tts = gTTS(text=text, lang="en")
-    tts.save(str(output_mp3))
-    return output_mp3.is_file() and output_mp3.stat().st_size > 0
-
-
-async def _synthesize_tts_async(
-    text: str,
-    voice: str,
-    output_mp3: Path,
-    rate: str = "+0%",
-    pitch: str = "+0Hz",
-    volume: str = "+0%",
-    audio_filter: str = "",
-) -> None:
-    """Synthesize speech with caching, prosody modulation, 6-attempt retry/backoff, and fallback voice/gTTS."""
-    output_mp3.parent.mkdir(parents=True, exist_ok=True)
-    TTS_CACHE_DIR.mkdir(parents=True, exist_ok=True)
-    spoken_text = _strip_stage_directions(text)
-    cache_file = _tts_cache_path(
-        text=spoken_text,
-        voice=voice,
-        rate=rate,
-        pitch=pitch,
-        volume=volume,
-        audio_filter=audio_filter,
-    )
-
-    if cache_file.is_file() and cache_file.stat().st_size > 0:
-        shutil.copy2(cache_file, output_mp3)
-        print(f"  [TTS Cache HIT] {voice} ({len(spoken_text)} chars)", flush=True)
-        return
-
-    last_exc: Exception | None = None
-    fallback_voice = (
-        TTS_FALLBACK_VOICE if voice != TTS_FALLBACK_VOICE else TTS_ALT_FALLBACK_VOICE
-    )
-
-    for attempt in range(1, TTS_MAX_ATTEMPTS + 1):
-        if attempt <= TTS_FALLBACK_AFTER_ATTEMPT:
-            cur_voice, cur_rate, cur_pitch, cur_vol = voice, rate, pitch, volume
-        else:
-            cur_voice, cur_rate, cur_pitch, cur_vol = fallback_voice, "+0%", "+0Hz", "+0%"
-            print(
-                f"  [TTS Fallback] Switching to {cur_voice} (attempt {attempt}/{TTS_MAX_ATTEMPTS})",
-                flush=True,
-            )
-
-        try:
-            if output_mp3.exists():
-                output_mp3.unlink()
-            communicate = edge_tts.Communicate(
-                text=spoken_text,
-                voice=cur_voice,
-                rate=cur_rate,
-                pitch=cur_pitch,
-                volume=cur_vol,
-            )
-            await communicate.save(str(output_mp3))
-            if not output_mp3.is_file() or output_mp3.stat().st_size == 0:
-                raise RuntimeError("edge-tts wrote an empty MP3 file")
-            if audio_filter:
-                _apply_audio_filter_to_mp3(output_mp3, audio_filter)
-            # Atomically populate temp cache for instant reuse on retries/repeats.
-            tmp_cache = cache_file.with_suffix(".tmp")
-            shutil.copy2(output_mp3, tmp_cache)
-            tmp_cache.replace(cache_file)
-            return
-        except Exception as exc:
-            last_exc = exc
-            if output_mp3.exists():
-                try:
-                    output_mp3.unlink()
-                except OSError:
-                    pass
-            wait_s = 2 * attempt  # 2s, 4s, 6s, 8s, 10s
-            print(
-                f"  [TTS Retry {attempt}/{TTS_MAX_ATTEMPTS}] {cur_voice} failed "
-                f"({type(exc).__name__}: {exc})",
-                flush=True,
-            )
-            if attempt < TTS_MAX_ATTEMPTS:
-                print(f"  [TTS] Waiting {wait_s}s before retry...", flush=True)
-                await asyncio.sleep(wait_s)
-
-    # Final fallback: try gTTS if available so a transient Microsoft outage never aborts rendering.
-    print("  [TTS Fallback] All edge-tts attempts failed; trying gTTS fallback...", flush=True)
+    tmp_raw = output_mp3.with_suffix(".gtts.mp3")
+    gTTS(text=text, lang="en").save(str(tmp_raw))
+    if not tmp_raw.is_file() or tmp_raw.stat().st_size == 0:
+        return False
     try:
-        if _save_gtts_fallback(text=spoken_text, output_mp3=output_mp3):
-            if audio_filter:
-                _apply_audio_filter_to_mp3(output_mp3, audio_filter)
-            tmp_cache = cache_file.with_suffix(".tmp")
-            shutil.copy2(output_mp3, tmp_cache)
-            tmp_cache.replace(cache_file)
-            print("  [TTS Fallback] gTTS synthesis succeeded.", flush=True)
-            return
-        print("  [TTS Fallback] gTTS is not installed.", flush=True)
-    except Exception as gtts_exc:
-        print(f"  [TTS Fallback] gTTS failed: {type(gtts_exc).__name__}: {gtts_exc}", flush=True)
-
-    raise RuntimeError(
-        f"Failed to synthesize TTS after {TTS_MAX_ATTEMPTS} edge-tts attempts "
-        f"(including fallback voice '{fallback_voice}'): {last_exc}"
-    ) from last_exc
+        _encode_wav_to_mp3(tmp_raw, output_mp3, volume=volume, audio_filter=audio_filter)
+    finally:
+        tmp_raw.unlink(missing_ok=True)
+    return output_mp3.is_file() and output_mp3.stat().st_size > 0
 
 
 def generate_tts(
     text: str,
     voice: str,
     output_mp3: Path,
-    rate: str = "+0%",
-    pitch: str = "+0Hz",
+    speed: float = 1.0,
     volume: str = "+0%",
     audio_filter: str = "",
 ) -> float:
-    """Generate an MP3 voiceover with edge-tts (rate/pitch/volume + optional filter) and return duration."""
+    """Generate expressive MP3 voiceover via Kokoro-82M (with gTTS emergency fallback) and return duration."""
     output_mp3.parent.mkdir(parents=True, exist_ok=True)
-    asyncio.run(
-        _synthesize_tts_async(
-            text=text,
-            voice=voice,
-            output_mp3=output_mp3,
-            rate=rate,
-            pitch=pitch,
-            volume=volume,
-            audio_filter=audio_filter,
-        )
+    TTS_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    k_voice = _resolve_kokoro_voice(voice)
+    k_speed = max(0.5, min(1.8, float(speed)))
+    spoken_text = _prepare_kokoro_text(text)
+    cache_file = _tts_cache_path(
+        text=spoken_text,
+        voice=k_voice,
+        speed=k_speed,
+        volume=volume,
+        audio_filter=audio_filter,
     )
-    return ffprobe_duration(output_mp3)
+
+    if cache_file.is_file() and cache_file.stat().st_size > 0:
+        shutil.copy2(cache_file, output_mp3)
+        print(f"  [TTS Cache HIT] kokoro:{k_voice} ({len(spoken_text)} chars)", flush=True)
+        return ffprobe_duration(output_mp3)
+
+    try:
+        import soundfile as sf
+
+        pipeline = _get_kokoro_pipeline(k_voice)
+        chunks: list[np.ndarray] = []
+        for _, _, audio in pipeline(spoken_text, voice=k_voice, speed=k_speed):
+            if audio is not None and len(audio) > 0:
+                chunks.append(np.asarray(audio, dtype=np.float32))
+        if not chunks:
+            raise RuntimeError("Kokoro-82M returned empty audio")
+        full_audio = np.concatenate(chunks)
+        tmp_wav = output_mp3.with_suffix(".kokoro.wav")
+        try:
+            sf.write(str(tmp_wav), full_audio, KOKORO_SAMPLE_RATE)
+            _encode_wav_to_mp3(tmp_wav, output_mp3, volume=volume, audio_filter=audio_filter)
+        finally:
+            tmp_wav.unlink(missing_ok=True)
+        if not output_mp3.is_file() or output_mp3.stat().st_size == 0:
+            raise RuntimeError("FFmpeg produced an empty MP3 from Kokoro WAV")
+        tmp_cache = cache_file.with_suffix(".tmp")
+        shutil.copy2(output_mp3, tmp_cache)
+        tmp_cache.replace(cache_file)
+        return ffprobe_duration(output_mp3)
+    except Exception as exc:
+        print(f"  [Kokoro Error] {k_voice} failed ({type(exc).__name__}: {exc}); trying gTTS fallback...", flush=True)
+        if _save_gtts_fallback(text=spoken_text, output_mp3=output_mp3, volume=volume, audio_filter=audio_filter):
+            tmp_cache = cache_file.with_suffix(".tmp")
+            shutil.copy2(output_mp3, tmp_cache)
+            tmp_cache.replace(cache_file)
+            print("  [TTS Fallback] gTTS emergency synthesis succeeded.", flush=True)
+            return ffprobe_duration(output_mp3)
+        raise RuntimeError(f"Kokoro-82M failed for voice '{k_voice}' and gTTS fallback unavailable: {exc}") from exc
 
 
 def format_ass_time(seconds: float) -> str:
@@ -413,11 +403,27 @@ def write_dialogue_ass(
     )
 
 
-def _extract_dialogue_lines(scene: dict[str, Any]) -> list[dict[str, str]]:
-    """Return normalized list of dialogue line dicts (supports voice_rate/voice_pitch/voice_volume & audio_filter)."""
+def _parse_speed(item: dict[str, Any]) -> float:
+    """Parse explicit Kokoro speed (or derive cleanly from legacy voice_rate '+15%')."""
+    if item.get("speed") is not None:
+        try:
+            return max(0.5, min(1.8, float(item["speed"])))
+        except ValueError:
+            pass
+    raw_rate = str(item.get("voice_rate") or item.get("rate") or "").strip()
+    if raw_rate.endswith("%"):
+        try:
+            return max(0.5, min(1.8, 1.0 + float(raw_rate[:-1]) / 100.0))
+        except ValueError:
+            pass
+    return 1.0
+
+
+def _extract_dialogue_lines(scene: dict[str, Any]) -> list[dict[str, Any]]:
+    """Return normalized list of Kokoro dialogue line dicts (supports speed/volume & audio_filter)."""
     raw_lines = scene.get("dialogue_lines")
     if isinstance(raw_lines, list) and raw_lines:
-        lines: list[dict[str, str]] = []
+        lines: list[dict[str, Any]] = []
         for item in raw_lines:
             text = str(item.get("text") or item.get("dialogue") or "").strip()
             if not text:
@@ -426,10 +432,9 @@ def _extract_dialogue_lines(scene: dict[str, Any]) -> list[dict[str, str]]:
             lines.append(
                 {
                     "speaker": str(item.get("speaker") or "").strip(),
-                    "voice": str(item.get("voice") or DEFAULT_VOICE).strip(),
+                    "voice": _resolve_kokoro_voice(str(item.get("voice") or DEFAULT_VOICE)),
                     "text": text,
-                    "rate": str(item.get("voice_rate") or item.get("rate") or "+0%").strip(),
-                    "pitch": str(item.get("voice_pitch") or item.get("pitch") or "+0Hz").strip(),
+                    "speed": _parse_speed(item),
                     "volume": str(item.get("voice_volume") or item.get("volume") or "+0%").strip(),
                     "audio_filter": af,
                 }
@@ -442,10 +447,9 @@ def _extract_dialogue_lines(scene: dict[str, Any]) -> list[dict[str, str]]:
         return [
             {
                 "speaker": str(scene.get("speaker") or "").strip(),
-                "voice": str(scene.get("voice") or DEFAULT_VOICE).strip(),
+                "voice": _resolve_kokoro_voice(str(scene.get("voice") or DEFAULT_VOICE)),
                 "text": single_text,
-                "rate": str(scene.get("voice_rate") or scene.get("rate") or "+0%").strip(),
-                "pitch": str(scene.get("voice_pitch") or scene.get("pitch") or "+0Hz").strip(),
+                "speed": _parse_speed(scene),
                 "volume": str(scene.get("voice_volume") or scene.get("volume") or "+0%").strip(),
                 "audio_filter": af,
             }
@@ -455,12 +459,12 @@ def _extract_dialogue_lines(scene: dict[str, Any]) -> list[dict[str, str]]:
 
 def synthesize_scene_lines(
     scene_id: str,
-    lines: list[dict[str, str]],
+    lines: list[dict[str, Any]],
     episode_dir: Path,
     work_dir: Path,
     line_pause_override: float | None = None,
 ) -> tuple[Path, list[tuple[float, float, str | None, str]], float]:
-    """Synthesize 1+ dialogue lines into a single scene MP3 and return timed ASS events."""
+    """Synthesize 1+ Kokoro-82M dialogue lines into a single scene MP3 and return timed ASS events."""
     audio_dir = (episode_dir / "audio").resolve()
     audio_dir.mkdir(parents=True, exist_ok=True)
     events: list[tuple[float, float, str | None, str]] = []
@@ -469,16 +473,14 @@ def synthesize_scene_lines(
         line = lines[0]
         audio_mp3 = audio_dir / f"{scene_id}.mp3"
         print(
-            f"[{scene_id}] TTS ({line['voice']}, rate={line['rate']}, "
-            f"pitch={line['pitch']}, vol={line['volume']}"
+            f"[{scene_id}] Kokoro ({line['voice']}, speed={line['speed']:.2f}, vol={line['volume']}"
             f"{', filter=' + line['audio_filter'] if line['audio_filter'] else ''})"
         )
         dur = generate_tts(
             text=line["text"],
             voice=line["voice"],
             output_mp3=audio_mp3,
-            rate=line["rate"],
-            pitch=line["pitch"],
+            speed=float(line["speed"]),
             volume=line["volume"],
             audio_filter=line["audio_filter"],
         )
@@ -491,16 +493,14 @@ def synthesize_scene_lines(
     for i, line in enumerate(lines, start=1):
         part_mp3 = audio_dir / f"{scene_id}_line{i}.mp3"
         print(
-            f"[{scene_id}:{i}] TTS ({line['voice']}, rate={line['rate']}, "
-            f"pitch={line['pitch']}, vol={line['volume']}"
+            f"[{scene_id}:{i}] Kokoro ({line['voice']}, speed={line['speed']:.2f}, vol={line['volume']}"
             f"{', filter=' + line['audio_filter'] if line['audio_filter'] else ''})"
         )
         dur = generate_tts(
             text=line["text"],
             voice=line["voice"],
             output_mp3=part_mp3,
-            rate=line["rate"],
-            pitch=line["pitch"],
+            speed=float(line["speed"]),
             volume=line["volume"],
             audio_filter=line["audio_filter"],
         )
