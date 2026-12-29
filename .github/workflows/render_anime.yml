@@ -13,12 +13,6 @@ on:
         required: false
         type: boolean
         default: false
-  push:
-    paths:
-      - "episodes/**/storyboard.json"
-      - "episodes/**/fights/*"
-      - "episodes/**/panels/*"
-      - "scripts/build_episode.py"
 
 jobs:
   render:
