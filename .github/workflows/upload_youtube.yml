@@ -1,0 +1,93 @@
+name: Upload Anime to YouTube
+
+on:
+  workflow_dispatch:
+    inputs:
+      episode:
+        description: "Episode folder name under episodes/ (e.g. ep01)"
+        required: true
+        type: string
+        default: "ep01"
+      upload_target:
+        description: "What to upload from the latest rendered artifact"
+        required: true
+        type: choice
+        options:
+          - episode_only
+          - shorts_only
+          - both
+        default: "episode_only"
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install YouTube upload dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install google-api-python-client google-auth-oauthlib
+
+      - name: Download rendered episode artifact
+        uses: dawidd6/action-download-artifact@v6
+        with:
+          workflow: render_anime.yml
+          workflow_conclusion: success
+          name: rendered-episode-${{ inputs.episode }}
+          path: episodes/${{ inputs.episode }}
+          if_no_artifact_found: fail
+
+      - name: Verify downloaded media files
+        env:
+          EPISODE: ${{ inputs.episode }}
+        run: |
+          # Handle either stripped prefix (common case) or preserved episodes/<ep>/ prefix
+          if [ -d "episodes/${EPISODE}/episodes/${EPISODE}" ]; then
+            cp -f "episodes/${EPISODE}/episodes/${EPISODE}/"*.mp4 "episodes/${EPISODE}/" 2>/dev/null || true
+            if [ -d "episodes/${EPISODE}/episodes/${EPISODE}/shorts" ]; then
+              mkdir -p "episodes/${EPISODE}/shorts"
+              cp -f "episodes/${EPISODE}/episodes/${EPISODE}/shorts/"*.mp4 "episodes/${EPISODE}/shorts/" 2>/dev/null || true
+            fi
+          fi
+          ls -lh "episodes/${EPISODE}/"
+          ls -lh "episodes/${EPISODE}/shorts/" || true
+
+      - name: Upload selected target to YouTube (Unlisted)
+        env:
+          EPISODE: ${{ inputs.episode }}
+          UPLOAD_TARGET: ${{ inputs.upload_target }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+        run: |
+          if [ -z "$YOUTUBE_CLIENT_ID" ] || [ -z "$YOUTUBE_CLIENT_SECRET" ] || [ -z "$YOUTUBE_REFRESH_TOKEN" ]; then
+            echo "::error::Missing YouTube secrets (YOUTUBE_CLIENT_ID, YOUTUBE_CLIENT_SECRET, YOUTUBE_REFRESH_TOKEN)."
+            exit 1
+          fi
+          case "$UPLOAD_TARGET" in
+            episode_only)
+              python scripts/upload_youtube.py --episode "$EPISODE" --only-episode
+              ;;
+            shorts_only)
+              python scripts/upload_youtube.py --episode "$EPISODE" --only-shorts
+              ;;
+            both)
+              python scripts/upload_youtube.py --episode "$EPISODE"
+              ;;
+            *)
+              echo "::error::Unsupported upload_target: $UPLOAD_TARGET"
+              exit 1
+              ;;
+          esac

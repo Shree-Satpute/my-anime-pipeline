@@ -3,16 +3,11 @@ name: Render Anime Episode
 on:
   workflow_dispatch:
     inputs:
-      upload_episode:
-        description: "Upload main episode (final_ep01.mp4) to YouTube as unlisted"
-        required: false
-        type: boolean
-        default: false
-      upload_shorts:
-        description: "Upload vertical Shorts (short_*.mp4) to YouTube as unlisted"
-        required: false
-        type: boolean
-        default: false
+      episode:
+        description: "Episode folder name under episodes/ (e.g. ep01)"
+        required: true
+        type: string
+        default: "ep01"
 
 jobs:
   render:
@@ -37,42 +32,18 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Build episode
-        run: python scripts/build_episode.py
-
-      - name: Upload final episode MP4
-        uses: actions/upload-artifact@v4
-        with:
-          name: final_ep01
-          path: episodes/ep01/final_ep01.mp4
-          if-no-files-found: warn
-
-      - name: Upload vertical shorts
-        uses: actions/upload-artifact@v4
-        with:
-          name: ep01_shorts
-          path: episodes/ep01/shorts/
-          if-no-files-found: warn
-
-      - name: Upload episode and Shorts to YouTube (Unlisted)
-        if: github.event_name == 'workflow_dispatch' && (inputs.upload_episode == true || inputs.upload_shorts == true)
+      - name: Render episode and vertical Shorts
         env:
-          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
-          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
-          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
-          UPLOAD_EPISODE: ${{ inputs.upload_episode }}
-          UPLOAD_SHORTS: ${{ inputs.upload_shorts }}
+          EPISODE: ${{ inputs.episode }}
         run: |
-          if [ -z "$YOUTUBE_CLIENT_ID" ] || [ -z "$YOUTUBE_CLIENT_SECRET" ] || [ -z "$YOUTUBE_REFRESH_TOKEN" ]; then
-            echo "::warning::YouTube secrets not configured yet; skipping YouTube upload."
-            exit 0
-          fi
-          if [ "$UPLOAD_EPISODE" = "true" ] && [ "$UPLOAD_SHORTS" = "true" ]; then
-            python scripts/upload_youtube.py --episode ep01
-          elif [ "$UPLOAD_EPISODE" = "true" ]; then
-            python scripts/upload_youtube.py --episode ep01 --only-episode
-          elif [ "$UPLOAD_SHORTS" = "true" ]; then
-            python scripts/upload_youtube.py --episode ep01 --only-shorts
-          else
-            echo "Both upload checkboxes are false; skipping YouTube upload."
-          fi
+          python scripts/build_episode.py --storyboard "episodes/${EPISODE}/storyboard.json"
+
+      - name: Upload rendered episode & Shorts artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rendered-episode-${{ inputs.episode }}
+          path: |
+            episodes/${{ inputs.episode }}/final_${{ inputs.episode }}.mp4
+            episodes/${{ inputs.episode }}/shorts/short_*.mp4
+          if-no-files-found: warn
+          retention-days: 14
