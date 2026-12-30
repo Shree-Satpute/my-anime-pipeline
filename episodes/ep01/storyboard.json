@@ -28,8 +28,8 @@
       "ambience": "forest_day",
       "clip_file": "clip_001.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Morning sunlight filters through gently swaying forest trees, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Morning sunlight filters through gently swaying forest trees, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Morning mist drifts gently across wide sunlit forest trees, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Morning mist drifts gently across wide sunlit forest trees, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s1_p002",
@@ -42,8 +42,8 @@
       "ambience": "forest_day",
       "clip_file": "clip_002.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Sunlight beams shimmer across swaying green forest canopy, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Sunlight beams shimmer across swaying green forest canopy, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Sunlight beams shimmer through swaying green forest leaves, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Sunlight beams shimmer through swaying green forest leaves, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s1_p003",
@@ -56,8 +56,8 @@
       "ambience": "forest_day",
       "clip_file": "clip_003.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Calm deer lowers head gently grazing sunlit grass, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Calm deer lowers head gently grazing sunlit grass, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Deer lowers head slowly grazing on sunlit grass, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Deer lowers head slowly grazing on sunlit grass, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s1_p004",
@@ -70,8 +70,8 @@
       "ambience": "forest_day",
       "clip_file": "clip_004.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Poachers crouch silently watching deer through forest leaves, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Poachers crouch silently watching deer through forest leaves, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Two poachers crouch watching deer through sunlit trees, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Two poachers crouch watching deer through sunlit trees, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s1_p005",
@@ -84,8 +84,8 @@
       "ambience": "forest_day",
       "clip_file": "clip_005.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Two poachers creep forward slowly through leafy bushes, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Two poachers creep forward slowly through leafy bushes, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Two poachers creep forward slowly holding rifle in bushes, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Two poachers creep forward slowly holding rifle in bushes, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s1_p006",
@@ -98,8 +98,8 @@
       "ambience": "forest_day",
       "clip_file": "clip_006.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Poacher blinks slowly scanning forest with tense focus, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Poacher blinks slowly scanning forest with tense focus, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Poacher peers carefully around leaves scanning the forest, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Poacher peers carefully around leaves scanning the forest, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s1_p007",
@@ -175,8 +175,8 @@
       "ambience": "forest_day",
       "clip_file": "clip_009.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Forest ranger watches poachers quietly from behind trees, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Forest ranger watches poachers quietly from behind trees, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Forest ranger stands watching departing poachers between trees, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Forest ranger stands watching departing poachers between trees, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s1_p010",
@@ -190,8 +190,8 @@
       "ambience": "forest_day",
       "clip_file": "clip_010.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Ranger narrows eyes steadily blinking in evening forest, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Ranger narrows eyes steadily blinking in evening forest, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Forest ranger stares sharply ahead blinking in forest light, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Forest ranger stares sharply ahead blinking in forest light, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s1_f01",
@@ -225,8 +225,8 @@
       "ambience": "forest_day",
       "clip_file": "clip_012.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Tranquilizer dart strikes startled poacher spinning backward, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Tranquilizer dart strikes startled poacher spinning backward, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Tranquilizer dart strikes retreating poacher's back mid-stride, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Tranquilizer dart strikes retreating poacher's back mid-stride, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s1_p013",
@@ -332,8 +332,8 @@
       "ambience": "forest_day",
       "clip_file": "clip_016.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Ranger stands calmly breathing holding tranquilizer rifle, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Ranger stands calmly breathing holding tranquilizer rifle, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Forest ranger stands steadily holding rifle with watchful eyes, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Forest ranger stands steadily holding rifle with watchful eyes, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s1_p016",
@@ -369,8 +369,8 @@
       "ambience": "forest_night",
       "clip_file": "clip_018.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Evening forest treetops sway softly beneath darkening clouds, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Evening forest treetops sway softly beneath darkening clouds, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Darkening twilight clouds drift slowly over pine silhouettes, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Darkening twilight clouds drift slowly over pine silhouettes, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s2_p018",
@@ -384,8 +384,8 @@
       "ambience": "forest_night",
       "clip_file": "clip_019.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Small glowing light streaks softly across dusk sky, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Small glowing light streaks softly across dusk sky, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Small fiery orange light streaks across dusk sky, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Small fiery orange light streaks across dusk sky, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s2_f03",
@@ -417,8 +417,8 @@
       "ambience": "forest_night",
       "clip_file": "clip_021.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Fiery light descends rapidly trailing embers over dark hills, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Fiery light descends rapidly trailing embers over dark hills, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Blazing meteor plunges downward trailing smoke over hills, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Blazing meteor plunges downward trailing smoke over hills, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s2_f04",
@@ -450,8 +450,8 @@
       "ambience": "forest_night",
       "clip_file": "clip_023.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Dark smoke plume billows steadily upward over burning forest, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Dark smoke plume billows steadily upward over burning forest, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Thick dark smoke plume billows upward over glowing ridge, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Thick dark smoke plume billows upward over glowing ridge, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s2_p024",
@@ -464,8 +464,8 @@
       "ambience": "forest_night",
       "clip_file": "clip_024.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Thin smoke drifts quietly across twilight forest skyline, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Thin smoke drifts quietly across twilight forest skyline, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Dark smoke drifts gently across dusk forest treeline, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Dark smoke drifts gently across dusk forest treeline, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s3_p025",
@@ -478,8 +478,8 @@
       "ambience": "cabin_room",
       "clip_file": "clip_025.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Warm window light glows steadily in quiet forest cabin, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Warm window light glows steadily in quiet forest cabin, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Sunlit pines sway softly around quiet wooden forest cabin, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Sunlit pines sway softly around quiet wooden forest cabin, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s3_p026",
@@ -492,8 +492,8 @@
       "ambience": "cabin_room",
       "clip_file": "clip_026.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Cabin curtains sway faintly in warm evening light, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Cabin curtains sway faintly in warm evening light, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Chimney smoke rises faintly above sunlit wooden cabin roof, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Chimney smoke rises faintly above sunlit wooden cabin roof, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s3_p027",
@@ -506,8 +506,8 @@
       "ambience": "cabin_room",
       "clip_file": "clip_027.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Ranger hat rests quietly on stand as dust floats, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Ranger hat rests quietly on stand as dust floats, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Warm lantern light glows steadily through dusk cabin window, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Warm lantern light glows steadily through dusk cabin window, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s3_p028",
@@ -520,8 +520,8 @@
       "ambience": "cabin_room",
       "clip_file": "clip_028.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Wall maps stir slightly in faint cabin air draft, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Wall maps stir slightly in faint cabin air draft, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Distant smoke rises over mountains behind lit twilight cabin, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Distant smoke rises over mountains behind lit twilight cabin, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s3_p029",
@@ -534,8 +534,8 @@
       "ambience": "cabin_room",
       "clip_file": "clip_029.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Walkie-talkie indicator blinks faintly on wooden table, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Walkie-talkie indicator blinks faintly on wooden table, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Warm hanging lantern sways faintly in quiet cabin room, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Warm hanging lantern sways faintly in quiet cabin room, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s3_p030",
@@ -548,8 +548,8 @@
       "ambience": "cabin_room",
       "clip_file": "clip_030.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Neatly arranged ranger gear gleams under warm cabin lamp, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Neatly arranged ranger gear gleams under warm cabin lamp, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Dust motes drift gently past ranger hat on peg, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Dust motes drift gently past ranger hat on peg, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s3_p031",
@@ -562,8 +562,8 @@
       "ambience": "cabin_room",
       "clip_file": "clip_031.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Dust motes drift gently past framed family photograph, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Dust motes drift gently past framed family photograph, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Warm cabin light shines softly across pinned forest map, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Warm cabin light shines softly across pinned forest map, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s3_p032",
@@ -576,8 +576,8 @@
       "ambience": "cabin_room",
       "clip_file": "clip_032.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Roger sits calmly working beneath warm desk lamp light, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Roger sits calmly working beneath warm desk lamp light, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Warm dust drifts gently past framed family portrait photo, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Warm dust drifts gently past framed family portrait photo, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s3_p033",
@@ -590,8 +590,8 @@
       "ambience": "cabin_room",
       "clip_file": "clip_033.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Roger leans slightly forward examining open field radio, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Roger leans slightly forward examining open field radio, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Roger works steadily repairing field radio under desk lamp, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Roger works steadily repairing field radio under desk lamp, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s3_p034",
@@ -604,8 +604,8 @@
       "ambience": "cabin_room",
       "clip_file": "clip_034.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Roger adjusts radio battery wiring with steady hands, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Roger adjusts radio battery wiring with steady hands, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Roger's hands carefully adjust small dial inside open radio, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Roger's hands carefully adjust small dial inside open radio, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s3_p035",
@@ -618,8 +618,8 @@
       "ambience": "cabin_room",
       "clip_file": "clip_035.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Roger turns radio dial listening with calm focus, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Roger turns radio dial listening with calm focus, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Roger leans focused tweaking loose wire inside open radio, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Roger leans focused tweaking loose wire inside open radio, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s3_p036",
@@ -655,8 +655,8 @@
       "ambience": "cabin_room",
       "clip_file": "clip_037.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Roger leans back slightly exhaling at wooden workbench, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Roger leans back slightly exhaling at wooden workbench, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Roger adjusts green radio carefully beneath glowing desk lamp, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Roger adjusts green radio carefully beneath glowing desk lamp, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s3_f05",
@@ -686,8 +686,8 @@
       "ambience": "cabin_room",
       "clip_file": "clip_039.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Roger turns sharply toward window looking outside alarmed, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Roger turns sharply toward window looking outside alarmed, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Roger turns head sharply looking alarmed toward cabin window, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Roger turns head sharply looking alarmed toward cabin window, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s3_p040",
@@ -744,8 +744,8 @@
       "ambience": "cabin_room",
       "clip_file": "clip_042.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Roger glances purposefully across neatly arranged gear table, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Roger glances purposefully across neatly arranged gear table, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Roger's hand firmly picks up flashlight from wooden desk, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Roger's hand firmly picks up flashlight from wooden desk, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s3_p043",
@@ -758,8 +758,8 @@
       "ambience": "cabin_room",
       "clip_file": "clip_043.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Roger grips flashlight and radio lifting them steadily, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Roger grips flashlight and radio lifting them steadily, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Roger raises walkie-talkie near face listening intently, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Roger raises walkie-talkie near face listening intently, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s3_p044",
@@ -795,8 +795,8 @@
       "sfx": "cabin_creak",
       "clip_file": "clip_045.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Warm cabin lamp clicks dark leaving moonlit silhouettes, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Warm cabin lamp clicks dark leaving moonlit silhouettes, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Roger opens wooden cabin door gripping glowing flashlight, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Roger opens wooden cabin door gripping glowing flashlight, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s3_p046",
@@ -809,8 +809,8 @@
       "ambience": "cabin_room",
       "clip_file": "clip_046.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Roger opens wooden cabin door stepping into dark night, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Roger opens wooden cabin door stepping into dark night, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Roger walks steadily down sunlit wooden cabin porch steps, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Roger walks steadily down sunlit wooden cabin porch steps, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s3_p047",
@@ -823,8 +823,8 @@
       "ambience": "cabin_room",
       "clip_file": "clip_047.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Roger walks steadily away from darkened cabin porch, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Roger walks steadily away from darkened cabin porch, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Roger stands holding flashlight looking across cabin yard, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Roger stands holding flashlight looking across cabin yard, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s3_p048",
@@ -837,8 +837,8 @@
       "ambience": "cabin_room",
       "clip_file": "clip_048.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Night breeze rustles tall pines outside empty cabin, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Night breeze rustles tall pines outside empty cabin, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Roger looks intently toward distant smoking twilight forest ridge, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Roger looks intently toward distant smoking twilight forest ridge, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s4_p049",
@@ -851,8 +851,8 @@
       "ambience": "crash_wind",
       "clip_file": "clip_049.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Roger walks cautiously shining flashlight through dark trees, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Roger walks cautiously shining flashlight through dark trees, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Roger stands holding walkie-talkie near face in dark forest, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Roger stands holding walkie-talkie near face in dark forest, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s4_p050",
@@ -888,8 +888,8 @@
       "ambience": "crash_wind",
       "clip_file": "clip_051.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Roger pauses holding radio listening quietly in night forest, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Roger pauses holding radio listening quietly in night forest, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Close-up Roger presses walkie-talkie button listening silently, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Close-up Roger presses walkie-talkie button listening silently, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s4_p052",
@@ -933,8 +933,8 @@
       "ambience": "crash_wind",
       "clip_file": "clip_053.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Roger lowers radio sighing slightly in misty forest, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Roger lowers radio sighing slightly in misty forest, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Roger walks forward slowly shining flashlight along smoky trail, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Roger walks forward slowly shining flashlight along smoky trail, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s4_p054",
@@ -947,8 +947,8 @@
       "ambience": "crash_wind",
       "clip_file": "clip_054.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Roger moves onward shining flashlight across broken branches, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Roger moves onward shining flashlight across broken branches, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Roger steps cautiously sweeping flashlight over smoky forest ground, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Roger steps cautiously sweeping flashlight over smoky forest ground, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s4_p055",
@@ -961,8 +961,8 @@
       "ambience": "crash_wind",
       "clip_file": "clip_055.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Snapped tree limbs sway gently in smoky forest breeze, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Snapped tree limbs sway gently in smoky forest breeze, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Roger touches broken charred tree branch inspecting impact damage, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Roger touches broken charred tree branch inspecting impact damage, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s4_p056",
@@ -975,8 +975,8 @@
       "ambience": "crash_wind",
       "clip_file": "clip_056.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Roger approaches edge of smoking dark forest crater, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Roger approaches edge of smoking dark forest crater, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Roger pauses overlooking smoky forest crater with flashlight, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Roger pauses overlooking smoky forest crater with flashlight, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s4_p057",
@@ -989,8 +989,8 @@
       "ambience": "crash_wind",
       "clip_file": "clip_057.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Roger steps carefully down crater slope shining flashlight, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Roger steps carefully down crater slope shining flashlight, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Roger sweeps flashlight downward across misty forest crater edge, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Roger sweeps flashlight downward across misty forest crater edge, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s4_f06",
@@ -1022,8 +1022,8 @@
       "ambience": "crash_wind",
       "clip_file": "clip_059.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Pale smoke wisps curl slowly over damaged metal pod, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Pale smoke wisps curl slowly over damaged metal pod, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Pale smoke curls slowly over crashed dark metal pod, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Pale smoke curls slowly over crashed dark metal pod, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s4_p060",
@@ -1037,8 +1037,8 @@
       "ambience": "crash_wind",
       "clip_file": "clip_060.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Roger sweeps flashlight slowly across cracked metal pod hull, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Roger sweeps flashlight slowly across cracked metal pod hull, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Roger shines flashlight intently onto damaged metal pod hull, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Roger shines flashlight intently onto damaged metal pod hull, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s4_p061",
@@ -1076,8 +1076,8 @@
       "ambience": "crash_wind",
       "clip_file": "clip_062.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Smoke drifts out through open rear spacecraft pod hatch, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Smoke drifts out through open rear spacecraft pod hatch, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Thick mist drifts slowly from open rear pod hatch, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Thick mist drifts slowly from open rear pod hatch, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s4_p063",
@@ -1166,8 +1166,8 @@
       "ambience": "crash_wind",
       "clip_file": "clip_066.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Roger strides cautiously onward sweeping flashlight into darkness, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Roger strides cautiously onward sweeping flashlight into darkness, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Roger holds walkie-talkie alert scanning dark misty trees, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Roger holds walkie-talkie alert scanning dark misty trees, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s5_p065",
@@ -1180,8 +1180,8 @@
       "ambience": "village_day",
       "clip_file": "clip_067.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Tree leaves sway gently above three friends at bench, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Tree leaves sway gently above three friends at bench, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Tree leaves sway gently over three friends at table, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Tree leaves sway gently over three friends at table, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s5_p069",
@@ -1194,8 +1194,8 @@
       "ambience": "village_day",
       "clip_file": "clip_068.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Friends laugh lightly together around sunny wooden picnic table, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Friends laugh lightly together around sunny wooden picnic table, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Dark-haired friend gestures animatedly smiling while blond listens, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Dark-haired friend gestures animatedly smiling while blond listens, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s5_p070",
@@ -1372,8 +1372,8 @@
       "ambience": "village_day",
       "clip_file": "clip_073.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Toby sits casually blinking as breeze moves his hoodie, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Toby sits casually blinking as breeze moves his hoodie, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Three friends sit chatting warmly around sunlit picnic table, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Three friends sit chatting warmly around sunlit picnic table, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s6_p078",
@@ -1588,8 +1588,8 @@
       "ambience": "village_day",
       "clip_file": "clip_080.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Toby checks glowing phone screen preparing to leave, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Toby checks glowing phone screen preparing to leave, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Friends laugh and clap enthusiastically around wooden bench table, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Friends laugh and clap enthusiastically around wooden bench table, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s7_p089",
@@ -1602,8 +1602,8 @@
       "ambience": "forest_night",
       "clip_file": "clip_081.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Toby stands nervously facing dark night forest path, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Toby stands nervously facing dark night forest path, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Three friends stroll together along sunlit tree-lined road, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Three friends stroll together along sunlit tree-lined road, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s7_p090",
@@ -1616,8 +1616,8 @@
       "ambience": "forest_night",
       "clip_file": "clip_082.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Two friends linger calmly behind beneath glowing dusk trees, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Two friends linger calmly behind beneath glowing dusk trees, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Three friends pause together looking down shady forest path, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Three friends pause together looking down shady forest path, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s7_p091",
@@ -1630,8 +1630,8 @@
       "ambience": "forest_night",
       "clip_file": "clip_083.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Toby switches on bright phone flashlight testing the beam, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Toby switches on bright phone flashlight testing the beam, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Blond friend nudges Toby while dark-haired friend points ahead, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Blond friend nudges Toby while dark-haired friend points ahead, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s7_p092",
@@ -1690,8 +1690,8 @@
       "ambience": "forest_night",
       "clip_file": "clip_085.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Toby steps slowly away from friends toward dark woods, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Toby steps slowly away from friends toward dark woods, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Toby steps ahead toward trees as two friends watch, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Toby steps ahead toward trees as two friends watch, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s7_p094",
@@ -1704,8 +1704,8 @@
       "ambience": "forest_night",
       "clip_file": "clip_086.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Friends chuckle quietly watching Toby enter dark forest, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Friends chuckle quietly watching Toby enter dark forest, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Toby smiles and waves hand goodbye against dusk sky, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Toby smiles and waves hand goodbye against dusk sky, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s7_p095",
@@ -1718,8 +1718,8 @@
       "ambience": "forest_night",
       "clip_file": "clip_087.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Toby walks steadily into dark misty pine forest, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Toby walks steadily into dark misty pine forest, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Two friends stand watching Toby walk off into woods, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Two friends stand watching Toby walk off into woods, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s7_f07",
@@ -1838,8 +1838,8 @@
       "ambience": "forest_night",
       "clip_file": "clip_093.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Toby scans dark forest clearing slowly with phone light, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Toby scans dark forest clearing slowly with phone light, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Toby walks slowly shining phone flashlight down dark path, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Toby walks slowly shining phone flashlight down dark path, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s8_p102",
@@ -1852,8 +1852,8 @@
       "ambience": "forest_night",
       "clip_file": "clip_094.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Distant pale light flickers faintly between dark trees, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Distant pale light flickers faintly between dark trees, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Toby steps forward shining phone flashlight across rocky trail, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Toby steps forward shining phone flashlight across rocky trail, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s8_p103",
@@ -1888,8 +1888,8 @@
       "ambience": "forest_night",
       "clip_file": "clip_096.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Toby stares intently peering toward faint fading glow, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Toby stares intently peering toward faint fading glow, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Toby peers ahead aiming glowing phone light toward bushes, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Toby peers ahead aiming glowing phone light toward bushes, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s8_p105",
@@ -1902,8 +1902,8 @@
       "ambience": "forest_night",
       "clip_file": "clip_097.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Faint distant glow fades slowly into dark forest fog, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Faint distant glow fades slowly into dark forest fog, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Toby turns nervously shining phone light toward dark woods, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Toby turns nervously shining phone light toward dark woods, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s8_p106",
@@ -1939,8 +1939,8 @@
       "ambience": "forest_night",
       "clip_file": "clip_099.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Leaves rustle behind Toby as he turns quickly around, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Leaves rustle behind Toby as he turns quickly around, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Toby walks deeper aiming glowing phone light down path, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Toby walks deeper aiming glowing phone light down path, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s8_p108",
@@ -1975,8 +1975,8 @@
       "ambience": "forest_night",
       "clip_file": "clip_101.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Toby swings phone flashlight cautiously across empty dark bushes, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Toby swings phone flashlight cautiously across empty dark bushes, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Toby glances nervously sideways gripping glowing phone, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Toby glances nervously sideways gripping glowing phone, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s8_p110",
@@ -1989,8 +1989,8 @@
       "ambience": "forest_night",
       "clip_file": "clip_102.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Dark mist drifts quietly past shadowy forest tree trunks, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Dark mist drifts quietly past shadowy forest tree trunks, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Toby aims phone flashlight revealing faint shadow between trees, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Toby aims phone flashlight revealing faint shadow between trees, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s8_p111",
@@ -2025,8 +2025,8 @@
       "ambience": "forest_night",
       "clip_file": "clip_104.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Toby breathes nervously taking cautious step backward, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Toby breathes nervously taking cautious step backward, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Toby stares straight ahead trembling holding glowing phone, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Toby stares straight ahead trembling holding glowing phone, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s8_p113",
@@ -2039,8 +2039,8 @@
       "ambience": "forest_night",
       "clip_file": "clip_105.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Toby whips around aiming trembling flashlight into darkness, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Toby whips around aiming trembling flashlight into darkness, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Toby stands tense shining phone flashlight right into darkness, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Toby stands tense shining phone flashlight right into darkness, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s8_p114",
@@ -2055,8 +2055,8 @@
       "sfx": "cliffhanger_sting",
       "clip_file": "clip_106.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Dark shadowy humanoid leans subtly forward between misty trees, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Dark shadowy humanoid leans subtly forward between misty trees, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Dark cloaked Zodd stands looming between misty night trees, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Dark cloaked Zodd stands looming between misty night trees, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s8_p115",
@@ -2070,8 +2070,8 @@
       "ambience": "forest_night",
       "clip_file": "clip_107.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Glowing blue eyes blink dimly on pale shadowy face, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Glowing blue eyes blink dimly on pale shadowy face, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Zodd turns scarred pale head, glowing blue eyes glaring, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Zodd turns scarred pale head, glowing blue eyes glaring, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s8_p116",
@@ -2266,8 +2266,8 @@
       "ambience": "forest_night",
       "clip_file": "clip_118.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Toby tumbles forward landing hard on forest leaves, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Toby tumbles forward landing hard on forest leaves, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Toby leaps frantically over twisted roots running hard, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Toby leaps frantically over twisted roots running hard, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s8_p127",
@@ -2282,8 +2282,8 @@
       "ambience": "forest_night",
       "clip_file": "clip_119.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Phone flashlight rests glowing weakly on damp forest leaves, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Phone flashlight rests glowing weakly on damp forest leaves, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Fallen Toby scrambles backward looking at glowing dropped phone, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Fallen Toby scrambles backward looking at glowing dropped phone, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s8_p128",
@@ -2296,8 +2296,8 @@
       "ambience": "forest_night",
       "clip_file": "clip_120.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Shadowy creature stands breathing slowly over fallen Toby, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Shadowy creature stands breathing slowly over fallen Toby, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Towering Zodd stares silently down at fallen Toby, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Towering Zodd stares silently down at fallen Toby, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s9_p129",
@@ -2311,8 +2311,8 @@
       "ambience": "forest_night",
       "clip_file": "clip_121.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Toby breathes heavily trembling on dark forest floor, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Toby breathes heavily trembling on dark forest floor, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Zodd stands brooding over fallen Toby beside glowing phone, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Zodd stands brooding over fallen Toby beside glowing phone, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s9_p130",
@@ -2326,8 +2326,8 @@
       "ambience": "forest_night",
       "clip_file": "clip_122.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Dark humanoid creature looms over frightened fallen Toby, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Dark humanoid creature looms over frightened fallen Toby, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Cloaked Zodd leans forward slowly menacing fallen Toby, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Cloaked Zodd leans forward slowly menacing fallen Toby, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s9_p131",
@@ -2341,8 +2341,8 @@
       "ambience": "forest_night",
       "clip_file": "clip_123.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Creature tilts head slightly with intensely glowing blue eyes, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Creature tilts head slightly with intensely glowing blue eyes, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Close-up Zodd narrows glowing blue eyes glaring menacingly, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Close-up Zodd narrows glowing blue eyes glaring menacingly, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s9_p132",
@@ -2356,8 +2356,8 @@
       "ambience": "forest_night",
       "clip_file": "clip_124.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Shadowy creature leans menacingly closer toward terrified Toby, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Shadowy creature leans menacingly closer toward terrified Toby, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Zodd reaches down menacingly as Toby shrinks backward, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Zodd reaches down menacingly as Toby shrinks backward, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s9_p133",
@@ -2371,8 +2371,8 @@
       "ambience": "forest_night",
       "clip_file": "clip_125.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Shadowy creature opens snarling jaw leaning closer slowly, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Shadowy creature opens snarling jaw leaning closer slowly, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Zodd lunges clawed hand toward terrified fallen Toby, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Zodd lunges clawed hand toward terrified fallen Toby, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s9_f16",
@@ -2405,8 +2405,8 @@
       "ambience": "forest_night",
       "clip_file": "clip_127.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Tranquilizer dart strikes creature shoulder as head snaps back, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Tranquilizer dart strikes creature shoulder as head snaps back, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Tranquilizer dart lodged in Zodd's shoulder as he recoils, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Tranquilizer dart lodged in Zodd's shoulder as he recoils, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s9_p136",
@@ -2420,8 +2420,8 @@
       "ambience": "forest_night",
       "clip_file": "clip_128.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Startled creature reels backward clutching tranquilizer dart shoulder, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Startled creature reels backward clutching tranquilizer dart shoulder, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Zodd staggers backward shakily away from startled Toby, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Zodd staggers backward shakily away from startled Toby, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s9_f17",
@@ -2453,8 +2453,8 @@
       "ambience": "forest_night",
       "clip_file": "clip_130.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Unconscious pale creature lies still breathing weakly on leaves, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Unconscious pale creature lies still breathing weakly on leaves, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Unconscious Zodd lies still beside relieved seated Toby, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Unconscious Zodd lies still beside relieved seated Toby, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s9_p139",
@@ -2469,8 +2469,8 @@
       "ambience": "forest_night",
       "clip_file": "clip_131.mp4",
       "clip_mode": "action",
-      "motion_prompt": "Roger stands resolutely holding lowered tranquilizer rifle, 2D anime style, subtle natural motion, no morphing",
-      "prompt": "Roger stands resolutely holding lowered tranquilizer rifle, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Roger stands firmly holding smoking tranquilizer dart rifle, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Roger stands firmly holding smoking tranquilizer dart rifle, 2D anime style, subtle natural motion, no morphing"
     },
     {
       "id": "s9_p140",
@@ -2584,14 +2584,14 @@
       "panel_file": "episodes/ep01/panels/panel_145.png",
       "character_ref": null,
       "bgm": "dramatic_cliffhanger",
-      "prompt": "End card title holds steady with gentle dark fade, 2D anime style, subtle natural motion, no morphing",
+      "prompt": "Title card holds steady with subtle dark atmospheric fade, 2D anime style, subtle natural motion, no morphing",
       "duration": 3.5,
       "is_end_card": true,
       "ambience": "forest_night",
       "sfx": "cliffhanger_sting",
       "clip_file": "clip_137.mp4",
       "clip_mode": "action",
-      "motion_prompt": "End card title holds steady with gentle dark fade, 2D anime style, subtle natural motion, no morphing"
+      "motion_prompt": "Title card holds steady with subtle dark atmospheric fade, 2D anime style, subtle natural motion, no morphing"
     }
   ]
 }
