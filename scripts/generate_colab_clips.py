@@ -308,10 +308,13 @@ def has_clear_front_face(image_path: pathlib.Path) -> tuple[bool, tuple[int, int
 
 
 # ---------------------------------------------------------------------------
-# Expressive Kokoro-82M Voice Synthesis (soundfile + gTTS emergency fallback)
+# Expressive kokoro-onnx Voice Synthesis (Python 3.13 safe + gTTS fallback)
 # ---------------------------------------------------------------------------
 
 KOKORO_SAMPLE_RATE = 24000
+KOKORO_CACHE_DIR = pathlib.Path.home() / ".cache" / "kokoro-onnx"
+KOKORO_MODEL_URL = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx"
+KOKORO_VOICES_URL = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin"
 LEGACY_VOICE_MAP: dict[str, str] = {
     "en-US-ChristopherNeural": "am_onyx",
     "en-US-SteffanNeural": "am_puck",
@@ -320,7 +323,7 @@ LEGACY_VOICE_MAP: dict[str, str] = {
     "en-US-GuyNeural": "am_eric",
     "en-US-EricNeural": "bm_daniel",
 }
-_KOKORO_PIPELINES: dict[str, Any] = {}
+_KOKORO_INSTANCE: Any = None
 
 
 def _resolve_kokoro_voice(raw_voice: str) -> str:
@@ -328,14 +331,35 @@ def _resolve_kokoro_voice(raw_voice: str) -> str:
     return LEGACY_VOICE_MAP.get(v, v)
 
 
-def _get_kokoro_pipeline(voice: str) -> Any:
-    lang_code = "b" if voice.startswith("b") else "a"
-    if lang_code not in _KOKORO_PIPELINES:
-        from kokoro import KPipeline
+def _download_kokoro_asset(url: str, dst: pathlib.Path) -> pathlib.Path:
+    if dst.is_file() and dst.stat().st_size > 1_000_000:
+        return dst
+    import requests
 
-        print(f"  [Kokoro] Loading KPipeline(lang_code='{lang_code}')...", flush=True)
-        _KOKORO_PIPELINES[lang_code] = KPipeline(lang_code=lang_code)
-    return _KOKORO_PIPELINES[lang_code]
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    tmp = dst.with_suffix(dst.suffix + ".part")
+    print(f"  [kokoro-onnx] Downloading {dst.name}...", flush=True)
+    with requests.get(url, stream=True, timeout=180) as resp:
+        resp.raise_for_status()
+        with tmp.open("wb") as fh:
+            for chunk in resp.iter_content(chunk_size=1 << 20):
+                if chunk:
+                    fh.write(chunk)
+    tmp.replace(dst)
+    print(f"  [kokoro-onnx] Cached {dst} ({dst.stat().st_size / (1024 * 1024):.1f} MB)", flush=True)
+    return dst
+
+
+def _get_kokoro_engine() -> Any:
+    global _KOKORO_INSTANCE
+    if _KOKORO_INSTANCE is None:
+        from kokoro_onnx import Kokoro
+
+        model_path = _download_kokoro_asset(KOKORO_MODEL_URL, KOKORO_CACHE_DIR / "kokoro-v1.0.onnx")
+        voices_path = _download_kokoro_asset(KOKORO_VOICES_URL, KOKORO_CACHE_DIR / "voices-v1.0.bin")
+        print("  [kokoro-onnx] Loading Kokoro-82M ONNX model...", flush=True)
+        _KOKORO_INSTANCE = Kokoro(str(model_path), str(voices_path))
+    return _KOKORO_INSTANCE
 
 
 def _prepare_kokoro_text(text: str) -> str:
@@ -454,20 +478,21 @@ def _synth_one_kokoro(
     try:
         import soundfile as sf
 
-        pipeline = _get_kokoro_pipeline(k_voice)
-        chunks = [np.asarray(a, dtype=np.float32) for _, _, a in pipeline(spoken, voice=k_voice, speed=k_speed) if a is not None and len(a) > 0]
-        if not chunks:
-            raise RuntimeError("Kokoro-82M returned empty audio")
+        kokoro = _get_kokoro_engine()
+        lang = "en-gb" if k_voice.startswith("b") else "en-us"
+        samples, sr = kokoro.create(spoken, voice=k_voice, speed=k_speed, lang=lang)
+        if samples is None or len(samples) == 0:
+            raise RuntimeError("kokoro-onnx returned empty audio")
         tmp_wav = out_mp3.with_suffix(".kokoro.wav")
         try:
-            sf.write(str(tmp_wav), np.concatenate(chunks), KOKORO_SAMPLE_RATE)
+            sf.write(str(tmp_wav), np.asarray(samples, dtype=np.float32), int(sr or KOKORO_SAMPLE_RATE))
             _encode_audio_to_mp3(tmp_wav, out_mp3, volume=volume, audio_filter=audio_filter)
         finally:
             tmp_wav.unlink(missing_ok=True)
         shutil.copy2(out_mp3, cache_file)
         return
     except Exception as exc:
-        print(f"  [Kokoro Error] {k_voice} failed: {exc}; trying gTTS emergency fallback...", flush=True)
+        print(f"  [kokoro-onnx Error] {k_voice} failed: {exc}; trying gTTS emergency fallback...", flush=True)
 
     try:
         from gtts import gTTS
@@ -525,6 +550,128 @@ def synthesize_scene_audio(scene: dict[str, Any], scene_id: str, episode_dir: pa
 # ---------------------------------------------------------------------------
 # Engine A: Lip-Sync / Eye Blink / Head Motion (SadTalker / LivePortrait)
 # ---------------------------------------------------------------------------
+
+def animate_anime_lipsync(
+    anchor_png: pathlib.Path,
+    audio_mp3: pathlib.Path,
+    bbox: tuple[int, int, int, int],
+    out_mp4: pathlib.Path,
+    work_dir: pathlib.Path,
+    width: int,
+    height: int,
+    fps: int = 30,
+) -> bool:
+    """Python 3.13-native audio-driven anime lip-sync, eye blinks & subtle head nod (zero basicsr deps).
+
+    Drives smooth audio-RMS mouth articulation, natural periodic eyelid blinks, and subtle
+    breathing/nod micro-motion inside a soft-feathered head mask while keeping the background sharp.
+    """
+    try:
+        import cv2
+        import numpy as np
+        import soundfile as sf
+    except ImportError:
+        return False
+
+    img = cv2.imread(str(anchor_png))
+    if img is None:
+        return False
+    h, w = img.shape[:2]
+    fx, fy, fw, fh = bbox
+
+    # Decode speech audio to 16 kHz mono WAV to extract smooth per-frame RMS amplitude envelope
+    wav_path = work_dir / f"env_{out_mp4.stem}.wav"
+    run_cmd(["ffmpeg", "-y", "-i", str(audio_mp3), "-ar", "16000", "-ac", "1", str(wav_path)])
+    samples, sr = sf.read(str(wav_path), dtype="float32")
+    if samples.ndim > 1:
+        samples = samples.mean(axis=1)
+    dur_s = max(0.5, len(samples) / float(sr))
+    n_frames = max(1, round(dur_s * fps))
+    hop = max(1, int(sr / fps))
+
+    rms = np.zeros(n_frames, dtype=np.float32)
+    for fi in range(n_frames):
+        seg = samples[fi * hop: (fi + 1) * hop]
+        if len(seg) > 0:
+            rms[fi] = float(np.sqrt(np.mean(seg * seg)))
+    p95 = float(np.percentile(rms, 95)) if n_frames >= 5 else float(np.max(rms))
+    rms_norm = np.clip((rms - 0.015) / max(0.03, p95 - 0.015), 0.0, 1.0)
+    # Light temporal smoothing for natural anime mouth flaps
+    kernel = np.array([0.2, 0.6, 0.2], dtype=np.float32)
+    rms_smooth = np.convolve(rms_norm, kernel, mode="same")
+
+    # Estimate mouth & eye centers inside detected face bounding box
+    mouth_cx = int(fx + fw * 0.50)
+    mouth_cy = int(fy + fh * 0.77)
+    mouth_rx = max(5, int(fw * 0.14))
+    mouth_ry_max = max(3, int(fh * 0.075))
+
+    eye_y = int(fy + fh * 0.42)
+    eye_lx = int(fx + fw * 0.34)
+    eye_rx = int(fx + fw * 0.66)
+    eye_w = max(5, int(fw * 0.11))
+    eye_h = max(3, int(fh * 0.055))
+
+    # Sample local skin tone gently right above eyes / below nose for clean blink eyelid color
+    sy0, sy1 = max(0, int(fy + fh * 0.28)), min(h, int(fy + fh * 0.34))
+    sx0, sx1 = max(0, int(fx + fw * 0.42)), min(w, int(fx + fw * 0.58))
+    skin_patch = img[sy0:sy1, sx0:sx1]
+    skin_bgr = tuple(int(c) for c in np.median(skin_patch.reshape(-1, 3), axis=0)) if skin_patch.size else (180, 195, 220)
+    lid_line_bgr = tuple(max(0, int(c * 0.32)) for c in skin_bgr)
+
+    # Soft-feathered elliptical head mask for subtle nod/breathing without warping background
+    hx, hy = int(fx + fw * 0.5), int(fy + fh * 0.55)
+    hrx, hry = max(20, int(fw * 0.85)), max(24, int(fh * 0.95))
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    dist = np.sqrt(((xx - hx) / hrx) ** 2 + ((yy - hy) / hry) ** 2)
+    head_alpha = np.clip((1.0 - dist) * 2.5, 0.0, 1.0)[:, :, None].astype(np.float32)
+
+    raw_mp4 = work_dir / f"raw_lipsync_{out_mp4.name}"
+    writer = cv2.VideoWriter(str(raw_mp4), cv2.VideoWriter_fourcc(*"mp4v"), float(fps), (w, h))
+    if not writer.isOpened():
+        return False
+
+    try:
+        for fi in range(n_frames):
+            t_s = fi / float(fps)
+            open_lvl = float(rms_smooth[fi])
+            frame = img.copy()
+
+            # 1. Audio-synced anime mouth flap (only when voice energy crosses speaking threshold)
+            if open_lvl > 0.14:
+                ry = max(2, int(round(mouth_ry_max * open_lvl)))
+                rx = max(4, int(round(mouth_rx * (0.78 + 0.22 * open_lvl))))
+                cv2.ellipse(frame, (mouth_cx, mouth_cy), (rx, ry), 0, 0, 360, (36, 26, 48), -1, cv2.LINE_AA)
+                if ry >= 5:
+                    # Subtle upper teeth hint & tongue highlight inside open anime mouth
+                    cv2.ellipse(frame, (mouth_cx, mouth_cy + int(ry * 0.45)), (max(2, int(rx * 0.62)), max(1, int(ry * 0.38))), 0, 0, 180, (92, 86, 162), -1, cv2.LINE_AA)
+                cv2.ellipse(frame, (mouth_cx, mouth_cy), (rx, ry), 0, 0, 360, (24, 18, 28), 1, cv2.LINE_AA)
+
+            # 2. Natural periodic eye blink every ~3.2s (~150ms blink duration)
+            cycle = t_s % 3.2
+            if 2.75 <= cycle <= 2.91:
+                blink_amt = 1.0 - abs((cycle - 2.83) / 0.08)
+                bh = max(1, int(round(eye_h * 1.45 * blink_amt)))
+                for ex in (eye_lx, eye_rx):
+                    cv2.ellipse(frame, (ex, eye_y), (eye_w, bh), 0, 0, 360, skin_bgr, -1, cv2.LINE_AA)
+                    if blink_amt > 0.45:
+                        cv2.line(frame, (ex - eye_w + 1, eye_y + bh // 3), (ex + eye_w - 1, eye_y + bh // 3), lid_line_bgr, 2, cv2.LINE_AA)
+
+            # 3. Subtle breathing + speech-coupled head nod micro-motion inside feathered head mask
+            dy = 1.8 * np.sin(2.0 * np.pi * 0.45 * t_s) + 2.2 * open_lvl
+            angle = 0.35 * np.sin(2.0 * np.pi * 0.28 * t_s) + 0.3 * open_lvl
+            M = cv2.getRotationMatrix2D((hx, hy), float(angle), 1.0)
+            M[1, 2] += float(dy)
+            moved = cv2.warpAffine(frame, M, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+            comp = (moved.astype(np.float32) * head_alpha + img.astype(np.float32) * (1.0 - head_alpha)).astype(np.uint8)
+            writer.write(comp)
+    finally:
+        writer.release()
+
+    trim_and_normalize_mp4(raw_mp4, out_mp4, width, height, fps=fps, trim_frozen=False)
+    print(f"  [Native LipSync] Animated {n_frames}f ({dur_s:.2f}s) with RMS lip-sync, blinks & head nod.", flush=True)
+    return out_mp4.is_file() and out_mp4.stat().st_size >= MIN_VALID_CLIP_BYTES
+
 
 def try_sadtalker(
     anchor_png: pathlib.Path,
@@ -765,18 +912,21 @@ def run_generation(args: argparse.Namespace) -> int:
                         ]
                     )
                 elif lines and not args.skip_lip_sync:
-                    # Dialogue scene: TTS first -> SadTalker if front/3-4 face detected -> else subtle LTX-Video
+                    # Dialogue scene: kokoro-onnx first -> optional SadTalker OR native Python 3.13 lip-sync -> else subtle LTX-Video
                     audio_mp3 = synthesize_scene_audio(scene, scene_id, episode_dir, work_dir)
                     audio_dur = ffprobe_duration(audio_mp3) if audio_mp3 else 3.0
                     has_face, bbox = has_clear_front_face(anchor_png)
                     animated = False
-                    if has_face and audio_mp3 is not None and SADTALKER_DIR.is_dir():
-                        # Unload LTX first so SadTalker gets full T4 15GB VRAM
-                        ltx.unload()
-                        print(f"  [Face] Detected front/3-4 face {bbox}; using SadTalker.", flush=True)
-                        animated = try_sadtalker(anchor_png, audio_mp3, out_mp4, work_dir, width, height)
+                    if has_face and audio_mp3 is not None and bbox is not None:
+                        if (SADTALKER_DIR / "inference.py").is_file():
+                            ltx.unload()
+                            print(f"  [Face] Detected front/3-4 face {bbox}; trying optional SadTalker.", flush=True)
+                            animated = try_sadtalker(anchor_png, audio_mp3, out_mp4, work_dir, width, height)
+                        if not animated:
+                            print(f"  [Face] Detected front/3-4 face {bbox}; using native Python 3.13 lip-sync.", flush=True)
+                            animated = animate_anime_lipsync(anchor_png, audio_mp3, bbox, out_mp4, work_dir, width, height, fps=30)
                     if not animated:
-                        reason = "no clear face detected" if not has_face else "SadTalker unavailable/fallback"
+                        reason = "no clear face detected" if not has_face else "lip-sync fallback"
                         print(f"  [Fallback] Using subtle LTX-Video motion ({reason}).", flush=True)
                         subtle_prompt = str(
                             scene.get("motion_prompt")

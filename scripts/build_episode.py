@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+import requests
 from PIL import Image
 
 DEFAULT_WIDTH = 1280
@@ -161,7 +162,10 @@ LEGACY_VOICE_MAP: dict[str, str] = {
     "en-US-GuyNeural": "am_eric",
     "en-US-EricNeural": "bm_daniel",
 }
-_KOKORO_PIPELINES: dict[str, Any] = {}
+KOKORO_CACHE_DIR = Path.home() / ".cache" / "kokoro-onnx"
+KOKORO_MODEL_URL = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx"
+KOKORO_VOICES_URL = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin"
+_KOKORO_INSTANCE: Any = None
 
 
 def _resolve_kokoro_voice(raw_voice: str) -> str:
@@ -170,15 +174,35 @@ def _resolve_kokoro_voice(raw_voice: str) -> str:
     return LEGACY_VOICE_MAP.get(v, v)
 
 
-def _get_kokoro_pipeline(voice: str) -> Any:
-    """Lazy-load and cache a Kokoro KPipeline keyed by voice language prefix ('a' US, 'b' UK)."""
-    lang_code = "b" if voice.startswith("b") else "a"
-    if lang_code not in _KOKORO_PIPELINES:
-        from kokoro import KPipeline
+def _download_file(url: str, dst: Path) -> Path:
+    """Atomically download a release asset to dst if not already cached locally."""
+    if dst.is_file() and dst.stat().st_size > 1_000_000:
+        return dst
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    tmp = dst.with_suffix(dst.suffix + ".part")
+    print(f"  [kokoro-onnx] Downloading {dst.name}...", flush=True)
+    with requests.get(url, stream=True, timeout=180) as resp:
+        resp.raise_for_status()
+        with tmp.open("wb") as fh:
+            for chunk in resp.iter_content(chunk_size=1 << 20):
+                if chunk:
+                    fh.write(chunk)
+    tmp.replace(dst)
+    print(f"  [kokoro-onnx] Cached {dst} ({dst.stat().st_size / (1024 * 1024):.1f} MB)", flush=True)
+    return dst
 
-        print(f"  [Kokoro] Loading KPipeline(lang_code='{lang_code}')...", flush=True)
-        _KOKORO_PIPELINES[lang_code] = KPipeline(lang_code=lang_code)
-    return _KOKORO_PIPELINES[lang_code]
+
+def _get_kokoro_engine() -> Any:
+    """Lazy-load and cache kokoro_onnx.Kokoro (Python 3.13 compatible, auto-downloads v1.0 assets)."""
+    global _KOKORO_INSTANCE
+    if _KOKORO_INSTANCE is None:
+        from kokoro_onnx import Kokoro
+
+        model_path = _download_file(KOKORO_MODEL_URL, KOKORO_CACHE_DIR / "kokoro-v1.0.onnx")
+        voices_path = _download_file(KOKORO_VOICES_URL, KOKORO_CACHE_DIR / "voices-v1.0.bin")
+        print("  [kokoro-onnx] Loading Kokoro-82M ONNX model...", flush=True)
+        _KOKORO_INSTANCE = Kokoro(str(model_path), str(voices_path))
+    return _KOKORO_INSTANCE
 
 
 def _prepare_kokoro_text(text: str) -> str:
@@ -299,22 +323,19 @@ def generate_tts(
     try:
         import soundfile as sf
 
-        pipeline = _get_kokoro_pipeline(k_voice)
-        chunks: list[np.ndarray] = []
-        for _, _, audio in pipeline(spoken_text, voice=k_voice, speed=k_speed):
-            if audio is not None and len(audio) > 0:
-                chunks.append(np.asarray(audio, dtype=np.float32))
-        if not chunks:
-            raise RuntimeError("Kokoro-82M returned empty audio")
-        full_audio = np.concatenate(chunks)
+        kokoro = _get_kokoro_engine()
+        lang = "en-gb" if k_voice.startswith("b") else "en-us"
+        samples, sr = kokoro.create(spoken_text, voice=k_voice, speed=k_speed, lang=lang)
+        if samples is None or len(samples) == 0:
+            raise RuntimeError("kokoro-onnx returned empty audio")
         tmp_wav = output_mp3.with_suffix(".kokoro.wav")
         try:
-            sf.write(str(tmp_wav), full_audio, KOKORO_SAMPLE_RATE)
+            sf.write(str(tmp_wav), np.asarray(samples, dtype=np.float32), int(sr or KOKORO_SAMPLE_RATE))
             _encode_wav_to_mp3(tmp_wav, output_mp3, volume=volume, audio_filter=audio_filter)
         finally:
             tmp_wav.unlink(missing_ok=True)
         if not output_mp3.is_file() or output_mp3.stat().st_size == 0:
-            raise RuntimeError("FFmpeg produced an empty MP3 from Kokoro WAV")
+            raise RuntimeError("FFmpeg produced an empty MP3 from kokoro-onnx WAV")
         tmp_cache = cache_file.with_suffix(".tmp")
         shutil.copy2(output_mp3, tmp_cache)
         tmp_cache.replace(cache_file)
