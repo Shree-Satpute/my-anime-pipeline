@@ -61,6 +61,43 @@ LTX_MODEL_FALLBACK = "Lightricks/LTX-Video"
 # T4-safe native generation size (16:9 multiple of 32), upscaled cleanly via Lanczos to 1280x720
 LTX_GEN_WIDTH = 768
 LTX_GEN_HEIGHT = 448
+# Anti-morphing locks: cap to 33 frames (~1.4s at 24fps, valid 8*k+1) with CFG 2.8
+LTX_MAX_FRAMES = 33
+LTX_EXPORT_FPS = 24
+LTX_GUIDANCE_SCALE = 2.8
+
+MICRO_MOTION_PROMPT = (
+    "Subtle breathing, blinking eyes, gentle wind movement, steady camera, "
+    "2D anime style, preserve exact character face and clothes"
+)
+
+LARGE_MOTION_RE = re.compile(
+    r"\b("
+    r"run(?:s|ning)?|sprint(?:s|ing)?|leap(?:s|ing)?|jump(?:s|ing)?|lunge(?:s|d)?|lunging|"
+    r"rush(?:es|ed|ing)?|charge(?:s|d)?|charging|chase(?:s|d)?|chasing|dash(?:es|ed|ing)?|"
+    r"trip(?:s|ped|ping)?|fall(?:s|ing)?|fell|collapse(?:s|d)?|collapsing|"
+    r"stagger(?:s|ed|ing)?|scramble(?:s|d)?|scrambling|recoil(?:s|ed|ing)?|"
+    r"walk(?:s|ed|ing)?|step(?:s|ped|ping)?|stroll(?:s|ed|ing)?|creep(?:s|ing)?|crouch(?:es|ed|ing)?|"
+    r"mid-stride|stride(?:s|ing)?|frantically|rapidly|swiftly|brisk(?:ly)?|fast|"
+    r"swing(?:s|ing)?|punch(?:es|ing)?|kick(?:s|ed|ing)?|attack(?:s|ed|ing)?|fight(?:s|ing)?|"
+    r"slash(?:es|ed|ing)?|throw(?:s|ing)?|climb(?:s|ed|ing)?|dodge(?:s|d)?|dodging|"
+    r"reach(?:es|ed|ing)?|grab(?:s|bed|bing)?|nudge(?:s|d)?|wave(?:s|d|ing)?|clap(?:s|ped|ping)?|"
+    r"gesture(?:s|d|ing)?|raise(?:s|d|ing)?|sweep(?:s|ing)?|pick(?:s|ed|ing)?\s+up|"
+    r"open(?:s|ed|ing)?\s+(?:\w+\s+){0,3}door|turn(?:s|ed|ing)?\s+(?:\w+\s+){0,3}(?:head|body|nervously|sharply)|"
+    r"lean(?:s|ed|ing)?\s+(?:forward|back|focused)|shrink(?:s|ing)?\s+back(?:ward)?|"
+    r"shake(?:s|ing)?|rattle(?:s|d|ing)?|plunge(?:s|d|ing)?|dart\s+strikes|dart\s+hits|dart\s+zips"
+    r")\b",
+    re.IGNORECASE,
+)
+
+
+def rewrite_to_micro_motion(prompt: str) -> str:
+    """Rewrite any action motion prompt requesting large body/camera movement into locked micro-motion."""
+    raw = (prompt or "").strip()
+    if not raw or LARGE_MOTION_RE.search(raw):
+        return MICRO_MOTION_PROMPT
+    return raw
+
 
 NEGATIVE_PROMPT = (
     "extra people, second person, children, extra limbs, morphing, distorted anatomy, "
@@ -797,23 +834,28 @@ class LTXVideoEngine:
         from PIL import Image
 
         self.load()
-        # LTX-Video requires num_frames = 8*k + 1 (e.g., 49 frames ~= 3.0s @16fps, 65 frames ~= 4.0s)
-        raw_frames = max(25, min(81, round(duration_s * DEFAULT_FPS)))
-        k = max(3, round((raw_frames - 1) / 8))
-        num_frames = 8 * k + 1
+        # Cap to num_frames=33 (~1.4s at 24fps, valid 8*k+1) to prevent face/body drift
+        raw_frames = max(17, min(LTX_MAX_FRAMES, round(duration_s * LTX_EXPORT_FPS)))
+        k = max(2, round((raw_frames - 1) / 8))
+        num_frames = min(LTX_MAX_FRAMES, 8 * k + 1)
+
+        safe_prompt = rewrite_to_micro_motion(prompt)
+        if safe_prompt != (prompt or "").strip():
+            print("  [Anti-Morph] Rewrote large-motion prompt -> locked micro-motion prompt.", flush=True)
 
         img = Image.open(anchor_png).convert("RGB").resize((LTX_GEN_WIDTH, LTX_GEN_HEIGHT), Image.Resampling.LANCZOS)
-        guidance = 1.0 if (self.model_id and "distilled" in self.model_id.lower()) else 3.0
+        guidance = LTX_GUIDANCE_SCALE
         gen = torch.Generator(device="cpu").manual_seed(seed)
 
         print(
-            f"  [LTX-Video] Generating {num_frames}f ({LTX_GEN_WIDTH}x{LTX_GEN_HEIGHT} -> {width}x{height}) "
+            f"  [LTX-Video] Generating {num_frames}f @{LTX_EXPORT_FPS}fps "
+            f"({LTX_GEN_WIDTH}x{LTX_GEN_HEIGHT} -> {width}x{height}) "
             f"| steps={self.steps} cfg={guidance}",
             flush=True,
         )
         result = self.pipe(
             image=img,
-            prompt=prompt,
+            prompt=safe_prompt,
             negative_prompt=NEGATIVE_PROMPT,
             width=LTX_GEN_WIDTH,
             height=LTX_GEN_HEIGHT,
@@ -824,7 +866,7 @@ class LTXVideoEngine:
         )
         frames = result.frames[0]
         raw_mp4 = work_dir / f"raw_{out_mp4.name}"
-        export_to_video(frames, str(raw_mp4), fps=DEFAULT_FPS)
+        export_to_video(frames, str(raw_mp4), fps=LTX_EXPORT_FPS)
         trim_and_normalize_mp4(raw_mp4, out_mp4, width, height, fps=30, trim_frozen=True)
         torch.cuda.empty_cache()
         return out_mp4
@@ -931,7 +973,7 @@ def run_generation(args: argparse.Namespace) -> int:
                         subtle_prompt = str(
                             scene.get("motion_prompt")
                             or scene.get("prompt")
-                            or "Subtle cinematic anime breathing, gentle hair movement and blinking eyes, steady camera, 2D anime style, no morphing"
+                            or MICRO_MOTION_PROMPT
                         )
                         ltx.generate(
                             anchor_png=anchor_png,
@@ -948,7 +990,7 @@ def run_generation(args: argparse.Namespace) -> int:
                     prompt = str(
                         scene.get("motion_prompt")
                         or scene.get("prompt")
-                        or "Smooth cinematic 2D anime motion matching scene mood, crisp linework, natural speed, no morphing"
+                        or MICRO_MOTION_PROMPT
                     )
                     dur = float(scene.get("duration") or 3.5)
                     ltx.generate(
